@@ -143,6 +143,8 @@ EN = {
     "só leitura": "read-only", "Nenhuma tarefa na fila.": "No tasks in the queue.",
     "O Tokentide não está respondendo. Os números acima podem estar velhos.": "Tokentide is not responding. The numbers above may be stale.",
     "Quase no limite": "Almost at the limit", "Carregando…": "Loading…",
+    "Recolher menu": "Collapse menu", "Abrir menu": "Expand menu",
+    "1. De qual IA é o trabalho?": "1. Which AI did the work?", "2. Qual conversa?": "2. Which conversation?",
     "%s: %d respostas · %s tokens": "%s: %d replies · %s tokens", "Hoje": "Today", "7 dias": "7 days",
     "Limite não informado por esta ferramenta (beta)": "This tool does not report a limit (beta)",
     "Conta desconhecida.": "Unknown account.", "Uso: tokentide show|hide <%s>": "Usage: tokentide show|hide <%s>",

@@ -131,7 +131,7 @@ Seus dados ficam em `~/.tokentide`; apague essa pasta para removê-los.
 
 http://127.0.0.1:8765, no tema claro por padrão, com botão para o tema escuro.
 
-- **Limites:** a conta recomendada e um cartão por conta. Clique num cartão para
+- **Limites:** a conta recomendada e um cartão por conta. Há também a aba **Passar o bastão**; clicar num cartão a abre, para
   passar o bastão de uma das sessões dela.
 - **Para onde foi:** por conta e por projeto, na janela semanal atual (ou nos
   últimos 7 dias): sessões, seus pedidos, respostas, ferramentas, tokens de entrada,

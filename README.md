@@ -130,7 +130,7 @@ and the app. Your data stays in `~/.tokentide`; delete that folder to remove it.
 
 http://127.0.0.1:8765, light by default with a dark mode switch.
 
-- **Limits** — the recommended account and one card per account. Click a card to
+- **Limits** — the recommended account and one card per account. There is also a **Handoff** tab; clicking a card opens it, to
   create a handoff from one of its sessions.
 - **Usage** — per account and per project for the current weekly window (or the
   last 7 days): sessions, your prompts, AI replies, tool calls, input, output and
