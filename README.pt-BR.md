@@ -43,6 +43,10 @@ espere e rode o comando de novo. O painel abre sozinho. Depois clique em
 **Permitir** nas notificações. Você precisa ter o Claude Code ou o Codex
 instalado e logado.
 
+### Bandeja no Windows e no Linux (beta)
+
+Baixe o [Tokentide-windows.zip](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip) (rode `Instalar-Windows.cmd`) ou o [Tokentide-linux.tar.gz](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz) (rode `./instalar-linux.sh`). Precisa de Python 3.9+. Ainda não testado em Windows ou Linux de verdade: relatos são bem-vindos.
+
 ### Homebrew
 
 ```sh

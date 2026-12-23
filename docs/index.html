@@ -76,6 +76,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .meio { margin-top:34px; }
   .meio h3 { margin:0 0 4px; font-size:21px; }
   .instalar .meio p { margin:0 0 12px; }
+  a.baixar { display:inline-block; padding:12px 22px; border:2px solid #fff; border-radius:6px; font-weight:700; text-decoration:none; }
   .linha-cmd { display:flex; gap:12px; align-items:stretch; margin-bottom:20px; }
   .linha-cmd pre { flex:1; min-width:0; align-self:stretch; border:0; }
   button.copiar { font:inherit; font-weight:700; cursor:pointer; padding:0 22px; border:2px solid #fff; border-radius:6px; background:transparent; color:#fff; }
@@ -234,6 +235,16 @@ tokentide install</pre><button type="button" class="copiar" data-copiar="brew" d
 cd tokentide
 python3 instalar.py</pre><button type="button" class="copiar" data-copiar="comandos" data-pt="Copiar">Copy</button></div>
       </div>
+      <div class="meio">
+        <h3 data-pt="Windows, com ícone na bandeja (beta)">Windows, with tray icon (beta)</h3>
+        <p data-pt="Instale o Python 3.9+ antes. Descompacte e dê dois cliques em Instalar-Windows.cmd. Ainda não foi testado num Windows de verdade.">Install Python 3.9+ first. Unzip and double-click Instalar-Windows.cmd. Not yet tested on a real Windows machine.</p>
+        <a class="baixar" href="https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip" data-pt="Baixar para Windows">Download for Windows</a>
+      </div>
+      <div class="meio">
+        <h3 data-pt="Linux, com ícone na bandeja (beta)">Linux, with tray icon (beta)</h3>
+        <p data-pt="Extraia e rode ./instalar-linux.sh. No Ubuntu o ícone precisa de python3-gi e gir1.2-ayatanaappindicator3-0.1. Ainda não foi testado num Linux de verdade.">Unpack and run ./instalar-linux.sh. On Ubuntu the icon needs python3-gi and gir1.2-ayatanaappindicator3-0.1. Not yet tested on a real Linux desktop.</p>
+        <a class="baixar" href="https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz" data-pt="Baixar para Linux">Download for Linux</a>
+      </div>
       <p data-pt="Depois, abra http://127.0.0.1:8765. Para remover: tokentide uninstall.">Then open http://127.0.0.1:8765. To remove it: tokentide uninstall.</p>
     </div>
   </div>
@@ -242,7 +253,7 @@ python3 instalar.py</pre><button type="button" class="copiar" data-copiar="coman
     <h2 data-pt="Ficha técnica">Spec sheet</h2>
     <dl>
         <div><dt data-pt="Funciona com">Works with</dt><dd data-pt="Claude Code (Pro ou Max), várias contas, e Codex">Claude Code (Pro or Max), several accounts, and Codex</dd></div>
-        <div><dt data-pt="Interfaces">Interfaces</dt><dd data-pt="Painel web, terminal, barra de menu do Mac">Web dashboard, command line, macOS menu bar</dd></div>
+        <div><dt data-pt="Interfaces">Interfaces</dt><dd data-pt="Painel web, terminal, barra de menu do Mac, bandeja no Windows e Linux (beta)">Web dashboard, command line, macOS menu bar, Windows and Linux tray (beta)</dd></div>
         <div><dt data-pt="Idiomas">Languages</dt><dd data-pt="Português e inglês, claro e escuro">English and Portuguese, light and dark</dd></div>
         <div><dt data-pt="Sistemas">Systems</dt><dd data-pt="Usado no macOS. Linux e Windows ainda não foram testados à mão">Used daily on macOS. Linux and Windows are not yet tested by hand</dd></div>
         <div><dt data-pt="Seus dados">Your data</dt><dd data-pt="Fica no seu computador. Sem telemetria, sem chave de API, sem ler senhas">Stays on your computer. No telemetry, no API keys, no credentials read</dd></div>

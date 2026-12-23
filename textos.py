@@ -143,6 +143,7 @@ EN = {
     "só leitura": "read-only", "Nenhuma tarefa na fila.": "No tasks in the queue.",
     "O Tokentide não está respondendo. Os números acima podem estar velhos.": "Tokentide is not responding. The numbers above may be stale.",
     "Quase no limite": "Almost at the limit", "Carregando…": "Loading…",
+    "Ícone da bandeja não instalado. No Ubuntu/Debian: sudo apt install python3-gi gir1.2-ayatanaappindicator3-0.1 libnotify-bin": "Tray icon not installed. On Ubuntu/Debian: sudo apt install python3-gi gir1.2-ayatanaappindicator3-0.1 libnotify-bin",
     "Nenhuma conta ainda. Use o Claude Code ou o Codex uma vez e rode: tokentide install": "No accounts yet. Use Claude Code or Codex once, then run: tokentide install",
     "Modelo": "Model", "Parte do gasto": "Share of spend", "Respostas": "Replies", "Nada registrado.": "Nothing recorded.",
     "Horário de pico": "Peak hour", "Tempo ativo": "Active time", "Tempo médio de resposta": "Average response time",

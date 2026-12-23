@@ -76,6 +76,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .meio { margin-top:34px; }
   .meio h3 { margin:0 0 4px; font-size:21px; }
   .instalar .meio p { margin:0 0 12px; }
+  a.baixar { display:inline-block; padding:12px 22px; border:2px solid #fff; border-radius:6px; font-weight:700; text-decoration:none; }
   .linha-cmd { display:flex; gap:12px; align-items:stretch; margin-bottom:20px; }
   .linha-cmd pre { flex:1; min-width:0; align-self:stretch; border:0; }
   button.copiar { font:inherit; font-weight:700; cursor:pointer; padding:0 22px; border:2px solid #fff; border-radius:6px; background:transparent; color:#fff; }
@@ -224,6 +225,16 @@ tokentide install</pre><button type="button" class="copiar" data-copiar="brew">C
 cd tokentide
 python3 instalar.py</pre><button type="button" class="copiar" data-copiar="comandos">Copiar</button></div>
       </div>
+      <div class="meio">
+        <h3>Windows, com ícone na bandeja (beta)</h3>
+        <p>Instale o Python 3.9+ antes. Descompacte e dê dois cliques em Instalar-Windows.cmd. Ainda não foi testado num Windows de verdade.</p>
+        <a class="baixar" href="https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip">Baixar para Windows</a>
+      </div>
+      <div class="meio">
+        <h3>Linux, com ícone na bandeja (beta)</h3>
+        <p>Extraia e rode ./instalar-linux.sh. No Ubuntu o ícone precisa de python3-gi e gir1.2-ayatanaappindicator3-0.1. Ainda não foi testado num Linux de verdade.</p>
+        <a class="baixar" href="https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz">Baixar para Linux</a>
+      </div>
       <p>Depois, abra http://127.0.0.1:8765. Para remover: tokentide uninstall.</p>
     </div>
   </div>
@@ -232,7 +243,7 @@ python3 instalar.py</pre><button type="button" class="copiar" data-copiar="coman
     <h2>Ficha técnica</h2>
     <dl>
         <div><dt>Funciona com</dt><dd>Claude Code (Pro ou Max), várias contas, e Codex</dd></div>
-        <div><dt>Interfaces</dt><dd>Painel web, terminal, barra de menu do Mac</dd></div>
+        <div><dt>Interfaces</dt><dd>Painel web, terminal, barra de menu do Mac, bandeja no Windows e Linux (beta)</dd></div>
         <div><dt>Idiomas</dt><dd>Português e inglês, claro e escuro</dd></div>
         <div><dt>Sistemas</dt><dd>Usado no macOS. Linux e Windows ainda não foram testados à mão</dd></div>
         <div><dt>Seus dados</dt><dd>Fica no seu computador. Sem telemetria, sem chave de API, sem ler senhas</dd></div>

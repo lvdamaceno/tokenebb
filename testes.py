@@ -1,4 +1,5 @@
 """python -m unittest testes"""
+from pathlib import Path
 import unittest
 
 import avisos
@@ -136,6 +137,19 @@ class Estatisticas(unittest.TestCase):
         b["por_ferramenta"]["Edit"] = 2
         sessoes.juntar(a, b)
         self.assertEqual((a["maior_turno"], a["pedidos"], a["horas"][9], a["por_ferramenta"]), (5, 3, 4, {"Edit": 2}))
+
+
+class BandejaLinux(unittest.TestCase):
+    def test_textos_da_bandeja(self):
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "menubar" / "linux"))
+        import tokentide_menu as menu
+        janela = {"usado": 30, "renova": 3700, "renovada": False}
+        conta = {"id": "codex", "nome": "Codex", "janelas": {"5h": janela}}
+        dados = {"idioma": "en", "contas": [conta]}
+        self.assertEqual(menu.resumo(dados), "GPT 70%")
+        self.assertEqual(menu.resumo(dados, "logo"), "")
+        self.assertEqual(menu.linhas(dados, conta, agora=0), ["5 hours: 70% free · resets in 1h 1min"])
 
 
 if __name__ == "__main__":

@@ -54,6 +54,10 @@ run the command again. The dashboard opens by itself. Then click **Allow** when
 macOS asks about notifications. You still need Claude Code or Codex installed and
 signed in.
 
+### Windows and Linux tray (beta)
+
+Download [Tokentide-windows.zip](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip) (run `Instalar-Windows.cmd`) or [Tokentide-linux.tar.gz](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz) (run `./instalar-linux.sh`). Needs Python 3.9+. Not yet tested on real Windows or Linux machines: reports are welcome.
+
 ### Homebrew
 
 ```sh

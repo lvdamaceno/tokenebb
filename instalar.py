@@ -18,11 +18,13 @@ import fontes
 import textos
 from textos import T
 
-ARQUIVOS = ["textos.py", "comum.py", "coletor.py", "fontes.py", "avisos.py", "tokentide.py", "terminal.py", "escolha.py", "sessoes.py", "fila.py", "painel.html", "instalar.py", "menubar/Tokentide.swift", "menubar/Tokentide.icns"]
+ARQUIVOS = ["textos.py", "comum.py", "coletor.py", "fontes.py", "avisos.py", "tokentide.py", "terminal.py", "escolha.py", "sessoes.py", "fila.py", "painel.html", "instalar.py", "menubar/Tokentide.swift", "menubar/Tokentide.icns", "menubar/windows/Tokentide.ps1", "menubar/linux/tokentide_menu.py", "menubar/linux/logo.svg"]
 ROTULO = "io.github.tokentide"
 PLIST = Path.home() / "Library" / "LaunchAgents" / (ROTULO + ".plist")
 LINUX = Path.home() / ".config" / "autostart" / "tokentide.desktop"
+LINUX_MENU = Path.home() / ".config" / "autostart" / "tokentide-menu.desktop"
 WINDOWS = Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup/tokentide.vbs"
+WINDOWS_MENU = WINDOWS.with_name("tokentide-menu.vbs")
 
 
 ROTULO_MENU = ROTULO + ".menu"
@@ -123,10 +125,31 @@ def criar_atalho():
     ATALHO.chmod(0o755)
 
 
-def instalar_menu():
-    """Compila o app da barra de menu (só macOS, com as ferramentas do Xcode)."""
-    if sys.platform != "darwin":
+def instalar_bandeja():
+    """Ícone na bandeja: PowerShell no Windows, GTK + AppIndicator no Linux."""
+    if os.name == "nt":
+        script = comum.APP / "menubar" / "windows" / "Tokentide.ps1"
+        linha = 'powershell -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File ""%s""' % script
+        WINDOWS_MENU.write_text('CreateObject("WScript.Shell").Run "%s", 0\n' % linha, encoding="utf-16")
+        subprocess.Popen(["wscript", str(WINDOWS_MENU)])
         return
+    script = comum.APP / "menubar" / "linux" / "tokentide_menu.py"
+    pronto = subprocess.run([python_estavel(), "-c", "import sys; sys.path.insert(0, sys.argv[1]); "
+                             "import tokentide_menu; tokentide_menu.carregar_gtk()", str(script.parent)],
+                            capture_output=True)
+    if pronto.returncode:
+        print(T("Ícone da bandeja não instalado. No Ubuntu/Debian: sudo apt install python3-gi gir1.2-ayatanaappindicator3-0.1 libnotify-bin"))
+        return
+    LINUX_MENU.parent.mkdir(parents=True, exist_ok=True)
+    LINUX_MENU.write_text('[Desktop Entry]\nType=Application\nName=Tokentide Tray\nExec="%s" "%s"\n'
+                          % (python_estavel(), script), encoding="utf-8")
+    subprocess.Popen([python_estavel(), str(script)], start_new_session=True)
+
+
+def instalar_menu():
+    """Compila o app da barra de menu no macOS; nos outros sistemas, instala o ícone da bandeja."""
+    if sys.platform != "darwin":
+        return instalar_bandeja()
     if subprocess.run(["xcrun", "--find", "swiftc"], capture_output=True).returncode:
         print(T("Sem o Swift: app de menu não instalado (rode `xcode-select --install`)."))
         return
@@ -168,7 +191,7 @@ def remover():
     if sys.platform == "darwin":
         subprocess.run(["launchctl", "bootout", "gui/%d/%s" % (os.getuid(), ROTULO_MENU)], capture_output=True)
         shutil.rmtree(str(APP_MENU), ignore_errors=True)
-    for arquivo in (PLIST, PLIST_MENU, LINUX, WINDOWS, ATALHO):
+    for arquivo in (PLIST, PLIST_MENU, LINUX, WINDOWS, LINUX_MENU, WINDOWS_MENU, ATALHO):
         if arquivo.is_file():
             arquivo.unlink()
     print(T("Removido. Se o painel ainda estiver aberto no Windows/Linux, ele fecha ao reiniciar."))
