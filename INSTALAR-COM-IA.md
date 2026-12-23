@@ -2,6 +2,8 @@
 
 ## Para você
 
+**Atenção:** Funciona para quem usa o Claude Code ou o Codex no terminal. Quem usa só os aplicativos ou os sites não vai ver números.
+
 1. Abra o **Claude Code** ou o **Codex** no seu computador.
 2. Copie a frase abaixo, cole e aperte Enter.
 3. Leia o que a IA explicar e autorize os passos.
@@ -28,7 +30,9 @@ status do Claude Code (guardando uma cópia do `settings.json`), inicia o servi�
 login e, se possível, coloca um ícone na barra de menu ou bandeja.
 
 **Passos**
-1. Descubra o sistema operacional.
+1. Descubra o sistema operacional e pergunte se a pessoa usa o Claude Code ou o Codex no
+   terminal. Se usa só o aplicativo ou o site, avise que nenhum número vai aparecer e
+   pergunte se ainda quer instalar.
 2. macOS: leia `https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh` e rode
    `curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash`.
    Se abrir a janela de ferramentas da Apple, avise para clicar em Instalar. O script

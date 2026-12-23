@@ -2,6 +2,8 @@
 
 ## For you
 
+**Note:** Works if you use Claude Code or Codex in the terminal. If you only use the apps or the websites, no numbers will show up.
+
 1. Open **Claude Code** or **Codex** on your computer.
 2. Copy the sentence below, paste it and press Enter.
 3. Read what the AI explains and approve the steps.
@@ -28,7 +30,9 @@ status line (keeping a copy of `settings.json`), starts the service at login and
 when possible, adds a menu bar or tray icon.
 
 **Steps**
-1. Find out the operating system.
+1. Find out the operating system and ask whether the person uses Claude Code or Codex in
+   the terminal. If they only use the app or website, say no numbers will show up and ask
+   whether they still want to install.
 2. macOS: read `https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh`, then run
    `curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash`.
    If Apple's tools window opens, tell the person to click Install. The script waits;

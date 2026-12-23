@@ -77,6 +77,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .meio h3 { margin:0 0 4px; font-size:21px; }
   .instalar .meio p { margin:0 0 12px; }
   a.baixar { display:inline-block; padding:12px 22px; border:2px solid #fff; border-radius:6px; font-weight:700; text-decoration:none; }
+  .abre p.aviso-terminal { padding-left:14px; border-left:3px solid var(--acento); font-size:15px; font-weight:650; color:var(--texto); }
   .linha-cmd { display:flex; gap:12px; align-items:stretch; margin-bottom:20px; }
   .linha-cmd pre { flex:1; min-width:0; align-self:stretch; border:0; }
   button.copiar { font:inherit; font-weight:700; cursor:pointer; padding:0 22px; border:2px solid #fff; border-radius:6px; background:transparent; color:#fff; }
@@ -132,6 +133,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
     <div>
       <h1><span data-pt="Seus limites sobem e descem.">Your limits rise and fall.</span> <em data-pt="Acompanhe a maré.">Watch the tide.</em></h1>
       <p data-pt="Tokentide mostra o Claude Code e o Codex em um só lugar, avisa quando renovam e ajuda a continuar quando um deles acaba.">Tokentide shows Claude Code and Codex in one place, tells you when they reset and helps you keep working when one runs out.</p>
+      <p class="aviso-terminal" data-pt="Funciona para quem usa o Claude Code ou o Codex no terminal. Quem usa só os aplicativos ou os sites não vai ver números.">Works if you use Claude Code or Codex in the terminal. If you only use the apps or the websites, no numbers will show up.</p>
       <div class="acoes">
         <a class="botao" href="#install" data-pt="Instalar grátis">Install for free</a>
         <a class="seta" href="#day" data-pt="Ver um dia de uso ↓">See a day of use ↓</a>
@@ -216,7 +218,7 @@ Queued. Runs from 19:00, read-only.</pre>
   <div id="install" class="instalar">
     <div class="faixa">
       <h2 data-pt="Instale do seu jeito">Install it your way</h2>
-      <p class="intro" data-pt="Você precisa do Claude Code ou do Codex já em uso. Nenhuma conta nova, nenhuma chave.">You need Claude Code or Codex already in use. No new account, no keys.</p>
+      <p class="intro" data-pt="Você precisa do Claude Code ou do Codex já em uso no terminal. Nenhuma conta nova, nenhuma chave.">You need Claude Code or Codex already in use in the terminal. No new account, no keys.</p>
       <div class="meio">
         <h3 data-pt="O mais fácil: peça para a sua IA">Easiest: ask your AI</h3>
         <p data-pt="Abra o Claude Code ou o Codex, cole esta frase e autorize os passos.">Open Claude Code or Codex, paste this sentence and approve the steps.</p>

@@ -13,6 +13,8 @@ só lugar, saiba quando renovam e passe o trabalho para a IA que ainda tem folga
 - [Como funciona](#como-funciona) · [Privacidade e segurança](#privacidade-e-segurança)
 - [Problemas comuns](#problemas-comuns) · [Limitações](#limitações) · [Desenvolvimento](#desenvolvimento)
 
+> **Só para quem usa no terminal.** Funciona para quem usa o Claude Code ou o Codex no terminal. Quem usa só os aplicativos ou os sites não vai ver números.
+
 ## Funções
 
 | | |

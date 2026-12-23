@@ -77,6 +77,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .meio h3 { margin:0 0 4px; font-size:21px; }
   .instalar .meio p { margin:0 0 12px; }
   a.baixar { display:inline-block; padding:12px 22px; border:2px solid #fff; border-radius:6px; font-weight:700; text-decoration:none; }
+  .abre p.aviso-terminal { padding-left:14px; border-left:3px solid var(--acento); font-size:15px; font-weight:650; color:var(--texto); }
   .linha-cmd { display:flex; gap:12px; align-items:stretch; margin-bottom:20px; }
   .linha-cmd pre { flex:1; min-width:0; align-self:stretch; border:0; }
   button.copiar { font:inherit; font-weight:700; cursor:pointer; padding:0 22px; border:2px solid #fff; border-radius:6px; background:transparent; color:#fff; }
@@ -132,6 +133,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
     <div>
       <h1><span>Seus limites sobem e descem.</span> <em>Acompanhe a maré.</em></h1>
       <p>Tokentide mostra o Claude Code e o Codex em um só lugar, avisa quando renovam e ajuda a continuar quando um deles acaba.</p>
+      <p class="aviso-terminal">Funciona para quem usa o Claude Code ou o Codex no terminal. Quem usa só os aplicativos ou os sites não vai ver números.</p>
       <div class="acoes">
         <a class="botao" href="#install">Instalar grátis</a>
         <a class="seta" href="#day">Ver um dia de uso ↓</a>
@@ -206,7 +208,7 @@ Na fila. Roda a partir das 19:00, só lendo.</pre>
   <div id="install" class="instalar">
     <div class="faixa">
       <h2>Instale do seu jeito</h2>
-      <p class="intro">Você precisa do Claude Code ou do Codex já em uso. Nenhuma conta nova, nenhuma chave.</p>
+      <p class="intro">Você precisa do Claude Code ou do Codex já em uso no terminal. Nenhuma conta nova, nenhuma chave.</p>
       <div class="meio">
         <h3>O mais fácil: peça para a sua IA</h3>
         <p>Abra o Claude Code ou o Codex, cole esta frase e autorize os passos.</p>

@@ -13,6 +13,8 @@ place, get told when they reset, and move your work to whichever AI still has ro
 - [How it works](#how-it-works) · [Privacy and security](#privacy-and-security)
 - [Troubleshooting](#troubleshooting) · [Limitations](#limitations) · [Development](#development)
 
+> **Terminal users only.** Works if you use Claude Code or Codex in the terminal. If you only use the apps or the websites, no numbers will show up.
+
 ## Features
 
 | | |
