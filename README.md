@@ -83,6 +83,15 @@ brew install lvdamaceno/tap/tokentide
 tokentide install
 ```
 
+### npm
+
+Needs Node and Python 3.9+.
+
+```sh
+npm install -g tokentide
+tokentide install
+```
+
 ### From source (all systems)
 
 ```sh
