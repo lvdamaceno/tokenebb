@@ -16,7 +16,7 @@ LIMITE = 3600  # segundos por tarefa
 
 def tarefas():
     lista = [comum.ler(a) for a in FILA.glob("*.json")] if FILA.is_dir() else []
-    return sorted((t for t in lista if t), key=lambda t: t["criada"])
+    return sorted((t for t in lista if t), key=lambda t: (-t.get("prioridade", 0), t["criada"]))
 
 
 def salvar(tarefa):
@@ -47,6 +47,17 @@ def adicionar(conta, texto, pasta, editar, agora=None):
               "criada": agora, "apos": quando_rodar(conta, agora), "estado": "esperando"}
     salvar(tarefa)
     return tarefa
+
+
+def subir(ident):
+    """Passa a tarefa para a frente das que estão esperando."""
+    lista = tarefas()
+    alvo = next((t for t in lista if t["id"] == ident), None)
+    if not alvo:
+        return False
+    alvo["prioridade"] = max(t.get("prioridade", 0) for t in lista) + 1
+    salvar(alvo)
+    return True
 
 
 def remover(ident):

@@ -40,6 +40,8 @@ def tela(contas, cor=None, agora=None):
             cheio = round(usado * LARGURA / 100)
             barra = pintar("31" if usado >= 80 else "33" if usado >= 50 else "32", "█" * cheio)
             quando = T("renovada") if j["renovada"] else T("renova em %s") % duracao(j["renova"] - agora)
+            if j.get("acaba"):
+                quando += " · " + T("no ritmo atual acaba %s") % time.strftime("%d/%m %H:%M", time.localtime(j["acaba"]))
             linhas.append("  %-8s %s%s %s · %s" % (titulo(nome), barra, "░" * (LARGURA - cheio),
                                                  T("%3d%% livre") % (100 - usado), quando))
         linhas.append("")
@@ -102,6 +104,11 @@ COMANDOS = [
         ("tokentide queue remove <id>", "Tira a tarefa da fila")]),
     ("Sistema", [
         ("tokentide lang en", "Troca o idioma"),
+        ("tokentide report", "Relatório da semana"),
+        ("tokentide budget 30", "Este projeto pode usar até 30% da semana"),
+        ("tokentide auto-handoff on", "Deixa o resumo pronto quando o limite chega a 90%"),
+        ("tokentide phone on", "Avisos de limite no celular, pelo ntfy.sh"),
+        ("tokentide breaks 50", "Lembra de fazer pausa e beber água a cada 50 min de uso"),
         ("tokentide accounts", "Lista as IAs e quais estão escondidas"),
         ("tokentide hide codex", "Esconde uma IA do painel, dos menus e dos avisos"),
         ("tokentide show codex", "Volta a mostrar"),

@@ -171,6 +171,15 @@ O **Use agora** ignora contas com alguma janela em 99% ou mais e escolhe a que t
 mais folga na janela mais apertada. Uma janela que renova em até 20 minutos conta
 como livre.
 
+## Previsão, relatórios e ajustes
+
+- **Previsão:** quando uma janela for acabar antes de renovar, o cartão diz quando.
+- Aba **Relatórios:** resumo, contas lado a lado, projetos (com CSV), hábitos e semanas anteriores. `tokentide report`.
+- **Orçamento por projeto:** `tokentide budget 30` na pasta avisa quando passar de 30% da semana.
+- **Lembretes de pausa:** depois de 50 minutos de uso, lembra de esticar e beber água. `tokentide breaks 45` / `off`.
+- **Bastão automático** (desligado por padrão): `tokentide auto-handoff on` grava o resumo aos 90%.
+- **Aviso no celular** (desligado por padrão): `tokentide phone on` e assine o tópico no app ntfy.
+
 ## Avisos
 
 | Aviso | Quando |
@@ -237,7 +246,8 @@ o percentual semanal entre os projetos. É uma estimativa.
 ## Privacidade e segurança
 
 - Limites, históricos e estatísticas ficam no seu computador. O Tokentide não usa
-  chave de API, não lê credenciais e não envia telemetria.
+  chave de API, não lê credenciais e não envia telemetria. A única exceção é o aviso no
+  celular, **desligado por padrão**: ligado, os nomes das contas e os percentuais passam pelo ntfy.sh.
 - O painel atende só em `127.0.0.1`, confere o cabeçalho `Host` e exige, em toda ação,
   uma requisição da mesma origem com um cabeçalho próprio.
 - O painel só grava em pastas que já têm uma sessão.

@@ -16,7 +16,12 @@ tokentide handoff [--from claude|codex]
                        resume a sessão deste projeto para continuar em outra IA
 tokentide queue add <conta> "tarefa" [--edit]
                        roda a tarefa neste diretório quando o limite voltar
-tokentide queue [list | log <id> | remove <id>]
+tokentide queue [list | log <id> | remove <id> | up <id>]
+tokentide report       relatório da semana
+tokentide budget <%|off>   orçamento semanal do projeto da pasta atual
+tokentide auto-handoff on|off   resumo pronto ao chegar a 90%
+tokentide phone on|off|test     avisos de limite no celular (ntfy.sh)
+tokentide breaks <min|off>      lembrete de pausa, água e alongamento (padrão: 50)
 tokentide serve        painel em http://127.0.0.1:8765, avisos e fila (o instalador já liga)
 """
 import json
@@ -29,6 +34,7 @@ from pathlib import Path
 
 import avisos
 import comum
+import extras
 import escolha
 import fila
 import terminal
@@ -59,6 +65,12 @@ tokentide handoff [--from claude|codex]
 tokentide queue add <account> "task" [--edit]
                        runs the task in this folder when the limit is back
 tokentide queue [list | log <id> | remove <id>]
+tokentide queue up <id>   moves a task to the front
+tokentide report       weekly report
+tokentide budget <%|off>   weekly budget for the project in this folder
+tokentide auto-handoff on|off   summary ready at 90%
+tokentide phone on|off|test     limit alerts on your phone (ntfy.sh)
+tokentide breaks <min|off>      reminder to pause, drink water and stretch (default: 50)
 tokentide serve        dashboard, alerts and queue (the installer already starts it)"""
 
 
@@ -109,7 +121,48 @@ def trocar_visivel(pedido):
     CACHE["quando"] = 0
 
 
+def fila_subir(pedido):
+    return {"ok": fila.subir(str(pedido["id"]))}
+
+
+def ajustes():
+    config = comum.ler(comum.CONFIG)
+    return {"bastao_auto": bool(config.get("bastao_auto")), "celular": config.get("celular"),
+            "orcamentos": config.get("orcamentos", {}), "orcamento_ligado": config.get("orcamento_ligado", True), "pausas": extras.intervalo_de_pausa()}
+
+
+def mudar_ajustes(pedido):
+    if "orcamento_ligado" in pedido:
+        config = comum.ler(comum.CONFIG)
+        config["orcamento_ligado"] = pedido["orcamento_ligado"] is True
+        comum.gravar(comum.CONFIG, config)
+    if "bastao_auto" in pedido:
+        config = comum.ler(comum.CONFIG)
+        config["bastao_auto"] = pedido["bastao_auto"] is True
+        comum.gravar(comum.CONFIG, config)
+    if "pausas" in pedido:
+        extras.definir_pausa(float(pedido["pausas"]))
+    if "celular" in pedido:
+        extras.celular(pedido["celular"] is True)
+    return ajustes()
+
+
+def orcamento(pedido):
+    pasta, pct = str(pedido["pasta"]), float(pedido["pct"])
+    if pct > 0 and not any(s["pasta"] == pasta for s in sessoes.recentes(limite=30)):
+        return {"erro": T("Escolha um projeto da lista.")}
+    extras.definir_orcamento(pasta, pct)
+    return ajustes()
+
+
+def dados_do_relatorio():
+    contas = fontes.todas()
+    return {"semanas": extras.semanas(contas), "nomes": {c["id"]: c["nome"] for c in contas},
+            "texto": extras.relatorio(contas, projetos_recentes())}
+
+
 ACOES = {"/api/idioma": trocar_idioma,
+         "/api/ajustes": mudar_ajustes, "/api/orcamento": orcamento, "/api/fila/subir": fila_subir,
          "/api/visivel": trocar_visivel,
          "/api/bastao": lambda p: bastao(p["pasta"], p["conta"]),
          "/api/fila": fila_nova, "/api/fila/remover": fila_remover, "/api/fila/log": fila_log}
@@ -151,6 +204,10 @@ class Painel(BaseHTTPRequestHandler):
             self.json(sessoes.recentes(limite=30))
         elif self.path == "/api/projetos":
             self.json(projetos_recentes())
+        elif self.path == "/api/ajustes":
+            self.json(ajustes())
+        elif self.path == "/api/relatorio":
+            self.json(dados_do_relatorio())
         elif self.path == "/api/comandos":
             self.json(terminal.comandos())
         elif self.path == "/api":
@@ -200,14 +257,26 @@ def bastao(pasta, conta):
 
 
 def vigiar():
+    projetos, lidos_em = {}, 0
     while True:
         try:
             estado = comum.ler(comum.AVISOS)
             agora = time.time()
-            mensagens = avisos.avaliar(fontes.todas(agora), estado, agora)
+            contas = fontes.todas(agora)
+            extras.registrar(contas, agora)
+            limites = avisos.avaliar(contas, estado, agora)
+            outros = extras.bastao_automatico(contas, estado, agora)
+            outros += extras.relatorio_de_sexta(contas, estado, agora)
+            if comum.ler(comum.CONFIG).get("orcamentos"):
+                if agora - lidos_em > 600:  # ler as sessões é caro
+                    projetos, lidos_em = sessoes.por_projeto(contas), agora
+                outros += extras.estouros(projetos, estado)
+            outros += extras.pausa(estado, extras.em_atividade(agora), agora)
             comum.gravar(comum.AVISOS, estado)
-            for titulo, texto in mensagens:
+            for titulo, texto in limites + outros:
                 avisos.notificar(titulo, texto)
+            for titulo, texto in limites:  # só limites vão ao celular, sem nomes de projeto
+                extras.mandar_para_celular(titulo, texto)
         except Exception as erro:  # o vigia não pode morrer por um arquivo estranho
             print("vigia:", erro, file=sys.stderr)
         time.sleep(30)
@@ -242,6 +311,8 @@ def comando_fila(args):
                 "%d/%m %H:%M", time.localtime(t["apos"])), t["conta"], t["texto"][:60]))
         if not fila.tarefas():
             print(T("Fila vazia."))
+    elif acao == "up" and len(args) == 2:
+        print(T("Tarefa na frente.") if fila.subir(args[1]) else T("Não encontrei essa tarefa."))
     elif acao in ("log", "remove") and len(args) == 2 and args[1].isalnum():
         if acao == "remove":
             print(T("Removida.") if fila.remover(args[1]) else T("Não encontrei essa tarefa."))
@@ -270,6 +341,33 @@ def main():
         if len(sys.argv) != 3 or sys.argv[2] not in ids:
             sys.exit(T("Uso: tokentide show|hide <%s>") % "|".join(ids))
         fontes.mostrar(sys.argv[2], comando == "show")
+    elif comando == "report":
+        contas = fontes.todas()
+        print(extras.relatorio(contas, sessoes.por_projeto(contas)))
+    elif comando == "budget":
+        if len(sys.argv) != 3 or not (sys.argv[2] == "off" or sys.argv[2].isdigit()):
+            sys.exit(T("Uso: tokentide budget <%|off>  (na pasta do projeto)"))
+        extras.definir_orcamento(os.getcwd(), 0 if sys.argv[2] == "off" else int(sys.argv[2]))
+    elif comando == "auto-handoff":
+        if sys.argv[2:] not in (["on"], ["off"]):
+            sys.exit(T("Uso: tokentide %s on|off") % comando)
+        mudar_ajustes({"bastao_auto": sys.argv[2] == "on"})
+    elif comando == "breaks":
+        if len(sys.argv) != 3 or not (sys.argv[2] == "off" or sys.argv[2].isdigit()):
+            sys.exit(T("Uso: tokentide breaks <minutos|off>"))
+        extras.definir_pausa(0 if sys.argv[2] == "off" else int(sys.argv[2]))
+    elif comando == "phone":
+        acao = sys.argv[2] if len(sys.argv) > 2 else ""
+        if acao == "on":
+            print(T("Instale o app ntfy no celular e assine este tópico: %s") % extras.celular(True))
+            print(T("Os avisos de limite (nomes das contas e percentuais) passam pelo serviço ntfy.sh."))
+        elif acao == "off":
+            extras.celular(False)
+        elif acao == "test":
+            if not extras.mandar_para_celular("Tokentide", T("Notificações funcionando.")):
+                sys.exit(T("Não consegui enviar. Ligue antes com: tokentide phone on"))
+        else:
+            sys.exit(T("Uso: tokentide %s on|off") % "phone" + "|test")
     elif comando == "watch":
         terminal.acompanhar()
     elif comando == "json":

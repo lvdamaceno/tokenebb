@@ -1,6 +1,8 @@
 """python -m unittest testes"""
 from pathlib import Path
 import consumo
+import extras
+import comum
 import unittest
 import fontes
 
@@ -187,6 +189,45 @@ class OutrasFerramentas(unittest.TestCase):
         self.assertIn("1 ", contas[0]["linhas"][1])
         self.assertIn("1.5k", contas[0]["linhas"][1])
         self.assertEqual(contas[0]["janelas"], {})
+
+
+class Extras(unittest.TestCase):
+    def test_previsao_fila_e_orcamento(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as pasta:
+            pasta = Path(pasta)
+            with mock.patch.object(extras, "HISTORICO", pasta / "h.json"), \
+                 mock.patch.object(comum, "CONFIG", pasta / "c.json"), mock.patch.object(fila, "FILA", pasta / "f"):
+                conta = {"id": "codex", "nome": "Codex", "janelas": {"5h": {"usado": 40, "renova": 100000}}}
+                extras.registrar([conta], agora=1000)
+                conta["janelas"]["5h"]["usado"] = 70
+                extras.prever([conta], agora=2200)  # +30% em 1200 s: faltam 30%, mais 1200 s
+                self.assertAlmostEqual(conta["janelas"]["5h"]["acaba"], 3400)
+
+                extras.definir_orcamento("/p/site", 30)
+                projetos = {"codex": {"projetos": [{"pasta": "/p/site", "limite": 45}]}}
+                estado = {}
+                self.assertEqual(len(extras.estouros(projetos, estado)), 1)
+                self.assertEqual(extras.estouros(projetos, estado), [])
+
+                for ident, criada in (("a", 1), ("b", 2)):
+                    fila.salvar({"id": ident, "criada": criada})
+                fila.subir("b")
+                self.assertEqual([t["id"] for t in fila.tarefas()], ["b", "a"])
+                self.assertIsNone(extras.celular())
+                self.assertFalse(extras.mandar_para_celular("x", "y"))  # desligado: nada sai
+
+
+class Pausas(unittest.TestCase):
+    def test_avisa_apos_uso_seguido_e_zera_na_parada(self):
+        from unittest import mock
+        with mock.patch.object(extras, "intervalo_de_pausa", return_value=50):
+            estado = {}
+            self.assertEqual([m for t in range(0, 2999, 300) for m in extras.pausa(estado, True, t)], [])
+            self.assertEqual(len(extras.pausa(estado, True, 3000)), 1)
+            extras.pausa(estado, False, 3100)
+            self.assertEqual(extras.pausa(estado, True, 9000), [])
 
 
 if __name__ == "__main__":

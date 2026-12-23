@@ -25,6 +25,7 @@ function Linhas($conta) {
         $j = $conta.janelas.$nome
         if (-not $j) { continue }
         $quando = if ($j.renovada) { Tr 'renovada' 'reset' } else { (Tr 'renova em ' 'resets in ') + (Duracao ($j.renova - $agora)) }
+        if ($j.acaba) { $quando += ' - ' + (Tr 'acaba em ' 'runs out in ') + (Duracao ($j.acaba - $agora)) }
         $rotulo = if ($nome -eq '5h') { Tr '5 horas' '5 hours' } else { Tr 'Semana' 'Week' }
         '{0}: {1}% {2} - {3}' -f $rotulo, (Livre $j), (Tr 'livre' 'free'), $quando
     }

@@ -60,6 +60,8 @@ def linhas(dados, conta, agora=None):
         if j:
             quando = (tr(dados, "renovada", "reset") if j["renovada"]
                       else tr(dados, "renova em ", "resets in ") + duracao(j["renova"] - agora))
+            if j.get("acaba"):
+                quando += " · " + tr(dados, "acaba em ", "runs out in ") + duracao(j["acaba"] - agora)
             saida.append("%s: %d%% %s · %s" % (rotulo, livre(j), tr(dados, "livre", "free"), quando))
     return saida
 

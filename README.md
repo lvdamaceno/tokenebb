@@ -170,6 +170,15 @@ Account ids are `claude-<name>` and `codex`; `tokentide json` lists them.
 the most room in its tightest window. A window resetting within 20 minutes counts
 as free.
 
+## Forecast, reports and settings
+
+- **Forecast:** when a window would run out before it resets, the card says when.
+- **Reports** tab: summary, accounts side by side, projects (with CSV export), habits and past weeks. `tokentide report`.
+- **Project budgets:** `tokentide budget 30` in a project folder alerts when it uses more than 30% of the week.
+- **Break reminders:** after 50 minutes of AI use, a nudge to stretch and drink water. `tokentide breaks 45` / `off`.
+- **Automatic handoff** (off by default): `tokentide auto-handoff on` writes the summary at 90%.
+- **Phone alerts** (off by default): `tokentide phone on`, then subscribe to the topic in the ntfy app.
+
 ## Alerts
 
 | Alert | When |
@@ -236,7 +245,8 @@ percentage across projects. It is an estimate.
 ## Privacy and security
 
 - Limits, transcripts and statistics stay on your computer. Tokentide uses no API
-  keys, reads no credentials and sends no telemetry.
+  keys, reads no credentials and sends no telemetry. The one exception is phone alerts,
+  **off by default**: when on, account names and percentages go through ntfy.sh.
 - The dashboard listens only on `127.0.0.1`, checks the `Host` header, and
   requires a same-origin request with a custom header for every action.
 - The panel only writes to folders that already have a session.

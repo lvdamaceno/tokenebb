@@ -4,7 +4,7 @@ import UserNotifications
 
 let painel = "http://127.0.0.1:8765"
 
-struct Janela: Decodable { let usado: Double; let renova: Double; let renovada: Bool }
+struct Janela: Decodable { let usado: Double; let renova: Double; let renovada: Bool; let acaba: Double? }
 struct Conta: Decodable { let id: String; let nome: String; let janelas: [String: Janela]; let linhas: [String]? }
 struct Aviso: Decodable { let titulo: String; let texto: String }
 struct Entrega: Decodable { let avisos: [Aviso] }
@@ -40,7 +40,8 @@ func linhas(_ conta: Conta) -> [String] {
         let quando = j.renovada ? tr("renovada", "reset")
             : tr("renova em ", "resets in ") + duracao(j.renova - Date().timeIntervalSince1970)
         let rotulo = nome == "5h" ? tr("5 horas", "5 hours") : tr("Semana", "Week")
-        return "\(rotulo): \(livre(j))% \(tr("livre", "free")) · \(quando)"
+        let fim = j.acaba.map { " · " + tr("acaba em ", "runs out in ") + duracao($0 - Date().timeIntervalSince1970) } ?? ""
+        return "\(rotulo): \(livre(j))% \(tr("livre", "free")) · \(quando)\(fim)"
     }
 }
 

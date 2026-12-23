@@ -221,6 +221,38 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   @keyframes pisca { 50% { opacity:0; } }
   @media (hover:none) { .terminal .copiar-t { opacity:1; } }
   @media (prefers-reduced-motion: reduce) { .cursor { animation:none; } }
+  .previsao { display:block; margin-top:4px; font-size:12.5px; font-weight:650; color:var(--atencao); }
+  .dica-modelo { margin:0 0 14px; padding:12px 16px; border-radius:10px; background:var(--acento-suave); }
+  .titulo-tela { margin:0 0 14px; }
+  #relatorios .bloco, #ajustes .bloco { margin-bottom:14px; }
+  #relatorios pre { white-space:pre-wrap; }
+  .semanas { display:flex; gap:14px; overflow-x:auto; margin-top:14px; }
+  .semana-h { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:46px; }
+  .semana-h > div { display:flex; align-items:flex-end; width:26px; height:90px; border-radius:6px; background:var(--trilho); overflow:hidden; }
+  .semana-h i { display:block; width:100%; background:var(--acento); }
+  .topo-relatorio { margin-bottom:14px; } .topo-relatorio h2 { font-size:22px; }
+  #relatorios .segmentos { margin-bottom:14px; flex-wrap:wrap; }
+  #relatorios .meias .bloco { margin:0; }
+  #relatorios .rolagem + button { margin-top:12px; }
+  /* ajustes */
+  #ajustes .ajuste { padding:20px 24px; }
+  .ajuste-topo { display:flex; align-items:center; justify-content:space-between; gap:32px; }
+  .ajuste h2 { margin:0 0 4px; } .ajuste p { margin:0; max-width:680px; }
+  .ajuste-detalhes { margin-top:16px; padding-top:16px; border-top:1px solid var(--borda); }
+  .aj-linha { display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; }
+  .aj-campo { display:flex; flex-direction:column; align-items:stretch; text-align:left; margin:0; text-transform:none; letter-spacing:0; gap:5px; font-size:12px; font-weight:650; color:var(--fraco); }
+  .aj-campo.cresce { flex:1 1 260px; min-width:0; } .aj-campo.curto { width:140px; }
+  #ajustes .aj-campo input, #ajustes .aj-campo select, #ajustes .aj-campo code, #ajustes .aj-linha button { box-sizing:border-box; width:100%; height:40px; margin:0; padding:0 12px; font-size:14px; font-weight:500; border:1px solid var(--borda); border-radius:8px; background:var(--campo); color:var(--texto); }
+  #ajustes .aj-campo code { display:flex; align-items:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #ajustes .aj-linha button { width:auto; min-width:100px; padding:0 20px; font-weight:700; cursor:pointer; }
+  #ajustes .aj-linha button.primario { background:#6d32d9; border-color:#6d32d9; color:#fff; }
+  #ajustes .aj-campo select { flex:none; }
+  .interruptor { flex:none; padding:0; border:0; background:none; cursor:pointer; }
+  .interruptor i { display:block; position:relative; width:46px; height:26px; border-radius:99px; background:var(--trilho); border:1px solid var(--borda); transition:background .15s; }
+  .interruptor i::after { content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(20,10,50,.35); transition:transform .15s; }
+  .interruptor[aria-checked="true"] i { background:#6d32d9; border-color:#6d32d9; }
+  .interruptor[aria-checked="true"] i::after { transform:translateX(20px); }
+  .orcado { padding:10px 0 0; margin-top:12px; border-top:1px solid var(--borda); }
 </style>
 </head>
 <body>
@@ -235,7 +267,9 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
       <button role="tab" data-aba="gasto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span data-t>Para onde foi</span></button>
       <button role="tab" data-aba="bastao"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span data-t>Passar o bastão</span></button>
       <button role="tab" data-aba="fila"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span data-t>Fila da renovação</span></button>
+      <button role="tab" data-aba="relatorios"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg><span data-t>Relatórios</span></button>
       <button role="tab" data-aba="comandos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg><span data-t>Comandos</span></button>
+      <button role="tab" data-aba="ajustes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-t>Ajustes</span></button>
     </nav>
     <div class="ajustes">
     <button id="tema" class="tema" type="button" role="switch" data-rotulo="Tema escuro">
@@ -294,6 +328,8 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
     </div>
   </div>
 
+  <div class="aba" id="aba-relatorios" hidden><div id="relatorios"></div></div>
+  <div class="aba" id="aba-ajustes" hidden><div id="ajustes"></div></div>
   <div class="aba" id="aba-comandos" hidden><div id="comandos"></div></div>
   <p id="estado"></p>
 </main>
@@ -369,7 +405,8 @@ function janela(nome, j) {
     el('div', 'entre', el('span', 'fraco', nomeJanela(nome)), el('span', 'numero', `${valor}%`, el('small', '', t('livre')))),
     usado >= 80 ? el('span', 'alerta', t('Quase no limite')) : null,
     barra(valor, usado >= 80 ? 'critico' : usado >= 50 ? 'atencao' : 'ok'),
-    el('div', 'entre', tempo, el('small', '', j.renovada ? '' : quando(j.renova))));
+    el('div', 'entre', tempo, el('small', '', j.renovada ? '' : quando(j.renova))),
+    j.acaba ? el('span', 'previsao', `${t('No ritmo atual, acaba')} ${quando(j.acaba)}`) : null);
 }
 function cartao(c, melhor) {
   const s = el('section', 'cartao', el('div', 'entre', el('h2', '', c.nome), melhor ? el('span', 'pilula', t('Recomendado')) : null));
@@ -439,11 +476,11 @@ function tabelaModelos(lista) {
     el('tbody', '', ...lista.map(m => linha('td', m.nome, porcento(m.fatia), curto(m.respostas), curto(m.entrada),
       curto(m.saida), curto(m.cache_escrita), curto(m.cache_leitura))))));
 }
-function ranking(itens, rotulo = x => x) {
+function ranking(itens, rotulo = x => x, valor = curto) {
   const maior = Math.max(1, ...itens.map(i => i[1]));
   if (!itens.length) return el('p', 'fraco', t('Nada registrado.'));
   return el('div', '', ...itens.map(([nome, n]) => {
-    const linha = el('div', 'item-ranking', el('div', 'entre', el('span', 'nome-ranking', rotulo(nome)), el('b', '', curto(n))), barra(n / maior * 100));
+    const linha = el('div', 'item-ranking', el('div', 'entre', el('span', 'nome-ranking', rotulo(nome)), el('b', '', valor(n))), barra(n / maior * 100));
     linha.title = nome;
     return linha;
   }));
@@ -472,8 +509,13 @@ function ritmo(n) {
 }
 const cartaoDado = (titulo, ...filhos) => el('section', 'bloco', el('h2', '', titulo), ...filhos);
 const nomeArquivo = p => p.split(/[\\/]/).slice(-2).join('/');
+function dicaModelo(n) {
+  const opus = n.modelos.filter(m => /opus/i.test(m.nome)).reduce((a, m) => a + m.fatia, 0);
+  return opus > .5 ? el('p', 'dica-modelo', t('Dica: %s do gasto foi em modelos Opus. Tarefas simples podem ir no Sonnet e render mais.').replace('%s', porcento(opus))) : null;
+}
 function extras(n) {
   return [
+    ...[dicaModelo(n)].filter(Boolean),
     cartaoDado(t('Detalhe por modelo'), tabelaModelos(n.modelos)),
     el('div', 'meias',
       cartaoDado(t('Horários de uso'), horarios(n.horas)),
@@ -570,7 +612,7 @@ function vazio() {
   return caixa;
 }
 function desenharFila(fila) {
-  $('tarefas').replaceChildren(...(fila.length ? fila.slice().reverse().map(f => {
+  $('tarefas').replaceChildren(...(fila.length ? [...fila.filter(f => f.estado === 'esperando'), ...fila.filter(f => f.estado !== 'esperando').reverse()].map((f, n) => {
     const ver = el('button', 'secundario', logs.has(f.id) ? t('Esconder resposta') : t('Ver resposta'));
     const tirar = el('button', 'secundario', t('Remover'));
     const caixa = el('section', 'tarefa',
@@ -580,6 +622,11 @@ function desenharFila(fila) {
       el('div', 'linha', ver, f.estado === 'rodando' ? null : tirar),
       logs.has(f.id) ? el('pre', '', logs.get(f.id)) : null);
     caixa.dataset.estado = f.estado;
+    if (f.estado === 'esperando' && n > 0) {
+      const frente = el('button', 'secundario', t('Passar na frente'));
+      frente.addEventListener('click', async () => { await enviar('/api/fila/subir', { id: f.id }); atualizar(); });
+      caixa.querySelector('.linha').append(frente);
+    }
     ver.addEventListener('click', async () => {
       if (logs.has(f.id)) logs.delete(f.id);
       else logs.set(f.id, (await enviar('/api/fila/log', { id: f.id })).log);
@@ -657,7 +704,152 @@ async function carregarComandos() {
   $('comandos').replaceChildren(el('section', 'terminal',
     el('div', 'titulo-t', el('i'), el('i'), el('i'), el('span', '', 'tokentide — bash')), tela));
 }
-const carregar = { bastao: carregarBastao, gasto: carregarGasto, fila: listarSessoes, comandos: carregarComandos };
+let visaoRelatorio = 'resumo';
+const soma = (lista, f) => lista.reduce((a, x) => a + (f(x) || 0), 0);
+// Junta os totais de várias contas ou projetos num só.
+function somar(totais) {
+  const n = { pedidos: 0, respostas: 0, ferramentas: 0, sessoes: 0, ativo: 0, entrada: 0, saida: 0, cache_leitura: 0,
+    linhas_mais: 0, linhas_menos: 0, horas: Array(24).fill(0) };
+  const dias = new Map(), mapas = { modelos: new Map(), por_ferramenta: new Map(), arquivos: new Map() };
+  for (const x of totais) {
+    for (const k in n) if (k !== 'horas') n[k] += x[k] || 0;
+    x.horas.forEach((v, h) => n.horas[h] += v);
+    x.dias.forEach(([d, v]) => dias.set(d, (dias.get(d) || 0) + v));
+    x.modelos.forEach(m => mapas.modelos.set(m.nome, (mapas.modelos.get(m.nome) || 0) + m.peso));
+    for (const k of ['por_ferramenta', 'arquivos']) x[k].forEach(([nome, v]) => mapas[k].set(nome, (mapas[k].get(nome) || 0) + v));
+  }
+  const ordenar = m => [...m].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const peso = soma([...mapas.modelos.values()], v => v) || 1;
+  return { ...n, dias: [...dias].sort(), por_ferramenta: ordenar(mapas.por_ferramenta), arquivos: ordenar(mapas.arquivos),
+    modelos: ordenar(mapas.modelos).map(([nome, v]) => ({ nome, fatia: v / peso })) };
+}
+function tabela(cabecas, linhas) {
+  const linha = (tag, valores) => el('tr', '', ...valores.map(v => el(tag, '', v)));
+  return el('div', 'rolagem', el('table', '', el('thead', '', linha('th', cabecas)), el('tbody', '', ...linhas.map(l => linha('td', l)))));
+}
+function baixarCsv(nome, cabecas, linhas) {
+  const celula = v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;  // sem fórmulas na planilha
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + [cabecas, ...linhas].map(l => l.map(celula).join(';')).join('\n')], { type: 'text/csv' }));
+  a.download = nome;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+async function carregarRelatorios() {
+  if (!$('relatorios').childElementCount) $('relatorios').replaceChildren(el('p', 'fraco', t('Lendo as sessões…')));
+  const [r, gasto, atual] = await Promise.all([buscar('/api/relatorio'), buscar('/api/projetos'), buscar('/api')]);
+  const contas = atual.contas.filter(c => gasto[c.id]);
+  const geral = somar(contas.map(c => gasto[c.id].total));
+  const porPasta = new Map();
+  for (const c of contas) for (const p of gasto[c.id].projetos) {
+    const item = porPasta.get(p.pasta) || { nome: p.nome, contas: [], totais: [] };
+    item.contas.push(c.nome); item.totais.push(p); porPasta.set(p.pasta, item);
+  }
+  const projetos = [...porPasta.values()].map(p => ({ ...p, ...somar(p.totais), contas: p.contas, nome: p.nome }))
+    .sort((a, b) => b.ativo - a.ativo);
+  const cabProjetos = [t('Projeto'), t('IAs'), t('Tempo ativo'), t('Seus pedidos'), t('Saída'), t('Linhas alteradas')];
+  const linhasProjetos = projetos.map(p => [p.nome, p.contas.join(', '), tempo(p.ativo), p.pedidos, curto(p.saida), `+${curto(p.linhas_mais)} / −${curto(p.linhas_menos)}`]);
+  const semana = c => c.janelas.semana && !c.janelas.semana.renovada ? c.janelas.semana : null;
+
+  const resumo = () => {
+    const melhorDia = geral.dias.reduce((a, d) => !a || d[1] > a[1] ? d : a, null);
+    const pico = geral.horas.indexOf(Math.max(...geral.horas));
+    const destaques = [];
+    if (projetos.length) destaques.push([t('Projeto que mais levou tempo'), `${projetos[0].nome} · ${tempo(projetos[0].ativo)}`]);
+    if (melhorDia) destaques.push([t('Dia mais puxado'), new Date(melhorDia[0] + 'T12:00:00').toLocaleDateString(LOCAL, { weekday: 'long', day: 'numeric', month: 'short' })]);
+    if (geral.pedidos) destaques.push([t('Horário de pico'), `${pico}h`]);
+    if (geral.modelos.length) destaques.push([t('Modelo mais usado'), `${geral.modelos[0].nome} · ${porcento(geral.modelos[0].fatia)}`]);
+    return [el('div', 'kpis',
+        kpi(t('Tempo ativo'), tempo(geral.ativo), t('com as IAs trabalhando'), 'forte'),
+        kpi(t('Seus pedidos'), curto(geral.pedidos), `${geral.sessoes} ${t('sessões')}`),
+        kpi(t('Projetos'), projetos.length, `${contas.length} ${t('contas')}`),
+        kpi(t('Saída'), curto(geral.saida), t('tokens escritos pela IA'))),
+      cartaoDado(t('Destaques'), el('dl', 'ritmo', ...destaques.map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v))))),
+      el('div', 'meias', cartaoDado(t('Consumo por dia'), grafico(geral.dias)), cartaoDado(t('Modelos'), modelos(geral.modelos)))];
+  };
+  const porConta = () => [cartaoDado(t('Comparação entre contas'), tabela(
+    [t('Conta'), t('Semana usada'), t('Livre'), t('No ritmo atual, acaba'), t('Seus pedidos'), t('Tempo ativo'), t('Veio do cache')],
+    atual.contas.map(c => {
+      const s = semana(c), n = gasto[c.id] && gasto[c.id].total, lidos = n ? n.entrada + n.cache_escrita + n.cache_leitura : 0;
+      return [c.nome, s ? `${Math.round(s.usado)}%` : '-', s ? `${Math.round(100 - s.usado)}%` : '-', s && s.acaba ? quando(s.acaba) : '-',
+        n ? n.pedidos : '-', n ? tempo(n.ativo) : '-', lidos ? porcento(n.cache_leitura / lidos) : '-'];
+    })))];
+  const porProjeto = () => [cartaoDado(t('Tempo por projeto'), ranking(projetos.slice(0, 8).map(p => [p.nome, p.ativo]), x => x, tempo)),
+    cartaoDado(t('Todos os projetos'), tabela(cabProjetos, linhasProjetos),
+      (() => { const b = el('button', 'secundario', t('Baixar CSV')); b.addEventListener('click', () => baixarCsv('tokentide-projetos.csv', cabProjetos, linhasProjetos)); return b; })())];
+  const habitos = () => [el('div', 'meias', cartaoDado(t('Horários de uso'), horarios(geral.horas)),
+      cartaoDado(t('Ritmo de trabalho'), el('dl', 'ritmo', ...[[t('Respostas da IA'), curto(geral.respostas)], [t('Ferramentas usadas'), curto(geral.ferramentas)],
+        [t('Pedidos por sessão'), geral.sessoes ? Math.round(geral.pedidos / geral.sessoes) : '-'], [t('Tempo por pedido'), geral.pedidos ? tempo(geral.ativo / geral.pedidos) : '-'],
+        [t('Linhas alteradas'), `+${curto(geral.linhas_mais)} / −${curto(geral.linhas_menos)}`]].map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v)))))),
+    el('div', 'meias', cartaoDado(t('Ferramentas mais usadas'), ranking(geral.por_ferramenta)), cartaoDado(t('Arquivos mais editados'), ranking(geral.arquivos, nomeArquivo)))];
+  const historico = () => [...Object.entries(r.semanas).map(([id, lista]) => cartaoDado(r.nomes[id] || id,
+      el('div', 'semanas', ...lista.map(([renova, usado]) => {
+        const coluna = el('i');
+        coluna.style.height = Math.max(3, usado) + '%';
+        return el('div', 'semana-h', el('b', '', `${Math.round(usado)}%`), el('div', '', coluna),
+          el('small', '', new Date(renova * 1000).toLocaleDateString(LOCAL, { day: '2-digit', month: '2-digit' })));
+      })), lista.length < 2 ? el('p', 'fraco', t('O histórico começa a ser guardado a partir de agora.')) : null)),
+    cartaoDado(t('Relatório da semana'), el('pre', '', r.texto), botaoCopiar(r.texto))];
+
+  const visoes = { resumo: [t('Resumo'), resumo], contas: [t('Contas'), porConta], projetos: [t('Projetos'), porProjeto],
+    habitos: [t('Hábitos'), habitos], historico: [t('Histórico'), historico] };
+  const desenhar = () => $('relatorios').replaceChildren(
+    el('div', 'entre topo-relatorio', el('h2', '', t('Relatórios')), el('small', 'fraco', t('Semana atual de cada conta'))),
+    el('div', 'segmentos', ...Object.entries(visoes).map(([id, [rotulo]]) => {
+      const b = el('button', '', rotulo);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', id === visaoRelatorio);
+      b.addEventListener('click', () => { visaoRelatorio = id; desenhar(); });
+      return b;
+    })),
+    ...visoes[visaoRelatorio][1]());
+  desenhar();
+}
+async function carregarAjustes() {
+  const [a, lista] = await Promise.all([buscar('/api/ajustes'), buscar('/api/sessoes')]);
+  const salvar = async (url, dados) => { await enviar(url, dados); carregarAjustes(); };
+  // Todos os ajustes têm a mesma forma: texto à esquerda, interruptor à direita, detalhes embaixo.
+  const chave = (ligado, rotulo, ao) => {
+    const b = el('button', 'interruptor', el('i'));
+    b.type = 'button';
+    b.setAttribute('role', 'switch');
+    b.setAttribute('aria-checked', ligado);
+    b.setAttribute('aria-label', rotulo);
+    b.addEventListener('click', ao);
+    return b;
+  };
+  const ajuste = (titulo, texto, ligado, ao, ...detalhes) => el('section', 'bloco ajuste',
+    el('div', 'ajuste-topo', el('div', '', el('h2', '', titulo), el('p', 'fraco', texto)), chave(ligado, titulo, ao)),
+    ligado && detalhes.length ? el('div', 'ajuste-detalhes', ...detalhes) : null);
+  const campo = (rotulo, controle, classe = '') => el('label', `aj-campo ${classe}`, el('span', '', rotulo), controle);
+  const numero = (valor, minimo, maximo) => Object.assign(el('input'), { type: 'number', min: minimo, max: maximo, value: valor });
+
+  const projeto = el('select'), pct = numero(30, 1, 100), gravar = el('button', 'primario', t('Salvar'));
+  opcoes(projeto, [...new Set(lista.map(s => s.pasta))].map(p => [p, nomePasta(p)]));
+  gravar.addEventListener('click', () => projeto.value && salvar('/api/orcamento', { pasta: projeto.value, pct: Number(pct.value) }));
+  const definidos = Object.entries(a.orcamentos).map(([pasta, teto]) => {
+    const tirar = el('button', 'secundario', t('Remover'));
+    tirar.addEventListener('click', () => salvar('/api/orcamento', { pasta, pct: 0 }));
+    return el('div', 'entre orcado', el('span', '', `${nomePasta(pasta)} · ${t('até %s%% da semana').replace('%s%%', Math.round(teto) + '%')}`), tirar);
+  });
+  const minutos = numero(a.pausas || 50, 10, 240), aplicar = el('button', 'primario', t('Salvar'));
+  aplicar.addEventListener('click', () => salvar('/api/ajustes', { pausas: Number(minutos.value) }));
+  const topico = a.celular ? [el('div', 'aj-linha', campo(t('Tópico'), el('code', '', a.celular), 'cresce'), botaoCopiar(a.celular))] : [];
+  $('ajustes').replaceChildren(
+    el('h2', 'titulo-tela', t('Ajustes')),
+    ajuste(t('Lembretes de pausa'), t('Depois de um tempo seguido usando as IAs, lembra de esticar, beber água e descansar os olhos. Uma parada de 10 minutos zera a contagem.'),
+      a.pausas > 0, () => salvar('/api/ajustes', { pausas: a.pausas > 0 ? 0 : 50 }),
+      el('div', 'aj-linha', campo(t('a cada (minutos)'), minutos, 'curto'), aplicar)),
+    ajuste(t('Bastão automático'), t('Aos 90% de uma janela, grava o resumo na pasta do projeto mais recente daquela conta.'),
+      a.bastao_auto, () => salvar('/api/ajustes', { bastao_auto: !a.bastao_auto })),
+    ajuste(t('Avisos no celular'), t('Usa o serviço externo ntfy.sh: os nomes das contas e os percentuais passam por ele. Instale o app ntfy e assine o tópico.'),
+      Boolean(a.celular), () => salvar('/api/ajustes', { celular: !a.celular }), ...topico),
+    ajuste(t('Orçamento por projeto'), t('Avisa quando um projeto passar da parte da semana que você definir.'),
+      a.orcamento_ligado, () => salvar('/api/ajustes', { orcamento_ligado: !a.orcamento_ligado }),
+      el('div', 'aj-linha', campo(t('Projeto'), projeto, 'cresce'), campo(t('% da semana'), pct, 'curto'), gravar),
+      ...definidos));
+}
+const carregar = { relatorios: carregarRelatorios, ajustes: carregarAjustes, bastao: carregarBastao, gasto: carregarGasto, fila: listarSessoes, comandos: carregarComandos };
 function abrir(aba) {
   if (!$('aba-' + aba)) aba = 'painel';
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', b.dataset.aba === aba);

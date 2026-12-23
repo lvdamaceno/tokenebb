@@ -8,6 +8,7 @@ from pathlib import Path
 
 import comum
 import consumo
+import extras
 
 CODEX = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
 CAUDA = 512 * 1024  # só o fim de cada sessão é lido
@@ -127,4 +128,5 @@ def todas(agora=None, com_ocultas=False):
     for conta in contas:
         for janela in conta["janelas"].values():
             janela["renovada"] = janela["renova"] <= agora
+    extras.prever(contas, agora)
     return contas
