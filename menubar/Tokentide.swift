@@ -25,9 +25,9 @@ func duracao(_ segundos: Double) -> String {
 /// Texto curto da barra: a folga da janela mais apertada de cada conta com dados.
 func resumo(_ dados: Dados) -> String {
     let comDados = dados.contas.filter { !$0.janelas.isEmpty }
-    let variosClaude = comDados.filter { $0.id != "codex" }.count > 1
+    let variosClaude = comDados.filter { $0.id.hasPrefix("claude-") }.count > 1
     return comDados.map { c in
-        let nome = c.id == "codex" ? "GPT"
+        let nome = c.id == "codex" ? "GPT" : !c.id.hasPrefix("claude-") ? c.nome
             : variosClaude ? c.id.replacingOccurrences(of: "claude-", with: "") : "Claude"
         return "\(nome) \(c.janelas.values.map(livre).min() ?? 0)%"
     }.joined(separator: " · ")

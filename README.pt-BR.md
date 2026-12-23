@@ -25,6 +25,8 @@ só lugar, saiba quando renovam e passe o trabalho para a IA que ainda tem folga
 | **Para onde foi** | Quais projetos gastaram a semana: tokens por modelo, horários, ferramentas, arquivos mais editados e gráfico diário |
 | **Interfaces** | Painel web, terminal, app de barra de menu no macOS e bandeja no Windows/Linux (beta), em português ou inglês |
 
+Dá para encaixar outras IAs com um pequeno arquivo JSON: veja [PROVEDORES.md](PROVEDORES.md).
+
 ## Requisitos
 
 - Python 3.9 ou mais novo, sem bibliotecas externas.

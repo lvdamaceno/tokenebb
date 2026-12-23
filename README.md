@@ -25,6 +25,8 @@ place, get told when they reset, and move your work to whichever AI still has ro
 | **Usage** | Which projects used your week: tokens per model, hours of use, tools, most edited files, daily chart |
 | **Interfaces** | Web dashboard, CLI, macOS menu bar app and Windows/Linux tray (beta), in English or Portuguese |
 
+More providers can be plugged in with a small JSON file: see [PROVEDORES.md](PROVEDORES.md).
+
 ## Requirements
 
 - Python 3.9 or newer. No third-party packages.

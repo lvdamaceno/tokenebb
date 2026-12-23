@@ -33,6 +33,8 @@ def quando_rodar(conta, agora):
 
 
 def adicionar(conta, texto, pasta, editar, agora=None):
+    if conta.get("externa"):
+        raise ValueError(T("A fila só roda em contas do Claude Code e do Codex."))
     agora = agora or time.time()
     nome = "codex" if conta["id"] == "codex" else "claude"
     # O serviço em segundo plano tem um PATH mínimo: usa o guardado na instalação.

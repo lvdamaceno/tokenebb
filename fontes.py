@@ -1,6 +1,7 @@
-"""Lê os limites de cada conta (Claude: coletor; Codex: arquivos de sessão)."""
+"""Lê os limites de cada conta (Claude: coletor; Codex: arquivos de sessão; outras: JSON local)."""
 import json
 import os
+import re
 import time
 from datetime import datetime
 from pathlib import Path
@@ -72,6 +73,30 @@ def claude():
     return saida
 
 
+def externas(pasta=None):
+    """Outras IAs: um JSON por conta em ~/.tokentide/provedores (ver PROVEDORES.md).
+    Arquivo inválido é ignorado, sem derrubar o resto."""
+    saida = []
+    for arquivo in sorted((pasta or comum.PROVEDORES).glob("*.json")):
+        ident = arquivo.stem.lower()
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,30}", ident) or ident == "codex" or ident.startswith("claude"):
+            continue
+        dados = comum.ler(arquivo)
+        janelas = {}
+        try:
+            for chave, nome in (("5h", "5h"), ("week", "semana")):
+                j = dados.get("windows", {}).get(chave)
+                if j:
+                    janelas[nome] = {"usado": min(100.0, max(0.0, float(j["used_percent"]))),
+                                     "renova": float(j["resets_at"])}
+            atualizado = float(dados.get("updated_at") or arquivo.stat().st_mtime)
+            nome = str(dados.get("name") or ident)[:40]
+        except (AttributeError, KeyError, TypeError, ValueError, OSError):
+            continue
+        saida.append({"id": ident, "nome": nome, "janelas": janelas, "atualizado": atualizado, "externa": True})
+    return saida
+
+
 def todas(agora=None):
     """Todas as contas; janela com hora de renovação já passada aparece zerada."""
     agora = agora or time.time()
@@ -79,6 +104,7 @@ def todas(agora=None):
     gpt = codex()
     if gpt:
         contas.append(gpt)
+    contas += externas()
     for conta in contas:
         for janela in conta["janelas"].values():
             janela["renovada"] = janela["renova"] <= agora

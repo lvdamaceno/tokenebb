@@ -85,7 +85,7 @@ function Atualizar {
     $bandeja.Icon = [System.Drawing.Icon]::FromHandle($novo)
     if ($script:cabo -ne [IntPtr]::Zero) { [void][Tokentide.Nativo]::DestroyIcon($script:cabo) }
     $script:cabo = $novo
-    $dica = 'Tokentide ' + (($com | ForEach-Object { '{0} {1}%' -f ($_.id -replace '^claude-', '' -replace '^codex$', 'GPT'), (Menor $_) }) -join ' - ')
+    $dica = 'Tokentide ' + (($com | ForEach-Object { '{0} {1}%' -f $(if ($_.externa) { $_.nome } else { $_.id -replace '^claude-', '' -replace '^codex$', 'GPT' }), (Menor $_) }) -join ' - ')
     $bandeja.Text = $dica.Substring(0, [Math]::Min(63, $dica.Length))  # limite do Windows
     Montar
 }

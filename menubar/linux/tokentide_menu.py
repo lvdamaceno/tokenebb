@@ -44,8 +44,9 @@ def resumo(dados, estilo="nomes"):
     menores = [min(livre(j) for j in c["janelas"].values()) for c in contas]
     if estilo == "numero":
         return "%d%%" % min(menores)
-    varios = len([c for c in contas if c["id"] != "codex"]) > 1
-    nomes = ["GPT" if c["id"] == "codex" else c["id"].replace("claude-", "") if varios else "Claude" for c in contas]
+    varios = len([c for c in contas if c["id"].startswith("claude-")]) > 1
+    nomes = ["GPT" if c["id"] == "codex" else c["nome"] if c.get("externa") else
+             c["id"].replace("claude-", "") if varios else "Claude" for c in contas]
     return " · ".join("%s %d%%" % par for par in zip(nomes, menores))
 
 

@@ -255,7 +255,7 @@ function duracao(s) {
 }
 const quando = epoch => new Date(epoch * 1000).toLocaleString(LOCAL, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 const curto = n => new Intl.NumberFormat(LOCAL, { notation: 'compact', maximumFractionDigits: 1 }).format(n);
-const nomeConta = id => id === 'codex' ? 'Codex (GPT)' : `Claude (${id.replace('claude-', '')})`;
+const nomeConta = id => id === 'codex' ? 'Codex (GPT)' : id.startsWith('claude-') ? `Claude (${id.slice(7)})` : id;
 const nomePasta = p => p.split(/[\\/]/).pop();
 const nomeJanela = n => n === '5h' ? t('5 horas') : n === 'semana' ? t('Semana') : n;
 const livre = j => j.renovada ? 100 : 100 - Math.min(100, Math.round(j.usado));
@@ -308,12 +308,14 @@ function janela(nome, j) {
 function cartao(c, melhor) {
   const s = el('section', 'cartao', el('div', 'entre', el('h2', '', c.nome), melhor ? el('span', 'pilula', t('Recomendado')) : null));
   s.dataset.conta = c.id;
-  s.tabIndex = 0;
-  s.setAttribute('role', 'button');
-  s.setAttribute('aria-expanded', c.id === aberta);
-  if (c.id === aberta) s.classList.add('aberto');
-  s.addEventListener('click', () => abrirBastao(c.id, c.nome));
-  s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirBastao(c.id, c.nome); } });
+  if (!c.externa) {  // passar o bastão só existe para Claude e Codex
+    s.tabIndex = 0;
+    s.setAttribute('role', 'button');
+    s.setAttribute('aria-expanded', c.id === aberta);
+    if (c.id === aberta) s.classList.add('aberto');
+    s.addEventListener('click', () => abrirBastao(c.id, c.nome));
+    s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirBastao(c.id, c.nome); } });
+  } else s.style.cursor = 'default';
   const janelas = Object.entries(c.janelas);
   if (!janelas.length) s.append(el('p', 'fraco', t('Sem dados ainda. Mande uma mensagem no terminal com esta conta.')));
   else {
@@ -471,14 +473,15 @@ function previsao(c) {
   const cinco = abertas.find(([n]) => n === '5h');
   return cinco ? `${t('Roda a partir de')} ${quando(cinco[1].renova)}` : t('Roda em instantes');
 }
-function desenharContas(contas) {
+function desenharContas(todas) {
+  const contas = todas.filter(c => !c.externa);
   if (!contas.some(c => c.id === contaFila)) contaFila = contas.length ? contas[0].id : null;
   $('f-contas').replaceChildren(...contas.map(c => {
     const b = el('button', 'ficha', c.nome, el('small', 'fraco', previsao(c)));
     b.type = 'button';
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', c.id === contaFila);
-    b.addEventListener('click', () => { contaFila = c.id; desenharContas(contas); });
+    b.addEventListener('click', () => { contaFila = c.id; desenharContas(todas); });
     return b;
   }));
 }

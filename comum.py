@@ -10,6 +10,7 @@ APP = DADOS / "app"
 CONFIG = DADOS / "config.json"
 CLAUDE = DADOS / "claude"  # um JSON por conta, gravado pelo coletor
 AVISOS = DADOS / "avisos.json"
+PROVEDORES = DADOS / "provedores"  # outras IAs: um JSON por conta
 PORTA = 8765
 JANELAS = {"5h": "five_hour", "semana": "seven_day"}
 

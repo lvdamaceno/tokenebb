@@ -1,6 +1,7 @@
 """python -m unittest testes"""
 from pathlib import Path
 import unittest
+import fontes
 
 import avisos
 import coletor
@@ -150,6 +151,22 @@ class BandejaLinux(unittest.TestCase):
         self.assertEqual(menu.resumo(dados), "GPT 70%")
         self.assertEqual(menu.resumo(dados, "logo"), "")
         self.assertEqual(menu.linhas(dados, conta, agora=0), ["5 hours: 70% free · resets in 1h 1min"])
+
+
+class Provedores(unittest.TestCase):
+    def test_le_outra_ia_e_ignora_arquivo_ruim(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as pasta:
+            pasta = Path(pasta)
+            (pasta / "gemini.json").write_text(
+                '{"name": "Gemini", "windows": {"5h": {"used_percent": 130, "resets_at": 99}}}', encoding="utf-8")
+            (pasta / "ruim.json").write_text('{"windows": {"5h": {"used_percent": "x"}}}', encoding="utf-8")
+            (pasta / "codex.json").write_text("{}", encoding="utf-8")
+            contas = fontes.externas(pasta)
+        self.assertEqual([c["id"] for c in contas], ["gemini"])
+        self.assertEqual(contas[0]["janelas"]["5h"], {"usado": 100.0, "renova": 99.0})
+        with self.assertRaises(ValueError):
+            fila.adicionar(contas[0], "x", ".", False)
 
 
 if __name__ == "__main__":
