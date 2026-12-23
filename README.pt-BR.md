@@ -99,6 +99,15 @@ brew install lvdamaceno/tap/tokenebb
 tokenebb install
 ```
 
+### npm
+
+Precisa de Node e Python 3.9+.
+
+```sh
+npm install -g tokenebb
+tokenebb install
+```
+
 ### Pelo código-fonte (todos os sistemas)
 
 ```sh
