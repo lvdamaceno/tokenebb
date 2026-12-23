@@ -18,6 +18,8 @@ TROCAS = [
     ('<link rel="canonical" href="%s">' % BASE, '<link rel="canonical" href="%spt/">' % BASE),
     ('<meta property="og:url" content="%s">' % BASE, '<meta property="og:url" content="%spt/">' % BASE),
     ('content="en_US"', 'content="pt_BR"'),
+    ('href="apple-touch-icon.png"', 'href="../apple-touch-icon.png"'),
+    ("register('sw.js')", "register('../sw.js')"),
     ('<a id="idioma" href="pt/" hreflang="pt-BR" lang="pt-BR" aria-label="Português">PT</a>', '<a id="idioma" href="../" hreflang="en" lang="en" aria-label="English">EN</a>'),
 ]
 
