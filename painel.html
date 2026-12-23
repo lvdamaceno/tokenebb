@@ -15,15 +15,15 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   :root[data-tema="escuro"] { color-scheme: dark; --fundo:#0c0a12; --cartao:#18151f; --borda:#3a3350; --texto:#f7f5fd; --fraco:#c3bdd6; --trilho:#352f47; --campo:#110e19; --acento:#b694ff; --acento-suave:#2e2250; --ok:#45dba4; --atencao:#ffbb4d; --critico:#ff5c77; --sombra:none; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--fundo); color:var(--texto); font:14px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; -webkit-font-smoothing:antialiased; }
-  header { position:sticky; top:0; z-index:2; background:color-mix(in srgb, var(--cartao) 88%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--borda); }
-  .barra-topo, main { max-width:1120px; margin:auto; padding:0 24px; }
-  .barra-topo { display:flex; flex-wrap:wrap; align-items:center; gap:8px 32px; min-height:60px; }
-  .marca { display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; letter-spacing:-.01em; }
-  .marca svg { width:30px; height:30px; }
-  nav { display:flex; gap:4px; align-self:stretch; flex:1; overflow-x:auto; }
-  nav button { border:0; border-bottom:2px solid transparent; border-radius:0; background:none; color:var(--fraco); font-weight:550; padding:0 10px; min-height:44px; white-space:nowrap; }
-  nav button:hover { color:var(--texto); }
-  nav button[aria-selected="true"] { color:var(--texto); border-bottom-color:var(--acento); }
+  header { position:fixed; inset:0 auto 0 0; width:210px; z-index:2; overflow-y:auto; background:var(--fundo); border-right:1px solid var(--borda); }
+  .barra-topo { display:flex; flex-direction:column; align-items:stretch; gap:28px; min-height:100%; padding:32px 24px; }
+  .marca { display:flex; align-items:center; gap:10px; font-weight:750; font-size:17px; letter-spacing:-.01em; }
+  .marca svg { width:34px; height:34px; }
+  nav { display:flex; flex-direction:column; gap:4px; }
+  nav button { border:0; border-left:3px solid transparent; border-radius:0 8px 8px 0; background:none; color:var(--fraco); font-weight:550; text-align:left; padding:8px 10px; }
+  nav button:hover { color:var(--acento); }
+  nav button[aria-selected="true"] { color:var(--texto); border-left-color:var(--acento); background:var(--acento-suave); }
+  .ajustes { margin-top:auto; display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
   .idiomas { display:flex; padding:2px; border:1px solid var(--borda); border-radius:8px; }
   .idiomas button { border:0; background:none; color:var(--fraco); padding:3px 9px; font-size:12px; font-weight:650; border-radius:6px; }
   .idiomas button[aria-pressed="true"] { background:var(--acento-suave); color:var(--acento); }
@@ -165,6 +165,14 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .tema i::after { content:""; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:var(--acento); transition:transform .15s; }
   .tema[aria-checked="true"] i::after { transform:translateX(15px); }
   :root[data-tema="claro"] .tema .sol, :root[data-tema="escuro"] .tema .lua { color:var(--acento); }
+  body > main { margin:0 0 0 210px; max-width:1180px; padding-left:40px; padding-right:40px; }
+  @media (max-width:900px) {
+    header { position:static; width:auto; border-right:0; border-bottom:1px solid var(--borda); }
+    .barra-topo { flex-direction:row; flex-wrap:wrap; align-items:center; gap:12px 20px; min-height:0; padding:14px 18px; }
+    nav { order:3; flex-direction:row; width:100%; overflow-x:auto; } nav button { border-left:0; border-radius:8px; white-space:nowrap; }
+    .ajustes { margin:0 0 0 auto; flex-direction:row; align-items:center; }
+    body > main { margin:0; padding-left:18px; padding-right:18px; }
+  }
 </style>
 </head>
 <body>
@@ -180,6 +188,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
       <button role="tab" data-aba="fila" data-t>Fila da renovação</button>
       <button role="tab" data-aba="comandos" data-t>Comandos</button>
     </nav>
+    <div class="ajustes">
     <button id="tema" class="tema" type="button" role="switch" data-rotulo="Tema escuro">
         <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>
         <i></i>
@@ -188,6 +197,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
     <div class="idiomas" role="group" aria-label="Language">
       <button data-idioma="pt">PT</button>
       <button data-idioma="en">EN</button>
+    </div>
     </div>
   </div>
 </header>
