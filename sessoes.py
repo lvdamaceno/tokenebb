@@ -170,8 +170,43 @@ PESOS = {"entrada": 1.0, "saida": 5.0, "cache_escrita": 1.25, "cache_leitura": 0
 def novo_total():
     d = dict.fromkeys(TIPOS, 0)
     d.update(peso=0.0, pedidos=0, respostas=0, ferramentas=0, sessoes=0, ultima=0,
-             modelos={}, dias={})
+             modelos={}, dias={}, por_ferramenta={}, arquivos={}, esforco={}, horas=[0] * 24,
+             ativo=0.0, turnos=0, tempo_turnos=0.0, maior_turno=0.0, compactacoes=0,
+             peso_subagentes=0.0, linhas_mais=0, linhas_menos=0, custo=0.0)
     return d
+
+
+MAXIMOS = ("ultima", "maior_turno")
+PAUSA = 5 * 60  # intervalo maior que isso não conta como tempo ativo
+
+
+def juntar(a, b):
+    """Soma `b` em `a` (dicionários e listas inclusive); em MAXIMOS vale o maior."""
+    for chave, valor in b.items():
+        if isinstance(valor, dict):
+            juntar(a.setdefault(chave, {}), valor)
+        elif isinstance(valor, list):
+            a[chave] = [x + y for x, y in zip(a.get(chave) or [0] * len(valor), valor)]
+        elif chave in MAXIMOS:
+            a[chave] = max(a.get(chave, 0), valor)
+        else:
+            a[chave] = a.get(chave, 0) + valor
+
+
+def _modelo(total, nome):
+    return total["modelos"].setdefault(nome, dict(dict.fromkeys(TIPOS, 0), peso=0.0, respostas=0))
+
+
+def _somar_chave(mapa, chave, n=1):
+    if chave:
+        mapa[chave] = mapa.get(chave, 0) + n
+
+
+def _turno(total, milissegundos):
+    if milissegundos:
+        total["turnos"] += 1
+        total["tempo_turnos"] += milissegundos / 1000
+        total["maior_turno"] = max(total["maior_turno"], milissegundos / 1000)
 
 
 def _gasto(total, quando, modelo, tokens):
@@ -181,23 +216,38 @@ def _gasto(total, quando, modelo, tokens):
     total["peso"] += peso
     dia = time.strftime("%Y-%m-%d", time.localtime(quando))
     total["dias"][dia] = total["dias"].get(dia, 0) + peso
+    total["horas"][time.localtime(quando).tm_hour] += peso
     if peso:
-        total["modelos"][modelo] = total["modelos"].get(modelo, 0) + peso
+        dados = _modelo(total, modelo)
+        for t in TIPOS:
+            dados[t] += tokens[t]
+        dados["peso"] += peso
 
 
 def _somar(total, conta, arquivo, desde):
     """Acumula em `total` o que esta sessão fez desde `desde`. Devolve se houve algo."""
     vistos, ferramentas, modelo, antes = set(), set(), "?", dict.fromkeys(TIPOS, 0)
-    ativo = False
+    ativo, anterior, custo = False, None, None
+    subagente = "subagents" in arquivo.parts
     for e in linhas(arquivo):
         quando = instante(e)
         dentro = quando >= desde
+        if quando and dentro and not subagente:
+            if anterior and 0 < quando - anterior <= PAUSA:
+                total["ativo"] += quando - anterior
+            anterior = quando
         if conta == "codex":
             p = e.get("payload")
             if not isinstance(p, dict):
                 continue
             if e.get("type") == "turn_context":
                 modelo = p.get("model") or modelo
+                if dentro:
+                    _somar_chave(total["esforco"], p.get("effort"))
+            elif dentro and e.get("type") == "compacted":
+                total["compactacoes"] += 1
+            elif dentro and p.get("type") == "task_complete":
+                _turno(total, p.get("duration_ms"))
             uso = (p.get("info") or {}).get("total_token_usage") if p.get("type") == "token_count" else None
             if uso:
                 cache = uso.get("cached_input_tokens", 0)
@@ -212,11 +262,23 @@ def _somar(total, conta, arquivo, desde):
                     texto = texto_de(p.get("content"))
                     if p.get("role") == "assistant":
                         total["respostas"] += 1
+                        _modelo(total, modelo)["respostas"] += 1
                     elif p.get("role") == "user" and texto and not texto.startswith(("<", "# AGENTS")):
                         total["pedidos"] += 1
                 elif p.get("type") in ("custom_tool_call", "function_call"):
                     total["ferramentas"] += 1
+                    _somar_chave(total["por_ferramenta"], p.get("name"))
+                    entrada = str(p.get("input") or p.get("arguments") or "")
+                    for caminho in re.findall(r"\*\*\* (?:Update|Add) File: ([^\n\\\"]+)", entrada):
+                        _somar_chave(total["arquivos"], caminho.strip())
         else:
+            if e.get("type") == "cost-state":
+                custo = e  # acumulado da sessão: vale o último
+            if dentro and e.get("type") == "system":
+                if e.get("subtype") == "turn_duration":
+                    _turno(total, e.get("durationMs"))
+                elif e.get("subtype") == "compact_boundary":
+                    total["compactacoes"] += 1
             if not dentro or e.get("type") not in ("user", "assistant"):
                 continue
             m = e.get("message") or {}
@@ -231,25 +293,43 @@ def _somar(total, conta, arquivo, desde):
                 if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("id") not in ferramentas:
                     ferramentas.add(b.get("id"))
                     total["ferramentas"] += 1
+                    _somar_chave(total["por_ferramenta"], b.get("name"))
+                    if b.get("name") in ("Edit", "Write", "NotebookEdit"):
+                        _somar_chave(total["arquivos"], (b.get("input") or {}).get("file_path"))
             uso = m.get("usage")
             if uso and m.get("id") not in vistos:
                 vistos.add(m.get("id"))
                 total["respostas"] += 1
+                _somar_chave(total["esforco"], e.get("effort"))
+                if m.get("model") != "<synthetic>":
+                    _modelo(total, m.get("model", "?"))["respostas"] += 1
+                antes_peso = total["peso"]
                 _gasto(total, quando, m.get("model", "?"), {
                     "entrada": uso.get("input_tokens", 0), "saida": uso.get("output_tokens", 0),
                     "cache_escrita": uso.get("cache_creation_input_tokens", 0),
                     "cache_leitura": uso.get("cache_read_input_tokens", 0)})
+                if subagente:
+                    total["peso_subagentes"] += total["peso"] - antes_peso
                 ativo = True
         if dentro:
             total["ultima"] = max(total["ultima"], quando)
-    if ativo and "subagents" not in arquivo.parts:
+    if ativo and not subagente:
         total["sessoes"] += 1
+    if ativo and custo:
+        total["linhas_mais"] += custo.get("totalLinesAdded") or 0
+        total["linhas_menos"] += custo.get("totalLinesRemoved") or 0
+        total["custo"] += custo.get("totalCostUSD") or 0
     return ativo
 
 
 def _fechar(total, dias):
     peso = total.pop("peso")
-    total["modelos"] = sorted(([m, p / peso] for m, p in total["modelos"].items()), key=lambda x: -x[1])
+    total["modelos"] = sorted(
+        (dict(d, nome=m, fatia=d["peso"] / peso) for m, d in total["modelos"].items() if d["peso"]),
+        key=lambda d: -d["fatia"])
+    total["subagentes"] = total.pop("peso_subagentes") / peso if peso else 0
+    for chave in ("por_ferramenta", "arquivos", "esforco"):
+        total[chave] = sorted(total[chave].items(), key=lambda x: -x[1])[:8]
     total["dias"] = [[d, total["dias"].get(d, 0)] for d in dias]
     return peso
 
@@ -274,13 +354,7 @@ def por_projeto(contas, agora=None):
             continue
         projetos = somas.setdefault(conta, {})
         pasta = pasta_da_sessao(arquivo) or "?"
-        total = projetos.setdefault(pasta, novo_total())
-        for chave, valor in parcial.items():
-            if chave in ("modelos", "dias"):
-                for k, v in valor.items():
-                    total[chave][k] = total[chave].get(k, 0) + v
-            else:
-                total[chave] = max(total[chave], valor) if chave == "ultima" else total[chave] + valor
+        juntar(projetos.setdefault(pasta, novo_total()), parcial)
 
     saida = {}
     for conta, projetos in somas.items():
@@ -290,12 +364,7 @@ def por_projeto(contas, agora=None):
                 for n in range(min(primeiro, 7), -1, -1)]
         geral = novo_total()
         for total in projetos.values():
-            for chave, valor in total.items():
-                if chave in ("modelos", "dias"):
-                    for k, v in valor.items():
-                        geral[chave][k] = geral[chave].get(k, 0) + v
-                else:
-                    geral[chave] = max(geral[chave], valor) if chave == "ultima" else geral[chave] + valor
+            juntar(geral, total)
         peso_geral = _fechar(geral, dias) or 1
         lista = []
         for pasta, total in projetos.items():

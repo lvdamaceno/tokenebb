@@ -8,7 +8,7 @@
 <script>
 let temaSalvo = null;
 try { temaSalvo = localStorage.getItem('tema'); } catch (e) {}
-document.documentElement.dataset.tema = temaSalvo || (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');
+document.documentElement.dataset.tema = temaSalvo || 'claro';
 </script>
 <style>
   :root { color-scheme: light; --fundo:#f9f7fd; --cartao:#ffffff; --borda:#ddd3f0; --texto:#150e24; --fraco:#564d6b; --trilho:#ece6f7; --campo:#ffffff; --acento:#6d32d9; --acento-suave:#efe7fd; --ok:#0b7a58; --atencao:#a35f00; --critico:#c11a3a; --sombra:0 1px 2px rgba(16,24,40,.05), 0 4px 16px rgba(16,24,40,.04); }
@@ -89,6 +89,22 @@ document.documentElement.dataset.tema = temaSalvo || (matchMedia('(prefers-color
   .coluna em { font-style:normal; font-size:12px; font-weight:650; font-variant-numeric:tabular-nums; }
   .coluna i { display:block; width:100%; max-width:56px; min-height:4px; border-radius:8px 8px 3px 3px; background:linear-gradient(180deg,var(--acento),color-mix(in srgb, var(--acento) 45%, transparent)); }
   .coluna small { white-space:nowrap; }
+  .meias { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  .meias .bloco { margin:0; }
+  #gasto > .bloco { margin-bottom:14px; }
+  .rolagem { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; margin-top:12px; }
+  th, td { padding:9px 10px; text-align:right; border-top:1px solid var(--borda); white-space:nowrap; }
+  th { font-size:11.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--fraco); border-top:0; }
+  th:first-child, td:first-child { text-align:left; }
+  .item-ranking { margin-top:12px; } .item-ranking .trilho { height:5px; margin:4px 0 0; }
+  .nome-ranking { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .horas { display:grid; grid-template-columns:repeat(24, 1fr); gap:3px; margin:16px 0 6px; }
+  .horas i { height:54px; border-radius:4px; background:var(--acento); }
+  .ritmo { margin:10px 0 0; }
+  .ritmo div { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid var(--borda); }
+  .ritmo dt { color:var(--fraco); } .ritmo dd { margin:0; font-weight:650; text-align:right; }
+  @media (max-width:820px) { .meias { grid-template-columns:1fr; } }
   .fatias { display:flex; gap:2px; height:12px; margin:18px 0 14px; border-radius:99px; overflow:hidden; }
   .fatias i { background:var(--acento); }
   .legenda { display:flex; align-items:center; gap:9px; margin-top:8px; font-size:13px; }
@@ -332,9 +348,59 @@ function grafico(dias) {
 }
 const tom = (e, n) => { e.style.opacity = Math.max(.25, 1 - n * .25); return e; };
 function modelos(lista) {
-  const fatias = el('div', 'fatias', ...lista.map(([, f], n) => { const i = tom(el('i'), n); i.style.flexGrow = f; i.style.flexBasis = 0; return i; }));
-  return el('div', '', fatias, ...lista.map(([m, f], n) =>
-    el('div', 'legenda', tom(el('i'), n), el('span', '', m), el('b', '', porcento(f)))));
+  const fatias = el('div', 'fatias', ...lista.map((m, n) => { const i = tom(el('i'), n); i.style.flexGrow = m.fatia; i.style.flexBasis = 0; return i; }));
+  return el('div', '', fatias, ...lista.map((m, n) =>
+    el('div', 'legenda', tom(el('i'), n), el('span', '', m.nome), el('b', '', porcento(m.fatia)))));
+}
+function tabelaModelos(lista) {
+  const linha = (tag, ...valores) => el('tr', '', ...valores.map(v => el(tag, '', v)));
+  return el('div', 'rolagem', el('table', '',
+    el('thead', '', linha('th', t('Modelo'), t('Parte do gasto'), t('Respostas'), t('Entrada nova'), t('Saída'), t('Cache gravado'), t('Cache lido'))),
+    el('tbody', '', ...lista.map(m => linha('td', m.nome, porcento(m.fatia), curto(m.respostas), curto(m.entrada),
+      curto(m.saida), curto(m.cache_escrita), curto(m.cache_leitura))))));
+}
+function ranking(itens, rotulo = x => x) {
+  const maior = Math.max(1, ...itens.map(i => i[1]));
+  if (!itens.length) return el('p', 'fraco', t('Nada registrado.'));
+  return el('div', '', ...itens.map(([nome, n]) => {
+    const linha = el('div', 'item-ranking', el('div', 'entre', el('span', 'nome-ranking', rotulo(nome)), el('b', '', curto(n))), barra(n / maior * 100));
+    linha.title = nome;
+    return linha;
+  }));
+}
+function horarios(horas) {
+  const maior = Math.max(1, ...horas), pico = horas.indexOf(Math.max(...horas));
+  return el('div', '', el('div', 'horas', ...horas.map((v, h) => {
+    const i = el('i');
+    i.style.opacity = v ? .15 + .85 * v / maior : .06;
+    i.title = `${h}h`;
+    return i;
+  })), el('div', 'entre', el('small', '', '0h'), el('small', '', '12h'), el('small', '', '23h')),
+    el('p', 'fraco', `${t('Horário de pico')}: ${pico}h`));
+}
+const tempo = s => s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}min` : s >= 60 ? `${Math.floor(s / 60)}min ${Math.round(s % 60)}s` : `${Math.round(s)}s`;
+function ritmo(n) {
+  const itens = [[t('Tempo ativo'), tempo(n.ativo)],
+    [t('Tempo médio de resposta'), n.turnos ? tempo(n.tempo_turnos / n.turnos) : '-'],
+    [t('Resposta mais longa'), n.maior_turno ? tempo(n.maior_turno) : '-'],
+    [t('Nível de esforço'), n.esforco.map(([e, v]) => `${e} ${porcento(v / n.esforco.reduce((a, x) => a + x[1], 0))}`).join(' · ') || '-'],
+    [t('Gasto em subagentes'), porcento(n.subagentes)],
+    [t('Conversas compactadas'), n.compactacoes]];
+  if (n.linhas_mais || n.linhas_menos) itens.push([t('Linhas alteradas'), `+${curto(n.linhas_mais)} / −${curto(n.linhas_menos)}`]);
+  if (n.custo) itens.push([t('Valor equivalente na API'), `US$ ${n.custo.toFixed(2)}`]);
+  return el('dl', 'ritmo', ...itens.map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v))));
+}
+const cartaoDado = (titulo, ...filhos) => el('section', 'bloco', el('h2', '', titulo), ...filhos);
+const nomeArquivo = p => p.split(/[\\/]/).slice(-2).join('/');
+function extras(n) {
+  return [
+    cartaoDado(t('Detalhe por modelo'), tabelaModelos(n.modelos)),
+    el('div', 'meias',
+      cartaoDado(t('Horários de uso'), horarios(n.horas)),
+      cartaoDado(t('Ritmo de trabalho'), ritmo(n))),
+    el('div', 'meias',
+      cartaoDado(t('Ferramentas mais usadas'), ranking(n.por_ferramenta)),
+      cartaoDado(t('Arquivos mais editados'), ranking(n.arquivos, nomeArquivo)))];
 }
 function detalhes(n) {
   const lidos = n.entrada + n.cache_escrita + n.cache_leitura;
@@ -353,7 +419,7 @@ function projeto(p, n, conta) {
       el('div', 'valor-projeto', el('b', '', porcento(p.fatia)),
          el('small', '', p.limite === null ? t('do gasto') : `≈ ${p.limite.toFixed(1)}% ${t('do limite')}`))),
     el('div', 'detalhe', el('p', '', el('small', '', `${p.pasta} · ${t('última atividade')} ${quando(p.ultima)}`)),
-      detalhes(p), grafico(p.dias), modelos(p.modelos)));
+      detalhes(p), grafico(p.dias), ...extras(p)));
   const chave = conta + p.pasta;
   d.open = abertos.has(chave);
   d.addEventListener('toggle', () => d.open ? abertos.add(chave) : abertos.delete(chave));
@@ -384,6 +450,7 @@ function desenharGasto() {
       miudo(t('Respostas da IA'), curto(n.respostas)), miudo(t('Ferramentas usadas'), curto(n.ferramentas)),
       miudo(t('Entrada nova'), curto(n.entrada)), miudo(t('Cache gravado'), curto(n.cache_escrita)),
       miudo(t('Saída por pedido'), n.pedidos ? curto(n.saida / n.pedidos) : '-')),
+    ...extras(n),
     el('section', 'bloco', el('h2', '', t('Projetos')), el('p', 'fraco', t('Clique em um projeto para ver os detalhes.')),
       ...info.projetos.map((p, i) => projeto(p, i, gastoConta))),
     el('small', '', t('Estimativa pelos tokens registrados neste computador. O "% do limite" reparte o uso da semana entre os projetos e ignora a diferença de preço entre modelos.')));
@@ -518,6 +585,7 @@ async function atualizar() {
     if (d.idioma !== IDIOMA) return location.reload();  // trocado pelo terminal
     $('sugestao').replaceChildren(destaque(d));
     $('contas').replaceChildren(...d.contas.map(c => cartao(c, c.id === d.melhor)));
+    if (!d.contas.length) $('contas').replaceChildren(el('div', 'vazio', el('p', 'fraco', t('Nenhuma conta ainda. Use o Claude Code ou o Codex uma vez e rode: tokentide install'))));
     desenharContas(d.contas);
     desenharFila(d.fila);
     contar();

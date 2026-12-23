@@ -1,4 +1,5 @@
 """Português é a chave; este arquivo traz o inglês. Vale para CLI, avisos, painel e instalador."""
+import functools
 import locale
 import os
 import subprocess
@@ -7,6 +8,7 @@ import sys
 import comum
 
 
+@functools.lru_cache(maxsize=None)
 def detectar():
     """Idioma do sistema: português se for pt, senão inglês."""
     nome = os.environ.get("LANG") or ""
@@ -23,7 +25,7 @@ def detectar():
 
 
 def idioma():
-    return comum.ler(comum.CONFIG).get("idioma", "pt")
+    return comum.ler(comum.CONFIG).get("idioma") or detectar()
 
 
 def definir(novo):
@@ -140,7 +142,14 @@ EN = {
     "Roda a partir de": "Runs from", "Prevista para": "Scheduled for", "pode alterar arquivos": "may change files",
     "só leitura": "read-only", "Nenhuma tarefa na fila.": "No tasks in the queue.",
     "O Tokentide não está respondendo. Os números acima podem estar velhos.": "Tokentide is not responding. The numbers above may be stale.",
-    "Quase no limite": "Almost at the limit", "Carregando…": "Loading…", "Tema escuro": "Dark theme",
+    "Quase no limite": "Almost at the limit", "Carregando…": "Loading…",
+    "Nenhuma conta ainda. Use o Claude Code ou o Codex uma vez e rode: tokentide install": "No accounts yet. Use Claude Code or Codex once, then run: tokentide install",
+    "Modelo": "Model", "Parte do gasto": "Share of spend", "Respostas": "Replies", "Nada registrado.": "Nothing recorded.",
+    "Horário de pico": "Peak hour", "Tempo ativo": "Active time", "Tempo médio de resposta": "Average response time",
+    "Resposta mais longa": "Longest response", "Nível de esforço": "Effort level", "Gasto em subagentes": "Spent in subagents",
+    "Conversas compactadas": "Compacted conversations", "Linhas alteradas": "Lines changed", "Valor equivalente na API": "API-equivalent value",
+    "Detalhe por modelo": "Breakdown by model", "Horários de uso": "Hours of use", "Ritmo de trabalho": "Work rhythm",
+    "Ferramentas mais usadas": "Most used tools", "Arquivos mais editados": "Most edited files", "Tema escuro": "Dark theme",
     "Desligado, a IA só lê.": "When off, the AI can only read.", "Permitir que altere arquivos": "Allow it to change files",
     "Tarefa": "Task", "Semana usada": "Week used", "sessões": "sessions", "tokens escritos pela IA": "tokens written by the AI",
     "tokens reaproveitados": "tokens reused", "Projetos": "Projects", "Clique em um projeto para ver os detalhes.": "Click a project to see the details.",

@@ -54,6 +54,13 @@ run the command again. The dashboard opens by itself. Then click **Allow** when
 macOS asks about notifications. You still need Claude Code or Codex installed and
 signed in.
 
+### Homebrew
+
+```sh
+brew install lvdamaceno/tap/tokentide
+tokentide install
+```
+
 ### From source (all systems)
 
 ```sh

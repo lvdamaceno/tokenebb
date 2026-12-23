@@ -29,6 +29,8 @@ def tela(contas, cor=None, agora=None):
         return "\033[%sm%s\033[0m" % (codigo, texto) if cor else texto
 
     linhas = []
+    if not contas:
+        return T("Nenhuma conta ainda. Use o Claude Code ou o Codex uma vez e rode: tokentide install")
     for conta in contas:
         linhas.append(pintar("1", conta["nome"]))
         if not conta["janelas"]:

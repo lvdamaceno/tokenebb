@@ -3,7 +3,7 @@
 class Tokentide < Formula
   desc "Claude Code and Codex usage limits in one place"
   homepage "https://lvdamaceno.github.io/tokentide/"
-  url "https://github.com/lvdamaceno/tokentide/archive/refs/tags/v0.1.0.tar.gz"
+  url "https://github.com/lvdamaceno/tokentide/archive/refs/tags/v0.1.1.tar.gz"
   sha256 "SHA256_DA_VERSAO"
   license "MIT"
 

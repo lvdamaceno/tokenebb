@@ -23,7 +23,7 @@
 <script>
 let temaSalvo = null;
 try { temaSalvo = localStorage.getItem('tema'); } catch (e) {}
-document.documentElement.dataset.tema = temaSalvo || (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');
+document.documentElement.dataset.tema = temaSalvo || 'claro';
 </script>
 <style>
   :root { color-scheme: light; --fundo:#f9f7fd; --cartao:#ffffff; --borda:#ddd3f0; --texto:#150e24; --fraco:#564d6b; --trilho:#ece6f7; --acento:#6d32d9; }
@@ -73,6 +73,9 @@ document.documentElement.dataset.tema = temaSalvo || (matchMedia('(prefers-color
 
   .instalar { margin-top:120px; padding:80px 0; background:linear-gradient(115deg,#2e1065,#5b21b6 55%,#8b46f0); color:#fff; }
   .instalar .intro { color:#fff; }
+  .meio { margin-top:34px; }
+  .meio h3 { margin:0 0 4px; font-size:21px; }
+  .instalar .meio p { margin:0 0 12px; }
   .linha-cmd { display:flex; gap:12px; align-items:stretch; margin-bottom:20px; }
   .linha-cmd pre { flex:1; min-width:0; align-self:stretch; border:0; }
   button.copiar { font:inherit; font-weight:700; cursor:pointer; padding:0 22px; border:2px solid #fff; border-radius:6px; background:transparent; color:#fff; }
@@ -201,13 +204,27 @@ Na fila. Roda a partir das 19:00, só lendo.</pre>
 
   <div id="install" class="instalar">
     <div class="faixa">
-      <h2>Uma linha e pronto</h2>
-      <p class="intro">No Mac, abra o Terminal, cole e aperte Return.</p>
-      <div class="linha-cmd"><pre id="mac">curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash</pre><button type="button" class="copiar" data-copiar="mac">Copiar</button></div>
-      <p>Ou pelo código-fonte, em qualquer sistema com Python 3.9+ (no Windows use python):</p>
-      <div class="linha-cmd"><pre id="comandos">git clone https://github.com/lvdamaceno/tokentide.git
+      <h2>Instale do seu jeito</h2>
+      <p class="intro">Você precisa do Claude Code ou do Codex já em uso. Nenhuma conta nova, nenhuma chave.</p>
+      <div class="meio">
+        <h3>Mac, o jeito fácil</h3>
+        <p>Abra o Terminal, cole e aperte Return. Se o macOS pedir para instalar as ferramentas de desenvolvedor, aceite e rode de novo.</p>
+        <div class="linha-cmd"><pre id="mac">curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash</pre><button type="button" class="copiar" data-copiar="mac">Copiar</button></div>
+      </div>
+      <div class="meio">
+        <h3>Homebrew</h3>
+        <p>A segunda linha liga o painel, os avisos e a coleta.</p>
+        <div class="linha-cmd"><pre id="brew">brew install lvdamaceno/tap/tokentide
+tokentide install</pre><button type="button" class="copiar" data-copiar="brew">Copiar</button></div>
+      </div>
+      <div class="meio">
+        <h3>Pelo código-fonte (macOS, Linux, Windows)</h3>
+        <p>Precisa de Git e Python 3.9 ou mais novo. No Windows use python no lugar de python3. Linux e Windows ainda não foram testados à mão.</p>
+        <div class="linha-cmd"><pre id="comandos">git clone https://github.com/lvdamaceno/tokentide.git
 cd tokentide
 python3 instalar.py</pre><button type="button" class="copiar" data-copiar="comandos">Copiar</button></div>
+      </div>
+      <p>Depois, abra http://127.0.0.1:8765. Para remover: tokentide uninstall.</p>
     </div>
   </div>
 

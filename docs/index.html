@@ -23,7 +23,7 @@
 <script>
 let temaSalvo = null;
 try { temaSalvo = localStorage.getItem('tema'); } catch (e) {}
-document.documentElement.dataset.tema = temaSalvo || (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');
+document.documentElement.dataset.tema = temaSalvo || 'claro';
 </script>
 <style>
   :root { color-scheme: light; --fundo:#f9f7fd; --cartao:#ffffff; --borda:#ddd3f0; --texto:#150e24; --fraco:#564d6b; --trilho:#ece6f7; --acento:#6d32d9; }
@@ -73,6 +73,9 @@ document.documentElement.dataset.tema = temaSalvo || (matchMedia('(prefers-color
 
   .instalar { margin-top:120px; padding:80px 0; background:linear-gradient(115deg,#2e1065,#5b21b6 55%,#8b46f0); color:#fff; }
   .instalar .intro { color:#fff; }
+  .meio { margin-top:34px; }
+  .meio h3 { margin:0 0 4px; font-size:21px; }
+  .instalar .meio p { margin:0 0 12px; }
   .linha-cmd { display:flex; gap:12px; align-items:stretch; margin-bottom:20px; }
   .linha-cmd pre { flex:1; min-width:0; align-self:stretch; border:0; }
   button.copiar { font:inherit; font-weight:700; cursor:pointer; padding:0 22px; border:2px solid #fff; border-radius:6px; background:transparent; color:#fff; }
@@ -211,13 +214,27 @@ Queued. Runs from 19:00, read-only.</pre>
 
   <div id="install" class="instalar">
     <div class="faixa">
-      <h2 data-pt="Uma linha e pronto">One line and done</h2>
-      <p class="intro" data-pt="No Mac, abra o Terminal, cole e aperte Return.">On a Mac, open Terminal, paste and press Return.</p>
-      <div class="linha-cmd"><pre id="mac">curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash</pre><button type="button" class="copiar" data-copiar="mac" data-pt="Copiar">Copy</button></div>
-      <p data-pt="Ou pelo código-fonte, em qualquer sistema com Python 3.9+ (no Windows use python):">Or from source, on any system with Python 3.9+ (on Windows use python):</p>
-      <div class="linha-cmd"><pre id="comandos">git clone https://github.com/lvdamaceno/tokentide.git
+      <h2 data-pt="Instale do seu jeito">Install it your way</h2>
+      <p class="intro" data-pt="Você precisa do Claude Code ou do Codex já em uso. Nenhuma conta nova, nenhuma chave.">You need Claude Code or Codex already in use. No new account, no keys.</p>
+      <div class="meio">
+        <h3 data-pt="Mac, o jeito fácil">Mac, the easy way</h3>
+        <p data-pt="Abra o Terminal, cole e aperte Return. Se o macOS pedir para instalar as ferramentas de desenvolvedor, aceite e rode de novo.">Open Terminal, paste and press Return. If macOS asks to install developer tools, accept and run it again.</p>
+        <div class="linha-cmd"><pre id="mac">curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash</pre><button type="button" class="copiar" data-copiar="mac" data-pt="Copiar">Copy</button></div>
+      </div>
+      <div class="meio">
+        <h3 data-pt="Homebrew">Homebrew</h3>
+        <p data-pt="A segunda linha liga o painel, os avisos e a coleta.">The second line turns on the dashboard, the alerts and the collection.</p>
+        <div class="linha-cmd"><pre id="brew">brew install lvdamaceno/tap/tokentide
+tokentide install</pre><button type="button" class="copiar" data-copiar="brew" data-pt="Copiar">Copy</button></div>
+      </div>
+      <div class="meio">
+        <h3 data-pt="Pelo código-fonte (macOS, Linux, Windows)">From source (macOS, Linux, Windows)</h3>
+        <p data-pt="Precisa de Git e Python 3.9 ou mais novo. No Windows use python no lugar de python3. Linux e Windows ainda não foram testados à mão.">Needs Git and Python 3.9 or newer. On Windows use python instead of python3. Linux and Windows are not yet tested by hand.</p>
+        <div class="linha-cmd"><pre id="comandos">git clone https://github.com/lvdamaceno/tokentide.git
 cd tokentide
 python3 instalar.py</pre><button type="button" class="copiar" data-copiar="comandos" data-pt="Copiar">Copy</button></div>
+      </div>
+      <p data-pt="Depois, abra http://127.0.0.1:8765. Para remover: tokentide uninstall.">Then open http://127.0.0.1:8765. To remove it: tokentide uninstall.</p>
     </div>
   </div>
 

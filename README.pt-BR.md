@@ -43,6 +43,13 @@ espere e rode o comando de novo. O painel abre sozinho. Depois clique em
 **Permitir** nas notificações. Você precisa ter o Claude Code ou o Codex
 instalado e logado.
 
+### Homebrew
+
+```sh
+brew install lvdamaceno/tap/tokentide
+tokentide install
+```
+
 ### Pelo código-fonte (todos os sistemas)
 
 ```sh
@@ -55,7 +62,7 @@ No Windows, use `python`. As contas (`~/.claude`, `~/.claude-*` e Codex) são
 detectadas sozinhas. Para escolher as do Claude na primeira instalação:
 
 ```sh
-python3 instalar.py trabalho=~/.claude-trabalho pessoal=~/.claude-pessoal
+python3 instalar.py trabalho=~/.claude-trabalho estudos=~/.claude-estudos
 ```
 
 Abra http://127.0.0.1:8765. Os números do Claude aparecem depois da primeira

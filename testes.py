@@ -127,5 +127,16 @@ class Site(unittest.TestCase):
         self.assertEqual(atual, gerador.gerar(), "rode: python3 docs/gerar_pt.py")
 
 
+class Estatisticas(unittest.TestCase):
+    def test_juntar_soma_e_respeita_maximos(self):
+        a, b = sessoes.novo_total(), sessoes.novo_total()
+        a.update(maior_turno=5, pedidos=1)
+        b.update(maior_turno=3, pedidos=2)
+        b["horas"][9] = 4
+        b["por_ferramenta"]["Edit"] = 2
+        sessoes.juntar(a, b)
+        self.assertEqual((a["maior_turno"], a["pedidos"], a["horas"][9], a["por_ferramenta"]), (5, 3, 4, {"Edit": 2}))
+
+
 if __name__ == "__main__":
     unittest.main()
