@@ -1,0 +1,217 @@
+"""Instala (ou remove) o Tokentide.
+
+python instalar.py work=~/.claude-work home=~/.claude-home
+python instalar.py                 detecta as contas (ou mantém as já configuradas)
+python instalar.py --remover       desfaz tudo (mantém os dados em ~/.tokentide)
+"""
+import os
+import plistlib
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import comum
+import fontes
+import textos
+from textos import T
+
+ARQUIVOS = ["textos.py", "comum.py", "coletor.py", "fontes.py", "avisos.py", "tokentide.py", "terminal.py", "escolha.py", "sessoes.py", "fila.py", "painel.html", "instalar.py", "menubar/Tokentide.swift", "menubar/Tokentide.icns"]
+ROTULO = "io.github.tokentide"
+PLIST = Path.home() / "Library" / "LaunchAgents" / (ROTULO + ".plist")
+LINUX = Path.home() / ".config" / "autostart" / "tokentide.desktop"
+WINDOWS = Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup/tokentide.vbs"
+
+
+ROTULO_MENU = ROTULO + ".menu"
+PLIST_MENU = PLIST.with_name(ROTULO_MENU + ".plist")
+APP_MENU = Path.home() / "Applications" / "Tokentide.app"
+ATALHO = Path.home() / ".local" / "bin" / "tokentide"
+
+
+def detectar_contas(casa):
+    """Pastas do Claude Code já usadas: ~/.claude, ~/.claude-* e CLAUDE_CONFIG_DIR."""
+    pastas = sorted(casa.glob(".claude*"))
+    if os.environ.get("CLAUDE_CONFIG_DIR"):
+        pastas.append(Path(os.environ["CLAUDE_CONFIG_DIR"]).expanduser())
+    contas, vistas = {}, set()
+    for pasta in pastas:
+        pasta = pasta.resolve()
+        if pasta in vistas or not (pasta / "projects").is_dir():
+            continue
+        vistas.add(pasta)
+        nome = pasta.name.lstrip(".")
+        nome = "principal" if nome == "claude" else nome.replace("claude-", "", 1)
+        nome = "".join(c if c.isalnum() else "-" for c in nome) or "conta"
+        while nome in contas:
+            nome += "-2"
+        contas[nome] = {"nome": "Claude (%s)" % nome, "pasta": str(pasta)}
+    return contas
+
+
+def python_estavel():
+    """O caminho do Homebrew com versão some na próxima atualização; usa o de `opt`."""
+    return re.sub(r"/Cellar/(python@[\d.]+)/[^/]+/", r"/opt/\1/", sys.executable)
+
+
+def comando_barra(conta):
+    return '"%s" "%s" %s' % (Path(python_estavel()).as_posix(), (comum.APP / "coletor.py").as_posix(), conta)
+
+
+def ligar_conta(conta, info):
+    arquivo = Path(info["pasta"]) / "settings.json"
+    settings = comum.ler(arquivo)
+    if arquivo.exists() and not settings:
+        sys.exit(T("Não consegui ler %s; nada foi alterado nele.") % arquivo)
+    atual = settings.get("statusLine")
+    if not atual or "coletor.py" not in atual.get("command", ""):
+        info["barra_original"] = atual
+        copia = arquivo.with_name("settings.json.before-tokentide")
+        if arquivo.exists() and not copia.exists():
+            shutil.copy2(str(arquivo), str(copia))
+    settings["statusLine"] = dict(info.get("barra_original") or {},
+                                  type="command", command=comando_barra(conta))
+    return arquivo, settings
+
+
+def desligar_conta(info):
+    arquivo = Path(info["pasta"]) / "settings.json"
+    settings = comum.ler(arquivo)
+    if "coletor.py" not in (settings.get("statusLine") or {}).get("command", ""):
+        return
+    if info.get("barra_original"):
+        settings["statusLine"] = info["barra_original"]
+    else:
+        del settings["statusLine"]
+    comum.gravar(arquivo, settings)
+
+
+def iniciar_com_o_sistema():
+    programa = str(comum.APP / "tokentide.py")
+    if sys.platform == "darwin":
+        PLIST.parent.mkdir(parents=True, exist_ok=True)
+        with open(PLIST, "wb") as f:
+            plistlib.dump({"Label": ROTULO, "ProgramArguments": [python_estavel(), programa, "serve"],
+                           "RunAtLoad": True, "KeepAlive": True,
+                           "StandardErrorPath": str(comum.DADOS / "erros.log")}, f)
+        alvo = "gui/%d" % os.getuid()
+        subprocess.run(["launchctl", "bootout", alvo, str(PLIST)], capture_output=True)
+        carregar_agente(PLIST)
+    elif os.name == "nt":
+        pythonw = Path(python_estavel()).with_name("pythonw.exe")
+        WINDOWS.write_text('CreateObject("WScript.Shell").Run """%s"" ""%s"" serve", 0\n'
+                           % (pythonw, programa), encoding="utf-16")
+        subprocess.Popen([str(pythonw), programa, "serve"])
+    else:
+        LINUX.parent.mkdir(parents=True, exist_ok=True)
+        LINUX.write_text('[Desktop Entry]\nType=Application\nName=Tokentide\nExec="%s" "%s" serve\n'
+                         % (python_estavel(), programa), encoding="utf-8")
+        subprocess.Popen([python_estavel(), programa, "serve"], start_new_session=True)
+
+
+def criar_atalho():
+    """Comando `tokentide` no terminal (macOS/Linux). Não sobrescreve arquivo alheio."""
+    if os.name == "nt":
+        return
+    if ATALHO.exists() and str(comum.APP) not in ATALHO.read_text(encoding="utf-8", errors="ignore"):
+        print(T("Já existe outro %s; atalho não criado.") % ATALHO)
+        return
+    ATALHO.parent.mkdir(parents=True, exist_ok=True)
+    ATALHO.write_text('#!/bin/sh\nexec "%s" "%s" "$@"\n' % (python_estavel(), comum.APP / "tokentide.py"))
+    ATALHO.chmod(0o755)
+
+
+def instalar_menu():
+    """Compila o app da barra de menu (só macOS, com as ferramentas do Xcode)."""
+    if sys.platform != "darwin":
+        return
+    if subprocess.run(["xcrun", "--find", "swiftc"], capture_output=True).returncode:
+        print(T("Sem o Swift: app de menu não instalado (rode `xcode-select --install`)."))
+        return
+    conteudo = APP_MENU / "Contents"
+    programa = conteudo / "MacOS" / "Tokentide"
+    programa.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["launchctl", "bootout", "gui/%d/%s" % (os.getuid(), ROTULO_MENU)], capture_output=True)
+    fonte = Path(__file__).resolve().parent / "menubar" / "Tokentide.swift"
+    subprocess.run(["xcrun", "swiftc", "-O", "-o", str(programa), str(fonte)], check=True)
+    recursos = conteudo / "Resources"
+    recursos.mkdir(exist_ok=True)
+    shutil.copy2(str(fonte.with_name("Tokentide.icns")), str(recursos / "Tokentide.icns"))
+    with open(conteudo / "Info.plist", "wb") as f:
+        plistlib.dump({"CFBundleName": "Tokentide", "CFBundleIdentifier": ROTULO_MENU,
+                       "CFBundleExecutable": "Tokentide", "CFBundleIconFile": "Tokentide", "CFBundlePackageType": "APPL",
+                       "LSUIElement": True,
+                       "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True}}, f)
+    subprocess.run(["codesign", "--force", "--sign", "-", str(APP_MENU)], check=True, capture_output=True)
+    with open(PLIST_MENU, "wb") as f:  # sem KeepAlive: "Sair" fecha de verdade
+        plistlib.dump({"Label": ROTULO_MENU, "ProgramArguments": [str(programa)], "RunAtLoad": True}, f)
+    carregar_agente(PLIST_MENU)
+
+
+def carregar_agente(plist):
+    """O bootout é assíncrono: tenta o bootstrap algumas vezes."""
+    for _ in range(10):
+        if not subprocess.run(["launchctl", "bootstrap", "gui/%d" % os.getuid(), str(plist)],
+                              capture_output=True).returncode:
+            return
+        time.sleep(0.5)
+    print(T("Não consegui iniciar %s; ele abre no próximo login.") % plist.name)
+
+
+def remover():
+    for info in comum.ler(comum.CONFIG).get("contas", {}).values():
+        desligar_conta(info)
+    if sys.platform == "darwin":
+        subprocess.run(["launchctl", "bootout", "gui/%d" % os.getuid(), str(PLIST)], capture_output=True)
+    if sys.platform == "darwin":
+        subprocess.run(["launchctl", "bootout", "gui/%d/%s" % (os.getuid(), ROTULO_MENU)], capture_output=True)
+        shutil.rmtree(str(APP_MENU), ignore_errors=True)
+    for arquivo in (PLIST, PLIST_MENU, LINUX, WINDOWS, ATALHO):
+        if arquivo.is_file():
+            arquivo.unlink()
+    print(T("Removido. Se o painel ainda estiver aberto no Windows/Linux, ele fecha ao reiniciar."))
+
+
+def main(args=None):
+    args = sys.argv[1:] if args is None else args
+    if "--remover" in args:
+        return remover()
+    if "idioma" not in comum.ler(comum.CONFIG):
+        textos.definir(textos.detectar())
+    contas = comum.ler(comum.CONFIG).get("contas", {})
+    for arg in args:
+        conta, _, pasta = arg.partition("=")
+        pasta = Path(pasta).expanduser().resolve()
+        if not conta.replace("-", "").isalnum() or not pasta.is_dir():
+            sys.exit(T("Conta inválida: %s (use nome=pasta)") % arg)
+        contas.setdefault(conta, {"nome": "Claude (%s)" % conta})["pasta"] = str(pasta)
+    if not contas:  # primeira instalação sem contas informadas
+        contas = detectar_contas(Path.home())
+        for info in contas.values():
+            print(T("Encontrei %s em %s") % (info["nome"], info["pasta"]))
+    print(T("Codex: encontrado") if (fontes.CODEX / "sessions").is_dir() else T("Codex: não encontrado"))
+
+    comum.APP.mkdir(parents=True, exist_ok=True)
+    origem = Path(__file__).resolve().parent
+    for nome in ARQUIVOS:
+        destino = comum.APP / nome
+        if (origem / nome).resolve() != destino.resolve():  # já rodando da cópia instalada
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(str(origem / nome), str(destino))
+
+    mudancas = [ligar_conta(conta, info) for conta, info in contas.items()]
+    config = comum.ler(comum.CONFIG)
+    config.update(contas=contas, path=os.environ.get("PATH", ""))
+    comum.gravar(comum.CONFIG, config)  # guarda a barra original antes de trocar
+    for arquivo, settings in mudancas:
+        comum.gravar(arquivo, settings)
+    criar_atalho()
+    iniciar_com_o_sistema()
+    instalar_menu()
+    print(T("Instalado. Painel em %s") % ("http://127.0.0.1:%d" % comum.PORTA))
+
+
+if __name__ == "__main__":
+    main()

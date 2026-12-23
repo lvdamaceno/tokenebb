@@ -1,0 +1,294 @@
+"""Tokentide: limites de uso das suas IAs, no terminal e no navegador.
+
+tokentide install [conta=pasta]   liga o painel, os avisos e a coleta
+tokentide uninstall    desfaz a instalação
+tokentide              mostra os limites agora
+tokentide watch        atualiza a tela a cada 15 s (Ctrl+C sai)
+tokentide json         saída para scripts
+tokentide test         manda uma notificação de teste
+tokentide lang pt|en   troca o idioma
+tokentide pick [--id]  qual conta usar agora
+tokentide projects     quais projetos gastaram o limite da semana
+tokentide handoff [--from claude|codex]
+                       resume a sessão deste projeto para continuar em outra IA
+tokentide queue add <conta> "tarefa" [--edit]
+                       roda a tarefa neste diretório quando o limite voltar
+tokentide queue [list | log <id> | remove <id>]
+tokentide serve        painel em http://127.0.0.1:8765, avisos e fila (o instalador já liga)
+"""
+import json
+import os
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import avisos
+import comum
+import escolha
+import fila
+import terminal
+import fontes
+import sessoes
+import textos
+from textos import T
+
+PAGINA = Path(__file__).with_name("painel.html")
+CACHE = {"quando": 0, "projetos": {}}  # ler as sessões é caro: no máximo a cada 5 min
+
+AJUDA_EN = """Tokentide: your AI usage limits, in the terminal and the browser.
+
+tokentide install [name=folder]   sets up dashboard, alerts and collection
+tokentide uninstall    undoes the setup
+tokentide              current limits
+tokentide watch        refreshes every 15 s (Ctrl+C quits)
+tokentide json         output for scripts
+tokentide test         sends a test notification
+tokentide lang pt|en   changes the language
+tokentide pick [--id]  which account to use now
+tokentide projects     which projects used up the weekly limit
+tokentide handoff [--from claude|codex]
+                       summarizes this project's session to continue in another AI
+tokentide queue add <account> "task" [--edit]
+                       runs the task in this folder when the limit is back
+tokentide queue [list | log <id> | remove <id>]
+tokentide serve        dashboard, alerts and queue (the installer already starts it)"""
+
+
+def ajuda():
+    return AJUDA_EN if textos.idioma() == "en" else __doc__
+
+
+def projetos_recentes():
+    if time.time() - CACHE["quando"] > 120:
+        CACHE["projetos"] = sessoes.por_projeto(fontes.todas())
+        CACHE["quando"] = time.time()
+    return CACHE["projetos"]
+
+
+def fila_nova(pedido):
+    # Mesma regra do bastão: só pastas que já têm sessão.
+    if not any(s["pasta"] == pedido["pasta"] for s in sessoes.recentes(limite=30)):
+        return {"erro": T("Escolha um projeto da lista.")}
+    contas = {c["id"]: c for c in fontes.todas()}
+    texto = str(pedido["texto"]).strip()
+    if pedido["conta"] not in contas or not texto:
+        return {"erro": T("Escolha a conta e escreva a tarefa.")}
+    return {"tarefa": fila.adicionar(contas[pedido["conta"]], texto, pedido["pasta"],
+                                     pedido.get("editar") is True)["id"]}
+
+
+def fila_remover(pedido):
+    return {"ok": fila.remover(str(pedido["id"]))}
+
+
+def fila_log(pedido):
+    ident = str(pedido["id"])
+    registro = fila.FILA / (ident + ".log")
+    if not ident.isalnum() or not registro.is_file():
+        return {"log": T("Sem registro ainda.")}
+    return {"log": registro.read_text(encoding="utf-8", errors="replace")[-20000:]}
+
+
+def trocar_idioma(pedido):
+    textos.definir(pedido["idioma"])
+    return {"ok": True}
+
+
+ACOES = {"/api/idioma": trocar_idioma,
+         "/api/bastao": lambda p: bastao(p["pasta"], p["conta"]),
+         "/api/fila": fila_nova, "/api/fila/remover": fila_remover, "/api/fila/log": fila_log}
+
+
+class Painel(BaseHTTPRequestHandler):
+    def local(self):
+        # Recusa outros Host: impede que um site alcance o painel por DNS rebinding.
+        return self.headers.get("Host") in ("127.0.0.1:%d" % comum.PORTA, "localhost:%d" % comum.PORTA)
+
+    def do_POST(self):
+        # O cabeçalho próprio e o Origin impedem que outro site dispare a ação.
+        if (not self.local() or self.headers.get("X-Tokentide") != "1"
+                or self.headers.get("Origin") != "http://" + self.headers.get("Host")):
+            return self.send_error(403)
+        if self.path not in ACOES:
+            return self.send_error(404)
+        try:
+            tamanho = min(int(self.headers.get("Content-Length", 0)), 65536)
+            pedido = json.loads(self.rfile.read(tamanho).decode("utf-8"))
+            resposta = ACOES[self.path](pedido)
+        except PermissionError:
+            resposta = {"erro": T("O sistema bloqueou o acesso à pasta. Libere o Python em Ajustes > Privacidade > Arquivos e Pastas, ou rode `tokentide handoff` nela.")}
+        except (OSError, ValueError, KeyError, TypeError) as erro:
+            resposta = {"erro": str(erro)}
+        self.responder("application/json", json.dumps(resposta).encode("utf-8"))
+
+    def do_GET(self):
+        if not self.local():
+            return self.send_error(403)
+        self.path = self.path.split("?")[0]
+        if self.path == "/api/menu":
+            autorizado = self.headers.get("X-Tokentide-Menu") == "1"
+            entregar = avisos.consulta_do_menu(autorizado) if "X-Tokentide-Menu" in self.headers else []
+            self.json({"avisos": entregar})
+        elif self.path == "/":
+            self.responder("text/html", pagina())
+        elif self.path == "/api/sessoes":
+            self.json(sessoes.recentes(limite=30))
+        elif self.path == "/api/projetos":
+            self.json(projetos_recentes())
+        elif self.path == "/api/comandos":
+            self.json(terminal.comandos())
+        elif self.path == "/api":
+            contas = fontes.todas()
+            melhor, _ = escolha.escolher(contas)
+            self.json({"idioma": textos.idioma(), "contas": contas, "sugestao": terminal.sugestao(contas),
+                       "melhor": melhor["id"] if melhor else None, "fila": fila.tarefas()})
+        else:
+            self.send_error(404)
+
+    def json(self, dados):
+        self.responder("application/json", json.dumps(dados).encode("utf-8"))
+
+    def responder(self, tipo, corpo):
+        self.send_response(200)
+        self.send_header("Content-Type", tipo + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    def log_message(self, *args):
+        pass
+
+
+def pagina():
+    dados = "const IDIOMA = %s, EN = %s;" % (json.dumps(textos.idioma()), json.dumps(textos.EN))
+    return PAGINA.read_text(encoding="utf-8").replace("/*TEXTOS*/", dados.replace("</", "<\\/")).encode("utf-8")
+
+
+def comando_para_continuar(origem, arquivo):
+    return '%s "%s"' % (abrir_claude() if origem == "codex" else "codex", T("Leia %s e continue") % arquivo)
+
+
+def bastao(pasta, conta):
+    # Só pastas que já têm sessão: o painel não escreve em caminho arbitrário.
+    if not any(s["pasta"] == pasta and s["conta"] == conta for s in sessoes.recentes()):
+        return {"erro": T("Essa sessão não está mais na lista. Recarregue a página.")}
+    feito = sessoes.passar_bastao(pasta, conta)
+    if not feito:
+        return {"erro": T("Não há conversa para resumir nessa sessão.")}
+    destino, origem = feito
+    return {"arquivo": str(destino), "resumo": destino.read_text(encoding="utf-8"),
+            "comando": 'cd "%s" && %s' % (destino.parent, comando_para_continuar(origem, destino.name))}
+
+
+def vigiar():
+    while True:
+        try:
+            estado = comum.ler(comum.AVISOS)
+            agora = time.time()
+            mensagens = avisos.avaliar(fontes.todas(agora), estado, agora)
+            comum.gravar(comum.AVISOS, estado)
+            for titulo, texto in mensagens:
+                avisos.notificar(titulo, texto)
+        except Exception as erro:  # o vigia não pode morrer por um arquivo estranho
+            print("vigia:", erro, file=sys.stderr)
+        time.sleep(30)
+
+
+def abrir_claude():
+    for info in comum.ler(comum.CONFIG).get("contas", {}).values():
+        if Path(info["pasta"]) != Path.home() / ".claude":
+            return 'env CLAUDE_CONFIG_DIR="%s" claude' % info["pasta"]
+        break
+    return "claude"
+
+
+def comando_fila(args):
+    acao = args[0] if args else "list"
+    if acao == "add":
+        editar = "--edit" in args
+        resto = [a for a in args[1:] if a != "--edit"]
+        contas = {c["id"]: c for c in fontes.todas()}
+        if len(resto) != 2 or resto[0] not in contas:
+            sys.exit(T('Uso: tokentide queue add <%s> "tarefa" [--edit]') % "|".join(contas))
+        try:
+            t = fila.adicionar(contas[resto[0]], resto[1], os.getcwd(), editar)
+        except ValueError as erro:
+            sys.exit(str(erro))
+        print(T("Na fila (%s). Roda a partir de %s, %s.") % (
+            t["id"], time.strftime("%d/%m %H:%M", time.localtime(t["apos"])),
+            T("podendo editar arquivos") if editar else T("só lendo (use --edit para permitir edições)")))
+    elif acao == "list":
+        for t in fila.tarefas():
+            print("%s  %-12s %s  %s  %s" % (t["id"], T(t["estado"]), time.strftime(
+                "%d/%m %H:%M", time.localtime(t["apos"])), t["conta"], t["texto"][:60]))
+        if not fila.tarefas():
+            print(T("Fila vazia."))
+    elif acao in ("log", "remove") and len(args) == 2 and args[1].isalnum():
+        if acao == "remove":
+            print(T("Removida.") if fila.remover(args[1]) else T("Não encontrei essa tarefa."))
+        else:
+            registro = fila.FILA / (args[1] + ".log")
+            print(registro.read_text(encoding="utf-8", errors="replace") if registro.is_file() else T("Sem registro ainda."))
+    else:
+        sys.exit(ajuda())
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
+    if os.name == "nt":
+        os.system("")  # liga as cores ANSI no console antigo
+    comando = sys.argv[1] if len(sys.argv) > 1 else "status"
+    if comando == "status":
+        contas = fontes.todas()
+        print(terminal.tela(contas) + "\n\n" + terminal.sugestao(contas))
+    elif comando == "watch":
+        terminal.acompanhar()
+    elif comando == "json":
+        print(json.dumps({"contas": fontes.todas()}, ensure_ascii=False, indent=2))
+    elif comando == "test":
+        avisos.notificar("Tokentide", T("Notificações funcionando."))
+    elif comando == "pick":
+        contas = fontes.todas()
+        if "--id" in sys.argv:
+            melhor, _ = escolha.escolher(contas)
+            if not melhor:
+                sys.exit(1)
+            print(melhor["id"])
+        else:
+            print(terminal.sugestao(contas))
+    elif comando == "projects":
+        print(terminal.projetos(fontes.todas()))
+    elif comando == "handoff":
+        de = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv[:-1] else None
+        feito = sessoes.passar_bastao(os.getcwd(), de)
+        if not feito:
+            sys.exit(T("Nenhuma sessão encontrada para este diretório."))
+        destino, origem = feito
+        print(T("Resumo de %s salvo em %s") % (origem, destino))
+        print(T("Revise o arquivo: ao continuar, o conteúdo vai para a outra IA."))
+        print(T("Continuar com:  %s") % comando_para_continuar(origem, destino.name))
+    elif comando == "queue":
+        comando_fila(sys.argv[2:])
+    elif comando in ("install", "uninstall"):
+        import instalar
+        instalar.main(["--remover"] if comando == "uninstall" else sys.argv[2:])
+    elif comando == "lang":
+        if sys.argv[2:] not in (["pt"], ["en"]):
+            sys.exit(T("Uso: tokentide lang pt|en"))
+        textos.definir(sys.argv[2])
+    elif comando == "serve":
+        servidor = ThreadingHTTPServer(("127.0.0.1", comum.PORTA), Painel)
+        threading.Thread(target=vigiar, daemon=True).start()
+        threading.Thread(target=fila.vigiar, daemon=True).start()
+        print(T("Tokentide em %s") % ("http://127.0.0.1:%d" % comum.PORTA))
+        servidor.serve_forever()
+    else:
+        sys.exit(ajuda())
+
+
+if __name__ == "__main__":
+    main()

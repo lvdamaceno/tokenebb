@@ -1,0 +1,148 @@
+"""Português é a chave; este arquivo traz o inglês. Vale para CLI, avisos, painel e instalador."""
+import locale
+import os
+import subprocess
+import sys
+
+import comum
+
+
+def detectar():
+    """Idioma do sistema: português se for pt, senão inglês."""
+    nome = os.environ.get("LANG") or ""
+    try:
+        if sys.platform == "darwin":
+            saida = subprocess.run(["defaults", "read", "-g", "AppleLanguages"],
+                                   capture_output=True, text=True, timeout=10).stdout
+            nome = saida.split('"')[1] if '"' in saida else nome
+        elif os.name == "nt":
+            nome = locale.getdefaultlocale()[0] or nome
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        pass
+    return "pt" if nome.lower().startswith("pt") else "en"
+
+
+def idioma():
+    return comum.ler(comum.CONFIG).get("idioma", "pt")
+
+
+def definir(novo):
+    if novo not in ("pt", "en"):
+        raise ValueError("pt | en")
+    config = comum.ler(comum.CONFIG)
+    config["idioma"] = novo
+    comum.gravar(comum.CONFIG, config)
+
+
+def T(texto):
+    return EN.get(texto, texto) if idioma() == "en" else texto
+
+
+EN = {
+    # avisos
+    "de 5 horas": "5-hour", "semanal": "weekly",
+    "%s renovou": "%s reset", "Janela %s liberada de novo.": "Your %s window is available again.",
+    "%s quase no limite": "%s is almost at its limit", "%.0f%% da janela %s usados.": "%.0f%% of the %s window used.",
+    "%s: não desperdice": "%s: use it or lose it",
+    "A semana renova em %.0fh e ainda sobram %.0f%%.": "The week resets in %.0fh and %.0f%% is still unused.",
+    "Notificações funcionando.": "Notifications are working.",
+    "Tarefa %s": "Task %s", "%s (tokentide queue log %s)": "%s (tokentide queue log %s)",
+    # terminal
+    "5 horas": "5 hours", "semana": "week", "Semana": "Week", "sem dados ainda": "no data yet",
+    "renovada": "reset", "renova em %s": "resets in %s", "%3d%% livre": "%3d%% free",
+    "Use agora: %s (%.0f%% livre na janela mais apertada)": "Use now: %s (%.0f%% free in its tightest window)",
+    "Tudo esgotado. A primeira volta em %s.": "Everything is used up. The first one is back in %s.",
+    "Sem dados suficientes para sugerir.": "Not enough data for a suggestion.",
+    "%s · %.0f%% da semana usados": "%s · %.0f%% of the week used",
+    "  %3.0f%% do gasto%s  %s": "  %3.0f%% of spend%s  %s", " ≈ %.0f%% do limite": " ≈ %.0f%% of limit",
+    "       %d sessões · %d pedidos · entrada %s · saída %s · cache %s": "       %d sessions · %d prompts · input %s · output %s · cache %s",
+    "Sem sessões nos últimos 7 dias.": "No sessions in the last 7 days.",
+    "Estimativa pelos tokens registrados neste computador; ignora a diferença entre modelos.": "Estimate based on tokens logged on this computer; it ignores differences between models.",
+    # comandos
+    "Ver limites": "Limits", "Passar o bastão": "Handoff", "Fila da renovação": "Reset queue", "Sistema": "System",
+    "Limites de todas as contas e qual usar agora": "Limits for every account and which one to use now",
+    "Atualiza a tela a cada 15 segundos (Ctrl+C sai)": "Refreshes every 15 seconds (Ctrl+C quits)",
+    "Os limites em JSON, para scripts": "Limits as JSON, for scripts",
+    "Qual conta usar agora": "Which account to use now",
+    "Só o identificador da conta, para scripts": "Only the account id, for scripts",
+    "Quais projetos gastaram o limite da semana": "Which projects used up the weekly limit",
+    "Resume a sessão mais recente da pasta atual": "Summarizes the latest session in the current folder",
+    "Força o resumo da sessão do Claude": "Summarizes the Claude session",
+    "Força o resumo da sessão do Codex": "Summarizes the Codex session",
+    'tokentide queue add codex "tarefa"': 'tokentide queue add codex "task"',
+    'tokentide queue add codex "tarefa" --edit': 'tokentide queue add codex "task" --edit',
+    "Roda na pasta atual quando o limite voltar, só lendo": "Runs in the current folder when the limit is back, read-only",
+    "O mesmo, podendo alterar arquivos": "Same, allowed to change files",
+    "Lista as tarefas": "Lists the tasks", "Mostra o que a IA respondeu": "Shows what the AI answered",
+    "Tira a tarefa da fila": "Removes the task from the queue",
+    "Troca o idioma": "Changes the language", "Manda uma notificação de teste": "Sends a test notification",
+    "Liga o painel à mão (o instalador já deixa ligado)": "Starts the dashboard by hand (the installer already does)",
+    "Instala ou atualiza, na pasta do projeto": "Installs or updates, from the project folder",
+    "Desinstala, mantendo os dados": "Uninstalls, keeping your data",
+    # CLI e servidor
+    "Escolha um projeto da lista.": "Pick a project from the list.",
+    "Escolha a conta e escreva a tarefa.": "Pick an account and write the task.",
+    "Sem registro ainda.": "No log yet.",
+    "O sistema bloqueou o acesso à pasta. Libere o Python em Ajustes > Privacidade > Arquivos e Pastas, ou rode `tokentide handoff` nela.": "The system blocked access to the folder. Allow Python in Settings > Privacy > Files and Folders, or run `tokentide handoff` inside it.",
+    "Leia %s e continue": "Read %s and continue",
+    "Essa sessão não está mais na lista. Recarregue a página.": "That session is no longer listed. Reload the page.",
+    "Não há conversa para resumir nessa sessão.": "There is no conversation to summarize in that session.",
+    'Uso: tokentide queue add <%s> "tarefa" [--edit]': 'Usage: tokentide queue add <%s> "task" [--edit]',
+    "Na fila (%s). Roda a partir de %s, %s.": "Queued (%s). Runs from %s, %s.",
+    "podendo editar arquivos": "allowed to edit files",
+    "só lendo (use --edit para permitir edições)": "read-only (use --edit to allow changes)",
+    "Fila vazia.": "The queue is empty.", "Removida.": "Removed.", "Não encontrei essa tarefa.": "Task not found.",
+    "Nenhuma sessão encontrada para este diretório.": "No session found for this folder.",
+    "Resumo de %s salvo em %s": "Summary of %s saved to %s",
+    "Revise o arquivo: ao continuar, o conteúdo vai para a outra IA.": "Review the file: when you continue, its contents go to the other AI.",
+    "Continuar com:  %s": "Continue with:  %s", "Uso: tokentide lang pt|en": "Usage: tokentide lang pt|en",
+    "Tokentide em %s": "Tokentide at %s",
+    "não encontrei o programa `%s` no PATH": "could not find the `%s` program in PATH",
+    "esperando": "waiting", "rodando": "running", "feita": "done", "falhou": "failed", "interrompida": "interrupted",
+    # resumo de passagem
+    "[oculto]": "[hidden]", "# Passagem de bastão (%s, %s)": "# Handoff (%s, %s)",
+    "Continue o trabalho abaixo. Confira os arquivos antes de mudar algo.": "Continue the work below. Check the files before changing anything.",
+    "## Pedido inicial": "## First request", "## Últimos pedidos": "## Latest requests",
+    "## Última resposta da IA anterior": "## Last answer from the previous AI",
+    "## Arquivos editados": "## Edited files",
+    # instalador e coletor
+    "%s: %.0f%% usado": "%s: %.0f%% used",
+    "Não consegui ler %s; nada foi alterado nele.": "Could not read %s; it was not changed.",
+    "Já existe outro %s; atalho não criado.": "Another %s already exists; shortcut not created.",
+    "Sem o Swift: app de menu não instalado (rode `xcode-select --install`).": "Swift not found: menu bar app not installed (run `xcode-select --install`).",
+    "Não consegui iniciar %s; ele abre no próximo login.": "Could not start %s; it will open at next login.",
+    "Removido. Se o painel ainda estiver aberto no Windows/Linux, ele fecha ao reiniciar.": "Removed. If the dashboard is still running on Windows/Linux, it stops after a restart.",
+    "Conta inválida: %s (use nome=pasta)": "Invalid account: %s (use name=folder)",
+    "Encontrei %s em %s": "Found %s in %s", "Codex: encontrado": "Codex: found", "Codex: não encontrado": "Codex: not found",
+    "Instalado. Painel em %s": "Installed. Dashboard at %s",
+    # painel
+    "Limites": "Limits", "Para onde foi": "Usage", "Comandos": "Commands", "Recomendado": "Recommended",
+    "Use agora": "Use now", "livre": "free", "usado": "used", "na janela mais apertada": "in its tightest window",
+    "Clique em uma conta para passar o bastão dela para outra IA.": "Click an account to hand its work off to another AI.",
+    "Sem dados ainda. Mande uma mensagem no terminal com esta conta.": "No data yet. Send a message from the terminal with this account.",
+    "Atualizado há": "Updated", "atrás": "ago", "Renovada": "Reset", "Renova em": "Resets in",
+    "Resume uma sessão para você continuar na outra IA. O arquivo é salvo na pasta do projeto.": "Summarizes a session so you can continue in the other AI. The file is saved in the project folder.",
+    "Sessão": "Session", "Gerar resumo": "Create summary", "Procurando sessões…": "Looking for sessions…",
+    "Nenhuma sessão recente desta conta": "No recent session for this account",
+    "Salvo em": "Saved to", "Revise antes de continuar: o conteúdo vai para a outra IA.": "Review it before continuing: its contents go to the other AI.",
+    "Copiar": "Copy", "Copiado": "Copied", "Lendo as sessões…": "Reading sessions…",
+    "Sessões": "Sessions", "Seus pedidos": "Your prompts", "Respostas da IA": "AI replies",
+    "Ferramentas usadas": "Tool calls", "Entrada nova": "Fresh input", "Saída": "Output",
+    "Cache gravado": "Cache writes", "Cache lido": "Cache reads", "Veio do cache": "From cache",
+    "Saída por pedido": "Output per prompt", "Modelos": "Models", "Consumo por dia": "Daily usage",
+    "do período": "of the period", "últimos 7 dias": "last 7 days", "da semana usados": "of the week used",
+    "Desde": "Since", "do gasto": "of spend", "do limite": "of limit", "última atividade": "last activity",
+    "Estimativa pelos tokens registrados neste computador. O \"% do limite\" reparte o uso da semana entre os projetos e ignora a diferença de preço entre modelos.": "Estimate based on tokens logged on this computer. \"% of limit\" splits the week's usage across projects and ignores price differences between models.",
+    "Nova tarefa": "New task", "Ela roda sozinha quando o limite da conta voltar.": "It runs on its own when the account's limit is back.",
+    "Conta": "Account", "Projeto": "Project", "O que a IA deve fazer?": "What should the AI do?",
+    "Colocar na fila": "Add to queue", "Tarefa na fila.": "Task queued.", "Não consegui falar com o Tokentide.": "Could not reach Tokentide.",
+    "Ver resposta": "Show answer", "Esconder resposta": "Hide answer", "Remover": "Remove",
+    "Roda a partir de": "Runs from", "Prevista para": "Scheduled for", "pode alterar arquivos": "may change files",
+    "só leitura": "read-only", "Nenhuma tarefa na fila.": "No tasks in the queue.",
+    "O Tokentide não está respondendo. Os números acima podem estar velhos.": "Tokentide is not responding. The numbers above may be stale.",
+    "Quase no limite": "Almost at the limit", "Carregando…": "Loading…", "Tema escuro": "Dark theme",
+    "Desligado, a IA só lê.": "When off, the AI can only read.", "Permitir que altere arquivos": "Allow it to change files",
+    "Tarefa": "Task", "Semana usada": "Week used", "sessões": "sessions", "tokens escritos pela IA": "tokens written by the AI",
+    "tokens reaproveitados": "tokens reused", "Projetos": "Projects", "Clique em um projeto para ver os detalhes.": "Click a project to see the details.",
+    "Roda em instantes": "Runs right away", "Deixe algo pronto e a IA começa quando o limite voltar.": "Leave something ready and the AI starts when the limit is back.", "Limites de IA": "AI limits",
+}

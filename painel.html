@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20128%20128%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%234c1d95%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%236d32d9%27/%3E%3C/linearGradient%3E%3CclipPath%20id%3D%27c%27%3E%3Ccircle%20cx%3D%2764%27%20cy%3D%2764%27%20r%3D%2738%27/%3E%3C/clipPath%3E%3C/defs%3E%3Crect%20width%3D%27128%27%20height%3D%27128%27%20rx%3D%2730%27%20fill%3D%27url%28%23g%29%27/%3E%3Cg%20clip-path%3D%27url%28%23c%29%27%3E%3Cpath%20d%3D%27M20%2070c15-12%2029-12%2044%200s29%2012%2044%200V110H20Z%27%20fill%3D%27%23c9a8ff%27/%3E%3C/g%3E%3Ccircle%20cx%3D%2764%27%20cy%3D%2764%27%20r%3D%2742%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%278%27/%3E%3C/svg%3E">
+<title>Tokentide</title>
+<script>
+let temaSalvo = null;
+try { temaSalvo = localStorage.getItem('tema'); } catch (e) {}
+document.documentElement.dataset.tema = temaSalvo || (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');
+</script>
+<style>
+  :root { color-scheme: light; --fundo:#f9f7fd; --cartao:#ffffff; --borda:#ddd3f0; --texto:#150e24; --fraco:#564d6b; --trilho:#ece6f7; --campo:#ffffff; --acento:#6d32d9; --acento-suave:#efe7fd; --ok:#0b7a58; --atencao:#a35f00; --critico:#c11a3a; --sombra:0 1px 2px rgba(16,24,40,.05), 0 4px 16px rgba(16,24,40,.04); }
+  :root[data-tema="escuro"] { color-scheme: dark; --fundo:#0c0a12; --cartao:#18151f; --borda:#3a3350; --texto:#f7f5fd; --fraco:#c3bdd6; --trilho:#352f47; --campo:#110e19; --acento:#b694ff; --acento-suave:#2e2250; --ok:#45dba4; --atencao:#ffbb4d; --critico:#ff5c77; --sombra:none; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--texto); font:14px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; -webkit-font-smoothing:antialiased; }
+  header { position:sticky; top:0; z-index:2; background:color-mix(in srgb, var(--cartao) 88%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--borda); }
+  .barra-topo, main { max-width:1120px; margin:auto; padding:0 24px; }
+  .barra-topo { display:flex; flex-wrap:wrap; align-items:center; gap:8px 32px; min-height:60px; }
+  .marca { display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; letter-spacing:-.01em; }
+  .marca svg { width:30px; height:30px; }
+  nav { display:flex; gap:4px; align-self:stretch; flex:1; overflow-x:auto; }
+  nav button { border:0; border-bottom:2px solid transparent; border-radius:0; background:none; color:var(--fraco); font-weight:550; padding:0 10px; min-height:44px; white-space:nowrap; }
+  nav button:hover { color:var(--texto); }
+  nav button[aria-selected="true"] { color:var(--texto); border-bottom-color:var(--acento); }
+  .idiomas { display:flex; padding:2px; border:1px solid var(--borda); border-radius:8px; }
+  .idiomas button { border:0; background:none; color:var(--fraco); padding:3px 9px; font-size:12px; font-weight:650; border-radius:6px; }
+  .idiomas button[aria-pressed="true"] { background:var(--acento-suave); color:var(--acento); }
+  main { padding-top:32px; padding-bottom:64px; }
+  h2 { margin:0; font-size:15px; font-weight:650; letter-spacing:-.01em; }
+  small, .fraco { color:var(--fraco); }
+  small { font-size:13px; }
+  .aba[hidden], #bastao[hidden] { display:none; }
+  .cartao, .bloco, .tarefa { background:var(--cartao); border:1px solid var(--borda); border-radius:14px; box-shadow:var(--sombra); }
+  .bloco { padding:24px; margin-bottom:16px; }
+
+  .destaque { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:20px; padding:28px 32px; margin-bottom:20px; border-radius:18px; color:#fff; background:linear-gradient(115deg,#2e1065 0%,#5b21b6 55%,#8b46f0 100%); }
+  .destaque .olho { font-size:12px; font-weight:650; letter-spacing:.08em; text-transform:uppercase; opacity:.95; }
+  .destaque .nome { font-size:clamp(26px, 4vw, 40px); font-weight:700; letter-spacing:-.03em; line-height:1.15; }
+  .destaque .valor { font-size:clamp(48px, 8vw, 76px); font-weight:700; letter-spacing:-.05em; line-height:1; font-variant-numeric:tabular-nums; }
+  .destaque .legenda { font-size:13px; opacity:.95; text-align:right; }
+
+  #contas { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; }
+  .cartao { padding:22px 24px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  .cartao:hover { border-color:var(--acento); transform:translateY(-2px); }
+  .cartao.aberto { border-color:var(--acento); box-shadow:0 0 0 1px var(--acento); }
+  button:focus-visible, .cartao:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline:2px solid var(--acento); outline-offset:2px; }
+  .entre { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+  .pilula { border:1px solid var(--acento); padding:1px 9px; border-radius:99px; font-size:11.5px; font-weight:650; background:var(--acento-suave); color:var(--acento); white-space:nowrap; }
+  .janela { margin-top:20px; }
+  .numero { font-size:30px; font-weight:700; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .numero small { font-size:13px; font-weight:500; letter-spacing:0; margin-left:4px; }
+  .alerta { display:inline-block; margin-top:4px; padding:1px 8px; border:1px solid var(--critico); border-radius:99px; color:var(--critico); font-size:11.5px; font-weight:700; }
+  .trilho { height:8px; margin:6px 0 8px; border-radius:99px; background:var(--trilho); overflow:hidden; }
+  .trilho i { display:block; height:100%; border-radius:99px; background:var(--tom, var(--acento)); }
+  .rodape { margin-top:18px; padding-top:12px; border-top:1px solid var(--borda); }
+
+  .linha { display:flex; flex-wrap:wrap; gap:10px; }
+  select, button, textarea, input { font:inherit; color:var(--texto); }
+  select, textarea, button { border:1px solid var(--borda); border-radius:9px; background:var(--campo); padding:9px 13px; }
+  select { flex:1; min-width:0; }
+  button { cursor:pointer; font-weight:600; }
+  button.primario { background:var(--acento); border-color:var(--acento); color:#fff; }
+  :root[data-tema="escuro"] button.primario { color:#150a2e; }
+  button.secundario { padding:5px 11px; font-size:12.5px; }
+  button:disabled { opacity:.45; cursor:default; }
+  textarea { width:100%; min-height:96px; margin:12px 0; resize:vertical; }
+  label { display:flex; gap:8px; align-items:center; margin-bottom:16px; }
+  pre { margin:14px 0 10px; padding:14px 16px; border:1px solid var(--borda); border-radius:10px; background:var(--fundo); white-space:pre-wrap; overflow-wrap:anywhere; font-size:12.5px; max-height:340px; overflow:auto; }
+  #bastao { margin-top:16px; }
+  .dica { margin:14px 2px 0; }
+
+  .titulo { margin-bottom:20px; }
+  .titulo h1 { margin:0; font-size:28px; letter-spacing:-.03em; }
+  .titulo p { margin:2px 0 0; }
+  .segmentos { display:inline-flex; flex-wrap:wrap; gap:4px; padding:4px; margin-bottom:18px; background:var(--cartao); border:1px solid var(--borda); border-radius:12px; }
+  .segmentos button { border:0; background:none; color:var(--fraco); padding:7px 16px; }
+  .segmentos button[aria-pressed="true"] { background:var(--acento-suave); color:var(--texto); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-bottom:14px; }
+  .kpi { position:relative; overflow:hidden; padding:20px 22px; background:var(--cartao); border:1px solid var(--borda); border-radius:14px; }
+  .kpi.forte { border:0; color:#fff; background:linear-gradient(125deg,#2e1065,#5b21b6 60%,#8b46f0); }
+  .kpi.forte small { color:#fff; }
+  .kpi b { display:block; margin:4px 0 2px; font-size:38px; line-height:1.1; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  .duas { display:grid; grid-template-columns:2fr 1fr; gap:14px; margin-bottom:14px; }
+  .duas .bloco, .kpis + .duas .bloco { margin:0; }
+  .grafico { display:flex; align-items:flex-end; gap:10px; height:190px; margin-top:18px; }
+  .coluna { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:6px; height:100%; min-width:0; }
+  .coluna em { font-style:normal; font-size:12px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .coluna i { display:block; width:100%; max-width:56px; min-height:4px; border-radius:8px 8px 3px 3px; background:linear-gradient(180deg,var(--acento),color-mix(in srgb, var(--acento) 45%, transparent)); }
+  .coluna small { white-space:nowrap; }
+  .fatias { display:flex; gap:2px; height:12px; margin:18px 0 14px; border-radius:99px; overflow:hidden; }
+  .fatias i { background:var(--acento); }
+  .legenda { display:flex; align-items:center; gap:9px; margin-top:8px; font-size:13px; }
+  .legenda i { width:9px; height:9px; border-radius:3px; background:var(--acento); flex:none; }
+  .legenda span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .miudos { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+  .miudo { padding:7px 14px; background:var(--cartao); border:1px solid var(--borda); border-radius:99px; font-size:13px; color:var(--fraco); }
+  .miudo b { color:var(--texto); margin-left:6px; font-variant-numeric:tabular-nums; }
+  .projeto { border-top:1px solid var(--borda); }
+  .projeto summary { display:grid; grid-template-columns:34px minmax(0,1fr) auto 16px; gap:14px; align-items:center; padding:15px 0; }
+  .projeto summary::after { content:"›"; color:var(--fraco); font-size:20px; transition:transform .15s; }
+  .projeto[open] summary::after { transform:rotate(90deg); }
+  .posicao { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:var(--acento-suave); color:var(--acento); font-weight:700; }
+  .projeto .trilho { margin:7px 0 0; }
+  .valor-projeto { text-align:right; }
+  .valor-projeto b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
+  .detalhe { padding:0 0 18px 48px; }
+
+  .colunas { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:16px; align-items:start; }
+  .campo { margin:16px 0 7px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--fraco); }
+  #f-pasta { width:100%; }
+  .fichas { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px; }
+  .ficha { text-align:left; padding:11px 13px; line-height:1.35; }
+  .ficha small { display:block; font-weight:500; }
+  .ficha[aria-checked="true"] { border-color:var(--acento); background:var(--acento-suave); box-shadow:0 0 0 1px var(--acento); }
+  #f-texto { margin:0; }
+  .chave { gap:12px; margin:16px 0; cursor:pointer; }
+  .chave small { display:block; }
+  .chave input { appearance:none; -webkit-appearance:none; flex:none; width:40px; height:23px; margin:0; border-radius:99px; background:var(--trilho); position:relative; cursor:pointer; transition:background .15s; }
+  .chave input::after { content:""; position:absolute; top:3px; left:3px; width:17px; height:17px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.35); transition:transform .15s; }
+  .chave input:checked { background:var(--acento); }
+  .chave input:checked::after { transform:translateX(17px); }
+  .largo { width:100%; padding:12px; font-size:15px; }
+  .tarefa { margin:0 0 12px; border-left:4px solid var(--estado, var(--borda)); }
+  .tarefa[data-estado="esperando"] { --estado:var(--atencao); }
+  .tarefa[data-estado="rodando"] { --estado:var(--acento); }
+  .tarefa[data-estado="feita"] { --estado:var(--ok); }
+  .tarefa[data-estado="falhou"], .tarefa[data-estado="interrompida"] { --estado:var(--critico); }
+  .tarefa .pilula { border-color:var(--estado); color:var(--estado); background:transparent; }
+  .texto-tarefa { margin:10px 0; font-size:15px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .vazio { padding:56px 24px; text-align:center; border:1px dashed var(--borda); border-radius:14px; }
+  .vazio svg { width:56px; height:56px; color:var(--acento); }
+  @media (max-width:820px) { .duas, .colunas { grid-template-columns:1fr; } .detalhe { padding-left:0; } }
+  .numeros { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+  .tarefa { padding:18px 20px; margin-top:12px; }
+  code { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; overflow-wrap:anywhere; }
+  .cmd { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:11px 0; border-top:1px solid var(--borda); }
+  .cmd:first-of-type { margin-top:12px; }
+  .cmd code { flex:1 1 320px; } .cmd span { flex:1 1 260px; color:var(--fraco); }
+  #estado { color:var(--critico); }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+  .tema { display:flex; align-items:center; gap:7px; padding:0; border:0; background:none; cursor:pointer; color:var(--fraco); }
+  .tema svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .tema i { position:relative; width:36px; height:21px; border-radius:99px; background:var(--trilho); border:1px solid var(--borda); }
+  .tema i::after { content:""; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:var(--acento); transition:transform .15s; }
+  .tema[aria-checked="true"] i::after { transform:translateX(15px); }
+  :root[data-tema="claro"] .tema .sol, :root[data-tema="escuro"] .tema .lua { color:var(--acento); }
+</style>
+</head>
+<body>
+<header>
+  <div class="barra-topo">
+    <div class="marca">
+      <svg aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#4c1d95'/><stop offset='1' stop-color='#6d32d9'/></linearGradient><clipPath id='c'><circle cx='64' cy='64' r='38'/></clipPath></defs><rect width='128' height='128' rx='30' fill='url(#g)'/><g clip-path='url(#c)'><path d='M20 70c15-12 29-12 44 0s29 12 44 0V110H20Z' fill='#c9a8ff'/></g><circle cx='64' cy='64' r='42' fill='none' stroke='#fff' stroke-width='8'/></svg>
+      Tokentide
+    </div>
+    <nav role="tablist">
+      <button role="tab" data-aba="painel" data-t>Limites</button>
+      <button role="tab" data-aba="gasto" data-t>Para onde foi</button>
+      <button role="tab" data-aba="fila" data-t>Fila da renovação</button>
+      <button role="tab" data-aba="comandos" data-t>Comandos</button>
+    </nav>
+    <button id="tema" class="tema" type="button" role="switch" data-rotulo="Tema escuro">
+        <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>
+        <i></i>
+        <svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.5z"/></svg>
+      </button>
+    <div class="idiomas" role="group" aria-label="Language">
+      <button data-idioma="pt">PT</button>
+      <button data-idioma="en">EN</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="aba" id="aba-painel">
+    <div id="sugestao"></div>
+    <div id="contas"></div>
+    <p class="dica"><small data-t>Clique em uma conta para passar o bastão dela para outra IA.</small></p>
+    <section class="bloco" id="bastao" hidden>
+      <h2 id="bastao-titulo"></h2>
+      <p class="fraco" data-t>Resume uma sessão para você continuar na outra IA. O arquivo é salvo na pasta do projeto.</p>
+      <div class="linha">
+        <select id="sessao" data-rotulo="Sessão"></select>
+        <button class="primario" id="gerar" disabled data-t>Gerar resumo</button>
+      </div>
+      <div id="resultado" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div class="aba" id="aba-gasto" hidden>
+    <div id="gasto"><p class="fraco" data-t>Lendo as sessões…</p></div>
+  </div>
+
+  <div class="aba" id="aba-fila" hidden>
+    <div class="titulo"><h1 data-t>Fila da renovação</h1><p class="fraco" data-t>Ela roda sozinha quando o limite da conta voltar.</p></div>
+    <div class="colunas">
+      <section class="bloco">
+        <h2 data-t>Nova tarefa</h2>
+        <div class="campo" data-t>Conta</div>
+        <div class="fichas" id="f-contas" role="radiogroup"></div>
+        <div class="campo" data-t>Projeto</div>
+        <select id="f-pasta" data-rotulo="Projeto"></select>
+        <div class="campo" data-t>Tarefa</div>
+        <textarea id="f-texto" data-rotulo="O que a IA deve fazer?"></textarea>
+        <label class="chave"><input type="checkbox" id="f-editar" role="switch">
+          <span><b data-t>Permitir que altere arquivos</b><small data-t>Desligado, a IA só lê.</small></span></label>
+        <button class="primario largo" id="f-enviar" data-t>Colocar na fila</button>
+        <p id="f-aviso" aria-live="polite"></p>
+      </section>
+      <div id="tarefas"></div>
+    </div>
+  </div>
+
+  <div class="aba" id="aba-comandos" hidden><div id="comandos"></div></div>
+  <p id="estado"></p>
+</main>
+<script>
+/*TEXTOS*/
+const t = texto => IDIOMA === 'en' ? (EN[texto] || texto) : texto;
+const LOCAL = IDIOMA === 'en' ? 'en-US' : 'pt-BR';
+const $ = id => document.getElementById(id);
+function el(tag, classe, ...filhos) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  e.append(...filhos.filter(f => f !== undefined && f !== null));
+  return e;
+}
+document.documentElement.lang = LOCAL;
+for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.textContent);
+for (const e of document.querySelectorAll('[data-rotulo]')) {
+  e.setAttribute('aria-label', t(e.dataset.rotulo));
+  if (e.tagName === 'TEXTAREA') e.placeholder = t(e.dataset.rotulo);
+}
+function duracao(s) {
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), seg = Math.floor(s % 60);
+  if (d) return `${d}d ${h}h ${m}min`;
+  return h ? `${h}h ${String(m).padStart(2, '0')}min` : `${m}min ${String(seg).padStart(2, '0')}s`;
+}
+const quando = epoch => new Date(epoch * 1000).toLocaleString(LOCAL, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+const curto = n => new Intl.NumberFormat(LOCAL, { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+const nomeConta = id => id === 'codex' ? 'Codex (GPT)' : `Claude (${id.replace('claude-', '')})`;
+const nomePasta = p => p.split(/[\\/]/).pop();
+const nomeJanela = n => n === '5h' ? t('5 horas') : n === 'semana' ? t('Semana') : n;
+const livre = j => j.renovada ? 100 : 100 - Math.min(100, Math.round(j.usado));
+const buscar = async url => (await fetch(url)).json();
+const enviar = async (url, dados) => (await fetch(url, { method: 'POST', headers: { 'X-Tokentide': '1' }, body: JSON.stringify(dados) })).json();
+function botaoCopiar(texto, classe = 'secundario') {
+  const b = el('button', classe, t('Copiar'));
+  b.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(texto);
+    b.textContent = t('Copiado');
+    setTimeout(() => b.textContent = t('Copiar'), 1500);
+  });
+  return b;
+}
+function opcoes(seletor, itens) {
+  const escolhido = seletor.value;
+  seletor.replaceChildren(...itens.map(([valor, rotulo]) => {
+    const o = el('option', '', rotulo);
+    o.value = valor;
+    o.selected = valor === escolhido;
+    return o;
+  }));
+}
+function barra(largura, tom) {
+  const i = el('i');
+  i.style.width = largura + '%';
+  if (tom) i.style.setProperty('--tom', `var(--${tom})`);
+  return el('div', 'trilho', i);
+}
+
+/* ---------- limites ---------- */
+function destaque(d) {
+  const melhor = d.contas.find(c => c.id === d.melhor);
+  if (!melhor) return el('div', 'destaque', el('div', 'nome', d.sugestao));
+  const folga = Math.min(...Object.values(melhor.janelas).map(livre));
+  return el('div', 'destaque',
+    el('div', '', el('div', 'olho', t('Use agora')), el('div', 'nome', melhor.nome)),
+    el('div', '', el('div', 'valor', `${folga}%`), el('div', 'legenda', `${t('livre')} ${t('na janela mais apertada')}`)));
+}
+function janela(nome, j) {
+  const valor = livre(j), usado = 100 - valor, tempo = el('small', '');
+  if (j.renovada) tempo.textContent = t('Renovada');
+  else tempo.dataset.renova = j.renova;
+  return el('div', 'janela',
+    el('div', 'entre', el('span', 'fraco', nomeJanela(nome)), el('span', 'numero', `${valor}%`, el('small', '', t('livre')))),
+    usado >= 80 ? el('span', 'alerta', t('Quase no limite')) : null,
+    barra(valor, usado >= 80 ? 'critico' : usado >= 50 ? 'atencao' : 'ok'),
+    el('div', 'entre', tempo, el('small', '', j.renovada ? '' : quando(j.renova))));
+}
+function cartao(c, melhor) {
+  const s = el('section', 'cartao', el('div', 'entre', el('h2', '', c.nome), melhor ? el('span', 'pilula', t('Recomendado')) : null));
+  s.dataset.conta = c.id;
+  s.tabIndex = 0;
+  s.setAttribute('role', 'button');
+  s.setAttribute('aria-expanded', c.id === aberta);
+  if (c.id === aberta) s.classList.add('aberto');
+  s.addEventListener('click', () => abrirBastao(c.id, c.nome));
+  s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirBastao(c.id, c.nome); } });
+  const janelas = Object.entries(c.janelas);
+  if (!janelas.length) s.append(el('p', 'fraco', t('Sem dados ainda. Mande uma mensagem no terminal com esta conta.')));
+  else {
+    const ha = duracao(Math.max(0, Date.now() / 1000 - c.atualizado));
+    s.append(...janelas.map(([nome, j]) => janela(nome, j)),
+             el('div', 'rodape', el('small', '', IDIOMA === 'en' ? `${t('Atualizado há')} ${ha} ${t('atrás')}` : `${t('Atualizado há')} ${ha}`)));
+  }
+  return s;
+}
+function contar() {
+  for (const e of document.querySelectorAll('[data-renova]'))
+    e.textContent = `${t('Renova em')} ${duracao(Math.max(0, e.dataset.renova - Date.now() / 1000))}`;
+}
+
+/* ---------- para onde foi ---------- */
+const abertos = new Set();
+let gastoDados = {}, gastoConta = null;
+const porcento = f => `${Math.round(f * 100)}%`;
+const miudo = (rotulo, valor) => el('span', 'miudo', rotulo, el('b', '', valor));
+function kpi(rotulo, valor, nota, classe = '') {
+  return el('div', 'kpi ' + classe, el('small', '', rotulo), el('b', '', valor), el('small', '', nota || ''));
+}
+function grafico(dias) {
+  const maior = Math.max(1, ...dias.map(d => d[1])), soma = dias.reduce((a, d) => a + d[1], 0) || 1;
+  return el('div', 'grafico', ...dias.map(([dia, peso]) => {
+    const i = el('i');
+    i.style.height = (peso / maior * 72) + '%';
+    const data = new Date(dia + 'T12:00:00');
+    return el('div', 'coluna', el('em', '', porcento(peso / soma)), i,
+      el('small', '', data.toLocaleDateString(LOCAL, { weekday: 'short', day: 'numeric' })));
+  }));
+}
+const tom = (e, n) => { e.style.opacity = Math.max(.25, 1 - n * .25); return e; };
+function modelos(lista) {
+  const fatias = el('div', 'fatias', ...lista.map(([, f], n) => { const i = tom(el('i'), n); i.style.flexGrow = f; i.style.flexBasis = 0; return i; }));
+  return el('div', '', fatias, ...lista.map(([m, f], n) =>
+    el('div', 'legenda', tom(el('i'), n), el('span', '', m), el('b', '', porcento(f)))));
+}
+function detalhes(n) {
+  const lidos = n.entrada + n.cache_escrita + n.cache_leitura;
+  return el('div', 'miudos',
+    miudo(t('Sessões'), n.sessoes), miudo(t('Seus pedidos'), n.pedidos), miudo(t('Respostas da IA'), curto(n.respostas)),
+    miudo(t('Ferramentas usadas'), curto(n.ferramentas)), miudo(t('Entrada nova'), curto(n.entrada)),
+    miudo(t('Saída'), curto(n.saida)), miudo(t('Cache gravado'), curto(n.cache_escrita)),
+    miudo(t('Cache lido'), curto(n.cache_leitura)),
+    miudo(t('Veio do cache'), lidos ? porcento(n.cache_leitura / lidos) : '-'),
+    miudo(t('Saída por pedido'), n.pedidos ? curto(n.saida / n.pedidos) : '-'));
+}
+function projeto(p, n, conta) {
+  const d = el('details', 'projeto',
+    el('summary', '', el('span', 'posicao', n + 1),
+      el('div', '', el('b', '', p.nome), barra(Math.max(1, p.fatia * 100))),
+      el('div', 'valor-projeto', el('b', '', porcento(p.fatia)),
+         el('small', '', p.limite === null ? t('do gasto') : `≈ ${p.limite.toFixed(1)}% ${t('do limite')}`))),
+    el('div', 'detalhe', el('p', '', el('small', '', `${p.pasta} · ${t('última atividade')} ${quando(p.ultima)}`)),
+      detalhes(p), grafico(p.dias), modelos(p.modelos)));
+  const chave = conta + p.pasta;
+  d.open = abertos.has(chave);
+  d.addEventListener('toggle', () => d.open ? abertos.add(chave) : abertos.delete(chave));
+  return d;
+}
+function desenharGasto() {
+  const contas = Object.keys(gastoDados);
+  if (!contas.length) return $('gasto').replaceChildren(el('div', 'vazio', el('p', 'fraco', t('Sem sessões nos últimos 7 dias.'))));
+  if (!contas.includes(gastoConta)) gastoConta = contas[0];
+  const info = gastoDados[gastoConta], n = info.total, lidos = n.entrada + n.cache_escrita + n.cache_leitura;
+  const abas = el('div', 'segmentos', ...contas.map(c => {
+    const b = el('button', '', nomeConta(c));
+    b.setAttribute('aria-pressed', c === gastoConta);
+    b.addEventListener('click', () => { gastoConta = c; desenharGasto(); });
+    return b;
+  }));
+  $('gasto').replaceChildren(abas,
+    el('div', 'kpis',
+      info.usado === null ? kpi(t('Sessões'), n.sessoes, t('últimos 7 dias'), 'forte')
+                          : kpi(t('Semana usada'), `${Math.round(info.usado)}%`, `${t('Desde')} ${quando(info.desde)}`, 'forte'),
+      kpi(t('Seus pedidos'), curto(n.pedidos), `${n.sessoes} ${t('sessões')}`),
+      kpi(t('Saída'), curto(n.saida), t('tokens escritos pela IA')),
+      kpi(t('Veio do cache'), lidos ? porcento(n.cache_leitura / lidos) : '-', `${curto(n.cache_leitura)} ${t('tokens reaproveitados')}`)),
+    el('div', 'duas',
+      el('section', 'bloco', el('h2', '', t('Consumo por dia')), grafico(n.dias)),
+      el('section', 'bloco', el('h2', '', t('Modelos')), modelos(n.modelos))),
+    el('div', 'miudos',
+      miudo(t('Respostas da IA'), curto(n.respostas)), miudo(t('Ferramentas usadas'), curto(n.ferramentas)),
+      miudo(t('Entrada nova'), curto(n.entrada)), miudo(t('Cache gravado'), curto(n.cache_escrita)),
+      miudo(t('Saída por pedido'), n.pedidos ? curto(n.saida / n.pedidos) : '-')),
+    el('section', 'bloco', el('h2', '', t('Projetos')), el('p', 'fraco', t('Clique em um projeto para ver os detalhes.')),
+      ...info.projetos.map((p, i) => projeto(p, i, gastoConta))),
+    el('small', '', t('Estimativa pelos tokens registrados neste computador. O "% do limite" reparte o uso da semana entre os projetos e ignora a diferença de preço entre modelos.')));
+}
+async function carregarGasto() {
+  gastoDados = await buscar('/api/projetos');
+  desenharGasto();
+}
+
+/* ---------- fila ---------- */
+let sessoes = [], contaFila = null;
+const logs = new Map();
+// Mesma regra de fila.quando_rodar, só para mostrar a previsão.
+function previsao(c) {
+  const agora = Date.now() / 1000, abertas = Object.entries(c.janelas).filter(([, j]) => j.renova > agora);
+  const esgotadas = abertas.filter(([, j]) => j.usado >= 99).map(([, j]) => j.renova);
+  if (esgotadas.length) return `${t('Roda a partir de')} ${quando(Math.max(...esgotadas))}`;
+  const cinco = abertas.find(([n]) => n === '5h');
+  return cinco ? `${t('Roda a partir de')} ${quando(cinco[1].renova)}` : t('Roda em instantes');
+}
+function desenharContas(contas) {
+  if (!contas.some(c => c.id === contaFila)) contaFila = contas.length ? contas[0].id : null;
+  $('f-contas').replaceChildren(...contas.map(c => {
+    const b = el('button', 'ficha', c.nome, el('small', 'fraco', previsao(c)));
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', c.id === contaFila);
+    b.addEventListener('click', () => { contaFila = c.id; desenharContas(contas); });
+    return b;
+  }));
+}
+function vazio() {
+  const caixa = el('div', 'vazio');
+  caixa.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  caixa.append(el('h2', '', t('Nenhuma tarefa na fila.')), el('p', 'fraco', t('Deixe algo pronto e a IA começa quando o limite voltar.')));
+  return caixa;
+}
+function desenharFila(fila) {
+  $('tarefas').replaceChildren(...(fila.length ? fila.slice().reverse().map(f => {
+    const ver = el('button', 'secundario', logs.has(f.id) ? t('Esconder resposta') : t('Ver resposta'));
+    const tirar = el('button', 'secundario', t('Remover'));
+    const caixa = el('section', 'tarefa',
+      el('div', 'entre', el('b', '', `${nomePasta(f.pasta)} · ${nomeConta(f.conta)}`), el('span', 'pilula', t(f.estado))),
+      el('div', 'texto-tarefa', f.texto),
+      el('p', '', el('small', '', `${f.estado === 'esperando' ? t('Roda a partir de') : t('Prevista para')} ${quando(f.apos)} · ${f.editar ? t('pode alterar arquivos') : t('só leitura')} · ${f.id}`)),
+      el('div', 'linha', ver, f.estado === 'rodando' ? null : tirar),
+      logs.has(f.id) ? el('pre', '', logs.get(f.id)) : null);
+    caixa.dataset.estado = f.estado;
+    ver.addEventListener('click', async () => {
+      if (logs.has(f.id)) logs.delete(f.id);
+      else logs.set(f.id, (await enviar('/api/fila/log', { id: f.id })).log);
+      atualizar();
+    });
+    tirar.addEventListener('click', async () => { await enviar('/api/fila/remover', { id: f.id }); atualizar(); });
+    return caixa;
+  }) : [vazio()]));
+}
+$('f-enviar').addEventListener('click', async () => {
+  const aviso = $('f-aviso');
+  try {
+    const r = await enviar('/api/fila', { conta: contaFila, pasta: $('f-pasta').value,
+                                          texto: $('f-texto').value, editar: $('f-editar').checked });
+    if (r.erro) aviso.textContent = r.erro;
+    else { aviso.textContent = t('Tarefa na fila.'); $('f-texto').value = ''; $('f-editar').checked = false; atualizar(); }
+  } catch (e) { aviso.textContent = t('Não consegui falar com o Tokentide.'); }
+});
+
+/* ---------- bastão ---------- */
+let aberta = null, daConta = [];
+async function listarSessoes() {
+  sessoes = await buscar('/api/sessoes');
+  opcoes($('f-pasta'), [...new Set(sessoes.map(s => s.pasta))].map(p => [p, nomePasta(p)]));
+  $('f-pasta').title = $('f-pasta').value;
+}
+function marcarCartoes() {
+  for (const c of document.querySelectorAll('.cartao')) {
+    c.classList.toggle('aberto', c.dataset.conta === aberta);
+    c.setAttribute('aria-expanded', c.dataset.conta === aberta);
+  }
+}
+async function abrirBastao(id, nome) {
+  aberta = aberta === id ? null : id;
+  marcarCartoes();
+  $('bastao').hidden = !aberta;
+  $('resultado').replaceChildren();
+  if (!aberta) return;
+  $('bastao-titulo').textContent = `${t('Passar o bastão')} · ${nome}`;
+  $('gerar').disabled = true;
+  opcoes($('sessao'), [['', t('Procurando sessões…')]]);
+  await listarSessoes();
+  if (aberta !== id) return;
+  daConta = sessoes.filter(s => s.conta === id);
+  opcoes($('sessao'), daConta.length ? daConta.map((s, i) => [String(i), `${nomePasta(s.pasta)} · ${quando(s.quando)}`])
+                                     : [['', t('Nenhuma sessão recente desta conta')]]);
+  $('gerar').disabled = !daConta.length;
+  $('bastao').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('gerar').addEventListener('click', async () => {
+  const alvo = $('resultado'), s = daConta[$('sessao').value];
+  $('gerar').disabled = true;
+  try {
+    const r = await enviar('/api/bastao', { pasta: s.pasta, conta: s.conta });
+    if (r.erro) alvo.replaceChildren(el('p', '', r.erro));
+    else alvo.replaceChildren(el('p', '', `${t('Salvo em')} ${r.arquivo}. ${t('Revise antes de continuar: o conteúdo vai para a outra IA.')}`),
+      el('pre', '', r.resumo), el('pre', '', r.comando), botaoCopiar(r.comando, 'primario'));
+  } catch (e) { alvo.replaceChildren(el('p', '', t('Não consegui falar com o Tokentide.'))); }
+  $('gerar').disabled = false;
+});
+
+/* ---------- comandos, abas e idioma ---------- */
+async function carregarComandos() {
+  $('comandos').replaceChildren(...(await buscar('/api/comandos')).map(([grupo, itens]) =>
+    el('section', 'bloco', el('h2', '', grupo), ...itens.map(([cmd, texto]) =>
+      el('div', 'cmd', el('code', '', cmd), el('span', '', texto), botaoCopiar(cmd))))));
+}
+const carregar = { gasto: carregarGasto, fila: listarSessoes, comandos: carregarComandos };
+function abrir(aba) {
+  if (!$('aba-' + aba)) aba = 'painel';
+  for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', b.dataset.aba === aba);
+  for (const d of document.querySelectorAll('.aba')) d.hidden = d.id !== 'aba-' + aba;
+  history.replaceState(null, '', '#' + aba);
+  if (carregar[aba]) carregar[aba]().catch(() => {});
+}
+for (const b of document.querySelectorAll('nav button')) b.addEventListener('click', () => abrir(b.dataset.aba));
+for (const b of document.querySelectorAll('.idiomas button')) {
+  b.setAttribute('aria-pressed', b.dataset.idioma === IDIOMA);
+  b.addEventListener('click', async () => { await enviar('/api/idioma', { idioma: b.dataset.idioma }); location.reload(); });
+}
+async function atualizar() {
+  try {
+    const d = await buscar('/api');
+    if (d.idioma !== IDIOMA) return location.reload();  // trocado pelo terminal
+    $('sugestao').replaceChildren(destaque(d));
+    $('contas').replaceChildren(...d.contas.map(c => cartao(c, c.id === d.melhor)));
+    desenharContas(d.contas);
+    desenharFila(d.fila);
+    contar();
+    $('estado').textContent = '';
+  } catch (e) {
+    $('estado').textContent = t('O Tokentide não está respondendo. Os números acima podem estar velhos.');
+  }
+}
+abrir(location.hash.slice(1));
+atualizar();
+setInterval(atualizar, 15000);
+setInterval(contar, 1000);
+const botaoTema = document.getElementById('tema');
+const marcarTema = () => botaoTema.setAttribute('aria-checked', document.documentElement.dataset.tema === 'escuro');
+botaoTema.addEventListener('click', () => {
+  const novo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro';
+  document.documentElement.dataset.tema = novo;
+  try { localStorage.setItem('tema', novo); } catch (e) {}
+  marcarTema();
+});
+marcarTema();
+</script>
+</body>
+</html>
