@@ -64,7 +64,7 @@ def cartao(n, hoje=None):
         partes.append('<text x="%d" y="%d" class="%s"%s>%s</text>' % (x, y, classe, extra, escape(str(valor))))
 
     hoje = hoje or datetime.date.today()
-    texto(32, 46, "t", T("MINHA SEMANA"))
+    texto(32, 46, "t", T("DIÁRIO DE BORDO"))
     texto(818, 46, "p", hoje.strftime("%d/%m/%Y"), ' text-anchor="end"')
     for i, (valor, rotulo) in enumerate(itens):
         x, y = 32 + i % 4 * 200, 100 + i // 4 * 72

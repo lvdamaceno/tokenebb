@@ -909,7 +909,7 @@ function desenharCartao(c) {
     g.fillStyle = tinta; g.fillText(texto, x, y);
   };
   const meio = (alto - 1080) / 2;
-  escrever(t('MINHA SEMANA'), 90, 130, 800, 34, destaque);
+  escrever(t('DIÁRIO DE BORDO'), 90, 130, 800, 34, destaque);
   escrever(new Date().toLocaleDateString(LOCAL, { day: 'numeric', month: 'long', year: 'numeric' }), 90, 180, 500, 30, cor);
   escrever(c.numero, 84, 500 + meio, 850, 260, cor);
   escrever(c.titulo, 90, 590 + meio, 750, 58, cor);

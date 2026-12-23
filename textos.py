@@ -178,7 +178,7 @@ EN = {
     "meu pico da semana": "my peak this week",
     "pedidos": "prompts",
     "IA": "AI",
-    "MINHA SEMANA": "MY WEEK",
+    "DIÁRIO DE BORDO": "SHIP'S LOG",
     "medido no meu computador pelo Tokentide": "measured on my computer by Tokentide",
     "Copiar imagem": "Copy image",
     "Baixar imagem": "Download image",
