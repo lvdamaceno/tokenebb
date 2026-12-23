@@ -1,5 +1,6 @@
 """python -m unittest testes"""
 from pathlib import Path
+import consumo
 import unittest
 import fontes
 
@@ -167,6 +168,25 @@ class Provedores(unittest.TestCase):
         self.assertEqual(contas[0]["janelas"]["5h"], {"usado": 100.0, "renova": 99.0})
         with self.assertRaises(ValueError):
             fila.adicionar(contas[0], "x", ".", False)
+
+
+class OutrasFerramentas(unittest.TestCase):
+    def test_consumo_do_gemini_sem_contar_duas_vezes(self):
+        import json, tempfile, time
+        with tempfile.TemporaryDirectory() as casa:
+            chats = Path(casa) / ".gemini/tmp/abc/chats"
+            chats.mkdir(parents=True)
+            agora = time.time()
+            quando = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(agora - 60))
+            resposta = {"id": "m1", "type": "gemini", "timestamp": quando, "tokens": {"total": 1500}}
+            (chats / "session-x.jsonl").write_text(
+                "\n".join([json.dumps({"sessionId": "s"}), json.dumps(resposta), "lixo", json.dumps(resposta)]),
+                encoding="utf-8")
+            contas = consumo.contas(Path(casa), agora)
+        self.assertEqual([c["id"] for c in contas], ["gemini"])
+        self.assertIn("1 ", contas[0]["linhas"][1])
+        self.assertIn("1.5k", contas[0]["linhas"][1])
+        self.assertEqual(contas[0]["janelas"], {})
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@
 
 # Tokentide
 
+[![Sponsor](https://img.shields.io/badge/%E2%99%A5-Sponsor-6d32d9?style=for-the-badge)](https://github.com/sponsors/lvdamaceno)
+
 **The tide of your AI limits.** See your Claude Code and Codex usage limits in one
 place, get told when they reset, and move your work to whichever AI still has room.
 
@@ -28,6 +30,16 @@ place, get told when they reset, and move your work to whichever AI still has ro
 | **Interfaces** | Web dashboard, CLI, macOS menu bar app and Windows/Linux tray (beta), in English or Portuguese |
 
 More providers can be plugged in with a small JSON file: see [PROVEDORES.md](PROVEDORES.md).
+
+## Which AIs
+
+| AI | What you see |
+|---|---|
+| Claude Code, Codex | Limits, resets, handoff, queue, usage by project |
+| Gemini CLI, Copilot CLI, Qwen Code (beta) | Replies and tokens used; these tools do not record a limit |
+| Anything else | Limits from a small JSON file, see [PROVEDORES.md](PROVEDORES.md) |
+
+Choose which ones appear with the chips on the dashboard, or `tokentide hide <id>` / `show <id>`.
 
 ## Requirements
 

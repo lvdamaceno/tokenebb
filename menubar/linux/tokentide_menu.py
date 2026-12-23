@@ -53,7 +53,7 @@ def resumo(dados, estilo="nomes"):
 def linhas(dados, conta, agora=None):
     agora = time.time() if agora is None else agora
     if not conta["janelas"]:
-        return [tr(dados, "sem dados ainda", "no data yet")]
+        return conta.get("linhas") or [tr(dados, "sem dados ainda", "no data yet")]
     saida = []
     for nome, rotulo in (("5h", tr(dados, "5 horas", "5 hours")), ("semana", tr(dados, "Semana", "Week"))):
         j = conta["janelas"].get(nome)

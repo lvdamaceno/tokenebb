@@ -7,6 +7,9 @@ tokentide watch        atualiza a tela a cada 15 s (Ctrl+C sai)
 tokentide json         saída para scripts
 tokentide test         manda uma notificação de teste
 tokentide lang pt|en   troca o idioma
+tokentide accounts     lista as IAs (● visível, ○ escondida)
+tokentide hide <id>    esconde uma IA
+tokentide show <id>    volta a mostrar
 tokentide pick [--id]  qual conta usar agora
 tokentide projects     quais projetos gastaram o limite da semana
 tokentide handoff [--from claude|codex]
@@ -46,6 +49,9 @@ tokentide watch        refreshes every 15 s (Ctrl+C quits)
 tokentide json         output for scripts
 tokentide test         sends a test notification
 tokentide lang pt|en   changes the language
+tokentide accounts     lists the AIs (● shown, ○ hidden)
+tokentide hide <id>    hides an AI
+tokentide show <id>    shows it again
 tokentide pick [--id]  which account to use now
 tokentide projects     which projects used up the weekly limit
 tokentide handoff [--from claude|codex]
@@ -71,7 +77,7 @@ def fila_nova(pedido):
     # Mesma regra do bastão: só pastas que já têm sessão.
     if not any(s["pasta"] == pedido["pasta"] for s in sessoes.recentes(limite=30)):
         return {"erro": T("Escolha um projeto da lista.")}
-    contas = {c["id"]: c for c in fontes.todas()}
+    contas = {c["id"]: c for c in fontes.todas(com_ocultas=True)}
     texto = str(pedido["texto"]).strip()
     if pedido["conta"] not in contas or not texto:
         return {"erro": T("Escolha a conta e escreva a tarefa.")}
@@ -96,7 +102,15 @@ def trocar_idioma(pedido):
     return {"ok": True}
 
 
+def trocar_visivel(pedido):
+    if pedido["id"] not in {c["id"] for c in fontes.todas(com_ocultas=True)}:
+        raise ValueError(T("Conta desconhecida."))
+    fontes.mostrar(pedido["id"], bool(pedido["visivel"]))
+    CACHE["quando"] = 0
+
+
 ACOES = {"/api/idioma": trocar_idioma,
+         "/api/visivel": trocar_visivel,
          "/api/bastao": lambda p: bastao(p["pasta"], p["conta"]),
          "/api/fila": fila_nova, "/api/fila/remover": fila_remover, "/api/fila/log": fila_log}
 
@@ -143,7 +157,9 @@ class Painel(BaseHTTPRequestHandler):
             contas = fontes.todas()
             melhor, _ = escolha.escolher(contas)
             self.json({"idioma": textos.idioma(), "contas": contas, "sugestao": terminal.sugestao(contas),
-                       "melhor": melhor["id"] if melhor else None, "fila": fila.tarefas()})
+                       "melhor": melhor["id"] if melhor else None, "fila": fila.tarefas(),
+                       "todas": [{"id": c["id"], "nome": c["nome"], "visivel": c["id"] not in fontes.ocultas()}
+                                 for c in fontes.todas(com_ocultas=True)]})
         else:
             self.send_error(404)
 
@@ -210,7 +226,7 @@ def comando_fila(args):
     if acao == "add":
         editar = "--edit" in args
         resto = [a for a in args[1:] if a != "--edit"]
-        contas = {c["id"]: c for c in fontes.todas()}
+        contas = {c["id"]: c for c in fontes.todas(com_ocultas=True)}
         if len(resto) != 2 or resto[0] not in contas:
             sys.exit(T('Uso: tokentide queue add <%s> "tarefa" [--edit]') % "|".join(contas))
         try:
@@ -245,6 +261,15 @@ def main():
     if comando == "status":
         contas = fontes.todas()
         print(terminal.tela(contas) + "\n\n" + terminal.sugestao(contas))
+    elif comando == "accounts":
+        escondidas = fontes.ocultas()
+        for c in fontes.todas(com_ocultas=True):
+            print("%s  %-24s %s" % ("○" if c["id"] in escondidas else "●", c["id"], c["nome"]))
+    elif comando in ("show", "hide"):
+        ids = [c["id"] for c in fontes.todas(com_ocultas=True)]
+        if len(sys.argv) != 3 or sys.argv[2] not in ids:
+            sys.exit(T("Uso: tokentide show|hide <%s>") % "|".join(ids))
+        fontes.mostrar(sys.argv[2], comando == "show")
     elif comando == "watch":
         terminal.acompanhar()
     elif comando == "json":

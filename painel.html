@@ -105,6 +105,9 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .ritmo div { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid var(--borda); }
   .ritmo dt { color:var(--fraco); } .ritmo dd { margin:0; font-weight:650; text-align:right; }
   @media (max-width:820px) { .meias { grid-template-columns:1fr; } }
+  .mostrar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 14px; font-size:13.5px; }
+  .escolha { font:inherit; cursor:pointer; padding:5px 13px; border-radius:99px; border:1px solid var(--borda); background:none; color:var(--fraco); text-decoration:line-through; }
+  .escolha[aria-pressed="true"] { background:var(--acento-suave); border-color:var(--acento); color:var(--texto); text-decoration:none; }
   .fatias { display:flex; gap:2px; height:12px; margin:18px 0 14px; border-radius:99px; overflow:hidden; }
   .fatias i { background:var(--acento); }
   .legenda { display:flex; align-items:center; gap:9px; margin-top:8px; font-size:13px; }
@@ -191,6 +194,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
 <main>
   <div class="aba" id="aba-painel">
     <div id="sugestao"></div>
+    <div id="mostrar" class="mostrar"></div>
     <div id="contas"></div>
     <p class="dica"><small data-t>Clique em uma conta para passar o bastão dela para outra IA.</small></p>
     <section class="bloco" id="bastao" hidden>
@@ -317,13 +321,27 @@ function cartao(c, melhor) {
     s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirBastao(c.id, c.nome); } });
   } else s.style.cursor = 'default';
   const janelas = Object.entries(c.janelas);
-  if (!janelas.length) s.append(el('p', 'fraco', t('Sem dados ainda. Mande uma mensagem no terminal com esta conta.')));
+  if (!janelas.length) s.append(...(c.linhas || [t('Sem dados ainda. Mande uma mensagem no terminal com esta conta.')]).map(l => el('p', 'fraco', l)));
   else {
     const ha = duracao(Math.max(0, Date.now() / 1000 - c.atualizado));
     s.append(...janelas.map(([nome, j]) => janela(nome, j)),
              el('div', 'rodape', el('small', '', IDIOMA === 'en' ? `${t('Atualizado há')} ${ha} ${t('atrás')}` : `${t('Atualizado há')} ${ha}`)));
   }
   return s;
+}
+function escolhas(todas) {
+  if (todas.length < 2) return $('mostrar').replaceChildren();
+  $('mostrar').replaceChildren(el('span', 'fraco', t('Mostrar:')), ...todas.map(c => {
+    const b = el('button', 'escolha', c.nome);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', c.visivel);
+    b.addEventListener('click', async () => {
+      await enviar('/api/visivel', { id: c.id, visivel: !c.visivel });
+      gastoDados = {};
+      atualizar();
+    });
+    return b;
+  }));
 }
 function contar() {
   for (const e of document.querySelectorAll('[data-renova]'))
@@ -587,8 +605,9 @@ async function atualizar() {
     const d = await buscar('/api');
     if (d.idioma !== IDIOMA) return location.reload();  // trocado pelo terminal
     $('sugestao').replaceChildren(destaque(d));
+    escolhas(d.todas);
     $('contas').replaceChildren(...d.contas.map(c => cartao(c, c.id === d.melhor)));
-    if (!d.contas.length) $('contas').replaceChildren(el('div', 'vazio', el('p', 'fraco', t('Nenhuma conta ainda. Use o Claude Code ou o Codex uma vez e rode: tokentide install'))));
+    if (!d.todas.length) $('contas').replaceChildren(el('div', 'vazio', el('p', 'fraco', t('Nenhuma conta ainda. Use o Claude Code ou o Codex uma vez e rode: tokentide install'))));
     desenharContas(d.contas);
     desenharFila(d.fila);
     contar();

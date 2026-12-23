@@ -34,7 +34,7 @@ def tela(contas, cor=None, agora=None):
     for conta in contas:
         linhas.append(pintar("1", conta["nome"]))
         if not conta["janelas"]:
-            linhas.append("  " + T("sem dados ainda"))
+            linhas.extend("  " + l for l in conta.get("linhas") or [T("sem dados ainda")])
         for nome, j in conta["janelas"].items():
             usado = 0 if j["renovada"] else min(100, round(j["usado"]))
             cheio = round(usado * LARGURA / 100)
@@ -102,6 +102,9 @@ COMANDOS = [
         ("tokentide queue remove <id>", "Tira a tarefa da fila")]),
     ("Sistema", [
         ("tokentide lang en", "Troca o idioma"),
+        ("tokentide accounts", "Lista as IAs e quais estão escondidas"),
+        ("tokentide hide codex", "Esconde uma IA do painel, dos menus e dos avisos"),
+        ("tokentide show codex", "Volta a mostrar"),
         ("tokentide test", "Manda uma notificação de teste"),
         ("tokentide serve", "Liga o painel à mão (o instalador já deixa ligado)"),
         ("python3 instalar.py", "Instala ou atualiza, na pasta do projeto"),

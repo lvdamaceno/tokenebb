@@ -78,6 +78,8 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .instalar .meio p { margin:0 0 12px; }
   a.baixar { display:inline-block; padding:12px 22px; border:2px solid #fff; border-radius:6px; font-weight:700; text-decoration:none; }
   .abre p.aviso-terminal { padding-left:14px; border-left:3px solid var(--acento); font-size:15px; font-weight:650; color:var(--texto); }
+  .apoiar { padding:8px 14px; border-radius:6px; border:1px solid var(--acento); color:var(--acento); font-weight:700; text-decoration:none; }
+  .apoio { padding-top:112px; }
   .linha-cmd { display:flex; gap:12px; align-items:stretch; margin-bottom:20px; }
   .linha-cmd pre { flex:1; min-width:0; align-self:stretch; border:0; }
   button.copiar { font:inherit; font-weight:700; cursor:pointer; padding:0 22px; border:2px solid #fff; border-radius:6px; background:transparent; color:#fff; }
@@ -120,6 +122,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
     <a href="https://github.com/lvdamaceno/tokentide">GitHub</a>
   </nav>
   <div class="ajustes">
+    <a class="apoiar" href="https://github.com/sponsors/lvdamaceno">♥ Apoiar</a>
     <button id="tema" class="tema" type="button" role="switch" aria-label="Tema escuro">
         <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>
         <i></i>
@@ -268,6 +271,8 @@ python3 instalar.py</pre><button type="button" class="copiar" data-copiar="coman
       <article><h3>É de graça?</h3><p>Sim, código aberto com licença MIT.</p></article>
     </div>
   </section>
+
+  <div class="faixa apoio"><h2>Gostou? Apoie o projeto</h2><p class="intro">O Tokentide é grátis e de código aberto. Um patrocínio ajuda a manter.</p><a class="botao" href="https://github.com/sponsors/lvdamaceno">♥ Patrocinar no GitHub</a></div>
 
   <footer class="faixa">Projeto independente, sem vínculo com a Anthropic ou a OpenAI. Licença MIT.</footer>
 </main>

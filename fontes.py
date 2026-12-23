@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 import comum
+import consumo
 
 CODEX = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
 CAUDA = 512 * 1024  # só o fim de cada sessão é lido
@@ -97,14 +98,32 @@ def externas(pasta=None):
     return saida
 
 
-def todas(agora=None):
-    """Todas as contas; janela com hora de renovação já passada aparece zerada."""
+def ocultas():
+    return set(comum.ler(comum.CONFIG).get("ocultas", []))
+
+
+def mostrar(ident, visivel):
+    """Escolhe se a conta aparece no painel, no terminal, nos menus e nos avisos."""
+    config = comum.ler(comum.CONFIG)
+    atual = set(config.get("ocultas", []))
+    atual.discard(ident) if visivel else atual.add(ident)
+    config["ocultas"] = sorted(atual)
+    comum.gravar(comum.CONFIG, config)
+
+
+def todas(agora=None, com_ocultas=False):
+    """Contas visíveis; janela com hora de renovação já passada aparece zerada."""
     agora = agora or time.time()
     contas = claude()
     gpt = codex()
     if gpt:
         contas.append(gpt)
-    contas += externas()
+    plugadas = externas()
+    contas += plugadas
+    contas += [c for c in consumo.contas(agora=agora) if c["id"] not in {p["id"] for p in plugadas}]
+    if not com_ocultas:
+        escondidas = ocultas()
+        contas = [c for c in contas if c["id"] not in escondidas]
     for conta in contas:
         for janela in conta["janelas"].values():
             janela["renovada"] = janela["renova"] <= agora

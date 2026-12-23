@@ -2,6 +2,8 @@
 
 # Tokentide
 
+[![Sponsor](https://img.shields.io/badge/%E2%99%A5-Apoiar-6d32d9?style=for-the-badge)](https://github.com/sponsors/lvdamaceno)
+
 **A maré dos seus limites de IA.** Veja os limites do Claude Code e do Codex em um
 só lugar, saiba quando renovam e passe o trabalho para a IA que ainda tem folga.
 
@@ -28,6 +30,16 @@ só lugar, saiba quando renovam e passe o trabalho para a IA que ainda tem folga
 | **Interfaces** | Painel web, terminal, app de barra de menu no macOS e bandeja no Windows/Linux (beta), em português ou inglês |
 
 Dá para encaixar outras IAs com um pequeno arquivo JSON: veja [PROVEDORES.md](PROVEDORES.md).
+
+## Quais IAs
+
+| IA | O que aparece |
+|---|---|
+| Claude Code, Codex | Limites, renovação, bastão, fila e uso por projeto |
+| Gemini CLI, Copilot CLI, Qwen Code (beta) | Respostas e tokens usados; essas ferramentas não gravam o limite |
+| Qualquer outra | Limites por um pequeno arquivo JSON, veja [PROVEDORES.md](PROVEDORES.md) |
+
+Escolha quais aparecem pelos botões no painel, ou com `tokentide hide <id>` / `show <id>`.
 
 ## Requisitos
 

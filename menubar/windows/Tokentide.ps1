@@ -19,7 +19,7 @@ function Duracao($segundos) {
 function Janelas($conta) { @($conta.janelas.PSObject.Properties) }
 function Menor($conta) { (Janelas $conta | ForEach-Object { Livre $_.Value } | Measure-Object -Minimum).Minimum }
 function Linhas($conta) {
-    if (-not (Janelas $conta)) { return Tr 'sem dados ainda' 'no data yet' }
+    if (-not (Janelas $conta)) { if ($conta.linhas) { return $conta.linhas }; return Tr 'sem dados ainda' 'no data yet' }
     $agora = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
     foreach ($nome in '5h', 'semana') {
         $j = $conta.janelas.$nome

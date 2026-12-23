@@ -5,7 +5,7 @@ import UserNotifications
 let painel = "http://127.0.0.1:8765"
 
 struct Janela: Decodable { let usado: Double; let renova: Double; let renovada: Bool }
-struct Conta: Decodable { let id: String; let nome: String; let janelas: [String: Janela] }
+struct Conta: Decodable { let id: String; let nome: String; let janelas: [String: Janela]; let linhas: [String]? }
 struct Aviso: Decodable { let titulo: String; let texto: String }
 struct Entrega: Decodable { let avisos: [Aviso] }
 struct Dados: Decodable { let idioma: String; let contas: [Conta]; let sugestao: String; let melhor: String? }
@@ -34,7 +34,7 @@ func resumo(_ dados: Dados) -> String {
 }
 
 func linhas(_ conta: Conta) -> [String] {
-    if conta.janelas.isEmpty { return [tr("sem dados ainda", "no data yet")] }
+    if conta.janelas.isEmpty { return conta.linhas ?? [tr("sem dados ainda", "no data yet")] }
     return ["5h", "semana"].compactMap { nome in
         guard let j = conta.janelas[nome] else { return nil }
         let quando = j.renovada ? tr("renovada", "reset")
