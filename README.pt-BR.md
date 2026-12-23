@@ -73,9 +73,24 @@ espere e rode o comando de novo. O painel abre sozinho. Depois clique em
 **Permitir** nas notificações. Você precisa ter o Claude Code ou o Codex
 instalado e logado.
 
-### Bandeja no Windows e no Linux (beta)
+### Linux, em uma linha (beta)
 
-Baixe o [Tokentide-windows.zip](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip) (rode `Instalar-Windows.cmd`) ou o [Tokentide-linux.tar.gz](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz) (rode `./instalar-linux.sh`). Precisa de Python 3.9+. Ainda não testado em Windows ou Linux de verdade: relatos são bem-vindos.
+```sh
+curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash
+```
+
+Pergunta antes de instalar os pacotes do ícone da bandeja (apt, dnf ou pacman). No GNOME o ícone pode precisar da extensão AppIndicator.
+
+### Windows, em uma linha (beta)
+
+No **PowerShell**:
+
+```powershell
+irm https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.ps1 | iex
+```
+
+Oferece instalar o Python se faltar. Os dois instaladores passam nos testes automáticos; ninguém os testou ainda num computador pessoal, então relatos são bem-vindos.
+Prefere um arquivo? [zip do Windows](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip) · [tar.gz do Linux](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz).
 
 ### Homebrew
 
@@ -179,6 +194,13 @@ Os nomes das contas são `claude-<nome>` e `codex`; `tokentide json` lista todos
 O **Use agora** ignora contas com alguma janela em 99% ou mais e escolhe a que tem
 mais folga na janela mais apertada. Uma janela que renova em até 20 minutos conta
 como livre.
+
+## Compartilhe a sua semana
+
+- Aba **Compartilhar:** cartões da sua semana (foco, constância, entrega...), em formato quadrado ou stories. Sem nomes de projetos, arquivos ou contas.
+- **Cartão no perfil do GitHub** (desligado por padrão): `tokentide github` mostra a prévia, `tokentide github on` publica no repositório `usuario/usuario` uma vez por dia. Precisa do [GitHub CLI](https://cli.github.com) autenticado. Qualquer pessoa verá.
+
+![Exemplo de cartão no perfil](docs/pt/perfil-exemplo.svg)
 
 ## Previsão, relatórios e ajustes
 

@@ -108,6 +108,7 @@ COMANDOS = [
         ("tokentide budget 30", "Este projeto pode usar até 30% da semana"),
         ("tokentide auto-handoff on", "Deixa o resumo pronto quando o limite chega a 90%"),
         ("tokentide phone on", "Avisos de limite no celular, pelo ntfy.sh"),
+        ("tokentide github on", "Mostra um cartão de uso no seu perfil do GitHub"),
         ("tokentide breaks 50", "Lembra de fazer pausa e beber água a cada 50 min de uso"),
         ("tokentide accounts", "Lista as IAs e quais estão escondidas"),
         ("tokentide hide codex", "Esconde uma IA do painel, dos menus e dos avisos"),

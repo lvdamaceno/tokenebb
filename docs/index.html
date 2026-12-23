@@ -38,7 +38,6 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .trilha nav { display:flex; flex-direction:column; gap:4px; }
   .trilha nav a { padding:5px 0; color:var(--fraco); text-decoration:none; font-size:14px; }
   .trilha nav a:hover { color:var(--acento); }
-  .ajustes { margin-top:auto; display:flex; flex-direction:column; align-items:flex-start; gap:14px; font-size:14px; }
   main { margin-left:210px; }
   .faixa { max-width:1040px; padding:0 56px; }
 
@@ -69,6 +68,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .respostas p { margin:0 0 18px; color:var(--fraco); }
   .eco { margin-top:auto; padding:7px 12px; border-radius:6px; background:#120e1d; color:#c9a9ff; border:1px solid #2e2647; font:13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
   .nota { margin:8px 0 28px; font-size:13px; color:var(--fraco); }
+  .cartao-exemplo { display:block; width:100%; max-width:850px; height:auto; }
   .dia { list-style:none; margin:0; padding:0; }
   .dia li { display:grid; grid-template-columns:110px minmax(0,1fr) minmax(0,1.15fr); gap:32px; padding:44px 0; border-top:1px solid var(--borda); }
   .hora { font:700 30px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing:-.04em; color:var(--acento); }
@@ -85,7 +85,6 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .instalar .meio p { margin:0 0 12px; }
   a.baixar { display:inline-block; padding:12px 22px; border:2px solid #fff; border-radius:6px; font-weight:700; text-decoration:none; }
   .abre p.aviso-terminal { padding-left:14px; border-left:3px solid var(--acento); font-size:15px; font-weight:650; color:var(--texto); }
-  .apoiar { padding:8px 14px; border-radius:6px; border:1px solid var(--acento); color:var(--acento); font-weight:700; text-decoration:none; }
   .apoio { padding-top:112px; }
   .linha-cmd { display:flex; gap:12px; align-items:stretch; margin-bottom:20px; }
   .linha-cmd pre { flex:1; min-width:0; align-self:stretch; border:0; }
@@ -101,16 +100,15 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .perguntas p { margin:0; color:var(--fraco); font-size:15px; }
   footer.faixa { padding-top:96px; padding-bottom:48px; }
   footer { font-size:13px; color:var(--fraco); }
-  .tema { display:flex; align-items:center; gap:7px; padding:0; border:0; background:none; cursor:pointer; color:var(--fraco); }
-  .tema svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-  .tema i { position:relative; width:36px; height:21px; border-radius:99px; background:var(--trilho); border:1px solid var(--borda); }
-  .tema i::after { content:""; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:var(--acento); transition:transform .15s; }
-  .tema[aria-checked="true"] i::after { transform:translateX(15px); }
-  :root[data-tema="claro"] .tema .sol, :root[data-tema="escuro"] .tema .lua { color:var(--acento); }
+  .ajustes { margin-top:auto; display:grid; grid-template-columns:repeat(3,auto); gap:4px; padding:4px; border-radius:12px; background:var(--trilho); }
+  .ajustes > * { display:flex; align-items:center; justify-content:center; height:34px; padding:0 8px; border:0; border-radius:9px; background:none; color:var(--fraco); font:700 12px/1 -apple-system, "Segoe UI", sans-serif; white-space:nowrap; text-decoration:none; cursor:pointer; }
+  .ajustes > :hover { background:var(--cartao); color:var(--acento); box-shadow:0 1px 4px rgba(20,10,50,.12); }
+  .tema svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  :root[data-tema="claro"] .tema .sol, :root:not([data-tema="escuro"]) .tema .sol, :root[data-tema="escuro"] .tema .lua { display:none; }
   a:focus-visible, button:focus-visible { outline:2px solid var(--acento); outline-offset:3px; }
   @media (max-width:980px) {
     .trilha { position:static; width:auto; flex-direction:row; flex-wrap:wrap; align-items:center; gap:14px 24px; border-right:0; border-bottom:1px solid var(--borda); padding:18px 24px; }
-    .trilha nav { flex-direction:row; gap:18px; } .ajustes { margin:0 0 0 auto; flex-direction:row; align-items:center; }
+    .trilha nav { flex-direction:row; gap:18px; } .ajustes { margin:0 0 0 auto; }
     main { margin-left:0; } .faixa { padding:0 24px; }
     .abre { grid-template-columns:1fr; min-height:0; } .tubo { height:320px; }
     .dia li { grid-template-columns:1fr; gap:16px; } dl div { grid-template-columns:1fr; gap:4px; } .linha-cmd { flex-direction:column; } button.copiar { padding:10px; }
@@ -123,6 +121,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   <a class="marca" href="#"><svg aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#4c1d95'/><stop offset='1' stop-color='#6d32d9'/></linearGradient><clipPath id='c'><circle cx='64' cy='64' r='38'/></clipPath></defs><rect width='128' height='128' rx='30' fill='url(#g)'/><g clip-path='url(#c)'><path d='M20 70c15-12 29-12 44 0s29 12 44 0V110H20Z' fill='#c9a8ff'/></g><circle cx='64' cy='64' r='42' fill='none' stroke='#fff' stroke-width='8'/></svg>Tokentide</a>
   <nav>
     <a href="#answers" data-pt="O que ele responde">What it answers</a>
+    <a href="#share" data-pt="Compartilhar">Share</a>
     <a href="#day" data-pt="Um dia com ele">A day with it</a>
     <a href="#install" data-pt="Instalar">Install</a>
     <a href="#specs" data-pt="Ficha">Specs</a>
@@ -130,13 +129,12 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
     <a href="https://github.com/lvdamaceno/tokentide">GitHub</a>
   </nav>
   <div class="ajustes">
-    <a class="apoiar" href="https://github.com/sponsors/lvdamaceno" data-pt="♥ Apoiar">♥ Sponsor</a>
     <button id="tema" class="tema" type="button" role="switch" aria-label="Dark theme">
         <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>
-        <i></i>
         <svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.5z"/></svg>
       </button>
-    <a id="idioma" href="pt/" hreflang="pt-BR" lang="pt-BR">Português</a>
+    <a id="idioma" href="pt/" hreflang="pt-BR" lang="pt-BR" aria-label="Português">PT</a>
+    <a class="apoiar" href="https://github.com/sponsors/lvdamaceno" data-pt="♥ Apoiar">♥ Sponsor</a>
   </div>
 </header>
 <main>
@@ -172,6 +170,13 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
     </div>
     <p class="nota" data-pt="Exemplos com números fictícios. O bastão automático e o aviso no celular vêm desligados.">Examples with made-up numbers. Automatic handoff and phone alerts start turned off.</p>
     <a class="botao" href="#install" data-pt="Descobrir as minhas respostas">Find out your answers</a>
+  </section>
+
+  <section id="share" class="faixa">
+    <h2 data-pt="Mostre a sua semana">Show your week</h2>
+    <p class="intro" data-pt="Cartões prontos para as redes sociais e um para o seu perfil do GitHub, que se atualiza uma vez por dia. Só totais: nomes de projetos nunca aparecem.">Ready-made cards for social networks and one for your GitHub profile, refreshed once a day. Totals only: project names never show up.</p>
+    <img class="cartao-exemplo" src="perfil-exemplo.svg" width="850" height="368" alt="Tokentide">
+    <p class="nota" data-pt="Exemplo com números fictícios. O cartão do GitHub vem desligado.">Example with made-up numbers. The GitHub card starts turned off.</p>
   </section>
 
   <section id="day" class="faixa">
@@ -275,14 +280,16 @@ cd tokentide
 python3 instalar.py</pre><button type="button" class="copiar" data-copiar="comandos" data-pt="Copiar">Copy</button></div>
       </div>
       <div class="meio">
-        <h3 data-pt="Windows, com ícone na bandeja (beta)">Windows, with tray icon (beta)</h3>
-        <p data-pt="Instale o Python 3.9+ antes. Descompacte e dê dois cliques em Instalar-Windows.cmd. Passa nos testes automáticos no Windows; ainda não foi usado num computador pessoal.">Install Python 3.9+ first. Unzip and double-click Instalar-Windows.cmd. Automated tests pass on Windows; nobody has tried it on a personal computer yet.</p>
-        <a class="baixar" href="https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip" data-pt="Baixar para Windows">Download for Windows</a>
+        <h3 data-pt="Windows, em uma linha (beta)">Windows, one line (beta)</h3>
+        <p data-pt="Cole no PowerShell. Oferece instalar o Python se faltar e liga o ícone da bandeja. Passa nos testes automáticos; ainda não foi usado num computador pessoal.">Paste into PowerShell. It offers to install Python if missing and turns on the tray icon. Passes automated tests; nobody has tried it on a personal computer yet.</p>
+        <div class="linha-cmd"><pre id="win">irm https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.ps1 | iex</pre><button type="button" class="copiar" data-copiar="win" data-pt="Copiar">Copy</button></div>
+        <a class="baixar" href="https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip" data-pt="Ou baixe o zip">Or download the zip</a>
       </div>
       <div class="meio">
-        <h3 data-pt="Linux, com ícone na bandeja (beta)">Linux, with tray icon (beta)</h3>
-        <p data-pt="Extraia e rode ./instalar-linux.sh. No Ubuntu o ícone precisa de python3-gi e gir1.2-ayatanaappindicator3-0.1. Passa nos testes automáticos; ainda não foi usado num computador de verdade.">Unpack and run ./instalar-linux.sh. On Ubuntu the icon needs python3-gi and gir1.2-ayatanaappindicator3-0.1. Automated tests pass; nobody has tried it on a real desktop yet.</p>
-        <a class="baixar" href="https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz" data-pt="Baixar para Linux">Download for Linux</a>
+        <h3 data-pt="Linux, em uma linha (beta)">Linux, one line (beta)</h3>
+        <p data-pt="Cole no terminal. Pergunta antes de instalar os pacotes do ícone da bandeja. Passa nos testes automáticos; ainda não foi usado num computador de verdade.">Paste into the terminal. It asks before installing the tray icon packages. Passes automated tests; nobody has tried it on a real desktop yet.</p>
+        <div class="linha-cmd"><pre id="linux">curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash</pre><button type="button" class="copiar" data-copiar="linux" data-pt="Copiar">Copy</button></div>
+        <a class="baixar" href="https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz" data-pt="Ou baixe o tar.gz">Or download the tar.gz</a>
       </div>
       <p data-pt="Depois, abra http://127.0.0.1:8765. Para remover: tokentide uninstall.">Then open http://127.0.0.1:8765. To remove it: tokentide uninstall.</p>
     </div>

@@ -72,9 +72,24 @@ run the command again. The dashboard opens by itself. Then click **Allow** when
 macOS asks about notifications. You still need Claude Code or Codex installed and
 signed in.
 
-### Windows and Linux tray (beta)
+### Linux, one line (beta)
 
-Download [Tokentide-windows.zip](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip) (run `Instalar-Windows.cmd`) or [Tokentide-linux.tar.gz](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz) (run `./instalar-linux.sh`). Needs Python 3.9+. Not yet tested on real Windows or Linux machines: reports are welcome.
+```sh
+curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash
+```
+
+Asks before installing the tray icon packages (apt, dnf or pacman). On GNOME the icon may need the AppIndicator extension.
+
+### Windows, one line (beta)
+
+In **PowerShell**:
+
+```powershell
+irm https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.ps1 | iex
+```
+
+Offers to install Python if it is missing. Both installers pass automated tests; nobody has tried them on a personal computer yet, so reports are welcome.
+Prefer a file? [Windows zip](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip) · [Linux tar.gz](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz).
 
 ### Homebrew
 
@@ -178,6 +193,13 @@ Account ids are `claude-<name>` and `codex`; `tokentide json` lists them.
 **Use now** ignores accounts with any window at 99% or more and picks the one with
 the most room in its tightest window. A window resetting within 20 minutes counts
 as free.
+
+## Share your week
+
+- **Share** tab: cards with your week (focus, consistency, delivery...), as square or story images for social networks. No project, file or account names.
+- **GitHub profile card** (off by default): `tokentide github` previews it, `tokentide github on` publishes it to your `username/username` repository once a day. Needs the [GitHub CLI](https://cli.github.com) signed in. Everyone can see it.
+
+![Example profile card](docs/perfil-exemplo.svg)
 
 ## Forecast, reports and settings
 

@@ -253,6 +253,14 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   .interruptor[aria-checked="true"] i { background:#6d32d9; border-color:#6d32d9; }
   .interruptor[aria-checked="true"] i::after { transform:translateX(20px); }
   .orcado { padding:10px 0 0; margin-top:12px; border-top:1px solid var(--borda); }
+  /* compartilhar */
+  .escolhas { gap:12px; flex-wrap:wrap; } .escolhas .segmentos { margin:0; }
+  #compartilhar > p { margin:0 0 14px; }
+  .cartoes-sociais { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; margin-top:14px; align-items:start; }
+  .cartoes-sociais .bloco { margin:0; } .cartoes-sociais h2 { margin:0 0 10px; }
+  .cartao-social { display:block; width:100%; height:auto; border-radius:10px; border:1px solid var(--borda); }
+  .acoes-cartao { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .acoes-cartao > button, .acoes-cartao .rede { margin:0; padding:7px 12px; font-size:13px; font-weight:650; line-height:1.4; border:1px solid var(--borda); border-radius:8px; background:var(--campo); color:var(--texto); text-decoration:none; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -268,6 +276,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
       <button role="tab" data-aba="bastao"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span data-t>Passar o bastão</span></button>
       <button role="tab" data-aba="fila"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span data-t>Fila da renovação</span></button>
       <button role="tab" data-aba="relatorios"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg><span data-t>Relatórios</span></button>
+      <button role="tab" data-aba="compartilhar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg><span data-t>Compartilhar</span></button>
       <button role="tab" data-aba="comandos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg><span data-t>Comandos</span></button>
       <button role="tab" data-aba="ajustes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-t>Ajustes</span></button>
     </nav>
@@ -330,6 +339,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
 
   <div class="aba" id="aba-relatorios" hidden><div id="relatorios"></div></div>
   <div class="aba" id="aba-ajustes" hidden><div id="ajustes"></div></div>
+  <div class="aba" id="aba-compartilhar" hidden><div id="compartilhar"></div></div>
   <div class="aba" id="aba-comandos" hidden><div id="comandos"></div></div>
   <p id="estado"></p>
 </main>
@@ -805,6 +815,7 @@ async function carregarRelatorios() {
     ...visoes[visaoRelatorio][1]());
   desenhar();
 }
+const LINHA_PERFIL = '[![Tokentide](tokentide.svg)](https://lvdamaceno.github.io/tokentide/)';
 async function carregarAjustes() {
   const [a, lista] = await Promise.all([buscar('/api/ajustes'), buscar('/api/sessoes')]);
   const salvar = async (url, dados) => { await enviar(url, dados); carregarAjustes(); };
@@ -844,12 +855,124 @@ async function carregarAjustes() {
       a.bastao_auto, () => salvar('/api/ajustes', { bastao_auto: !a.bastao_auto })),
     ajuste(t('Avisos no celular'), t('Usa o serviço externo ntfy.sh: os nomes das contas e os percentuais passam por ele. Instale o app ntfy e assine o tópico.'),
       Boolean(a.celular), () => salvar('/api/ajustes', { celular: !a.celular }), ...topico),
+    ajuste(t('Cartão no perfil do GitHub'), t('Publica uma vez por dia os totais da sua semana no seu perfil. Qualquer pessoa verá. Sem nomes de projetos. Precisa do GitHub CLI autenticado.'),
+      a.github, () => enviar('/api/ajustes', { github: !a.github }).then(carregarAjustes),
+      el('p', 'fraco', t('Cole esta linha no README do seu perfil:')), el('div', 'aj-linha', el('code', 'linha-perfil', LINHA_PERFIL), botaoCopiar(LINHA_PERFIL))),
     ajuste(t('Orçamento por projeto'), t('Avisa quando um projeto passar da parte da semana que você definir.'),
       a.orcamento_ligado, () => salvar('/api/ajustes', { orcamento_ligado: !a.orcamento_ligado }),
       el('div', 'aj-linha', campo(t('Projeto'), projeto, 'cresce'), campo(t('% da semana'), pct, 'curto'), gravar),
       ...definidos));
 }
-const carregar = { relatorios: carregarRelatorios, ajustes: carregarAjustes, bastao: carregarBastao, gasto: carregarGasto, fila: listarSessoes, comandos: carregarComandos };
+// Cartões para redes sociais. Só números somados: nada de nome de projeto, arquivo ou conta.
+const TEMAS_CARTAO = {
+  violeta: ['#2e1065', '#8b46f0', '#ffffff', '#d9c7ff'],
+  noite: ['#0c0a12', '#1f1a2e', '#f7f5fd', '#b694ff'],
+  claro: ['#ffffff', '#ece3fd', '#150e24', '#6d32d9']
+};
+let temaCartao = 'violeta', formatoCartao = 'quadrado';
+const frase = (modelo, valor) => modelo.replace('%s', valor);
+function conquistas(n, projetos, ias) {
+  const dias = n.dias.filter(d => d[1] > 0).length;
+  const pico = n.horas.indexOf(Math.max(...n.horas));
+  const linhas = n.linhas_mais + n.linhas_menos;
+  const turno = pico < 5 || pico >= 22 ? t('Enquanto a cidade dormia, o trabalho andava.') : pico < 12 ? t('Comecei cedo e o dia rendeu.')
+    : pico < 18 ? t('Tarde produtiva, do jeito que eu gosto.') : t('Fim de dia também é hora de construir.');
+  return [
+    n.ativo >= 60 && { id: 'foco', nome: t('Foco'), numero: tempo(n.ativo), titulo: t('de trabalho em movimento'), texto: t('Ideias saindo do papel, uma de cada vez.') },
+    dias > 0 && { id: 'constancia', nome: t('Constância'), numero: String(dias), titulo: dias === 1 ? t('dia construindo') : t('dias construindo'), texto: t('Um passo por dia vai longe.') },
+    linhas > 0 && { id: 'entrega', nome: t('Entrega'), numero: curto(linhas), titulo: t('linhas alteradas com as IAs'), texto: t('Construir, revisar, simplificar e repetir.') },
+    projetos > 1 && { id: 'frentes', nome: t('Várias frentes'), numero: String(projetos), titulo: t('projetos tocados'), texto: t('Cada um andou um pouco mais.') },
+    n.pedidos > 0 && { id: 'parceria', nome: t('Parceria'), numero: curto(n.pedidos), titulo: t('pedidos feitos às IAs'), texto: t('Boas perguntas, bons resultados.') },
+    n.pedidos > 0 && { id: 'turno', nome: t('Melhor horário'), numero: `${pico}h`, titulo: t('meu pico da semana'), texto: turno }
+  ].filter(Boolean).map(c => ({ ...c, extras: [[tempo(n.ativo), t('Tempo ativo')], [curto(n.pedidos), t('pedidos')], [String(ias), ias === 1 ? t('IA') : t('IAs')]] }));
+}
+function desenharCartao(c) {
+  const tela = el('canvas', 'cartao-social'), alto = formatoCartao === 'story' ? 1920 : 1080;
+  tela.width = 1080; tela.height = alto;
+  tela.setAttribute('role', 'img');
+  tela.setAttribute('aria-label', `${c.numero} ${c.titulo}. ${c.texto}`);
+  const g = tela.getContext('2d'), [de, ate, cor, destaque] = TEMAS_CARTAO[temaCartao];
+  const fundo = g.createLinearGradient(0, 0, 1080, alto);
+  fundo.addColorStop(0, de); fundo.addColorStop(1, ate);
+  g.fillStyle = fundo; g.fillRect(0, 0, 1080, alto);
+  g.globalAlpha = .13; g.fillStyle = destaque;
+  for (const [y, a] of [[alto - 250, 46], [alto - 200, 34]]) {  // a maré
+    g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= 1080; x += 270) g.quadraticCurveTo(x + 135, y + (x % 540 ? a : -a), x + 270, y);
+    g.lineTo(1080, alto); g.lineTo(0, alto); g.fill();
+  }
+  g.globalAlpha = 1;
+  const fonte = (peso, tamanho) => g.font = `${peso} ${tamanho}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  const escrever = (texto, x, y, peso, tamanho, tinta, largura = 900) => {
+    fonte(peso, tamanho);
+    while (g.measureText(texto).width > largura && tamanho > 20) fonte(peso, tamanho -= 2);
+    g.fillStyle = tinta; g.fillText(texto, x, y);
+  };
+  const meio = (alto - 1080) / 2;
+  escrever(t('MINHA SEMANA'), 90, 130, 800, 34, destaque);
+  escrever(new Date().toLocaleDateString(LOCAL, { day: 'numeric', month: 'long', year: 'numeric' }), 90, 180, 500, 30, cor);
+  escrever(c.numero, 84, 500 + meio, 850, 260, cor);
+  escrever(c.titulo, 90, 590 + meio, 750, 58, cor);
+  escrever(c.texto, 90, 665 + meio, 450, 38, destaque);
+  c.extras.forEach(([valor, rotulo], i) => {
+    escrever(valor, 90 + i * 310, alto - 190, 800, 52, cor, 280);
+    escrever(rotulo, 90 + i * 310, alto - 145, 500, 28, destaque, 280);
+  });
+  escrever(t('medido no meu computador pelo Tokentide'), 90, alto - 60, 500, 26, cor);
+  return tela;
+}
+function acoesDoCartao(c, tela) {
+  const texto = `${c.numero} ${c.titulo}. ${c.texto}`, site = 'https://lvdamaceno.github.io/tokentide/';
+  const botao = (rotulo, ao) => { const b = el('button', 'secundario', rotulo); b.type = 'button'; b.addEventListener('click', ao); return b; };
+  const imagem = () => new Promise(ok => tela.toBlob(ok, 'image/png'));
+  const link = (rotulo, url) => Object.assign(el('a', 'rede', rotulo), { href: url, target: '_blank', rel: 'noopener noreferrer' });
+  const copiarImagem = botao(t('Copiar imagem'), async () => {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': imagem() })]);
+    copiarImagem.textContent = t('Copiado');
+  });
+  return el('div', 'acoes-cartao',
+    botao(t('Baixar imagem'), async () => {
+      const a = Object.assign(el('a'), { href: URL.createObjectURL(await imagem()), download: `tokentide-${c.id}.png` });
+      a.click(); URL.revokeObjectURL(a.href);
+    }),
+    copiarImagem, botaoCopiar(`${texto}\n${site}`),
+    link('X', `https://twitter.com/intent/tweet?text=${encodeURIComponent(texto)}&url=${encodeURIComponent(site)}`),
+    link('WhatsApp', `https://wa.me/?text=${encodeURIComponent(`${texto} ${site}`)}`),
+    link('LinkedIn', `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`${texto} ${site}`)}`));
+}
+let dadosCartao = null;
+function mostrarCartoes() {
+  const escolha = (atual, opcoesDe, ao) => el('div', 'segmentos', ...opcoesDe.map(([id, rotulo]) => {
+    const b = el('button', '', rotulo);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', id === atual);
+    b.addEventListener('click', () => { ao(id); mostrarCartoes(); });
+    return b;
+  }));
+  $('compartilhar').replaceChildren(
+    el('div', 'entre topo-relatorio', el('h2', '', t('Compartilhar')), el('small', 'fraco', t('Atualiza sozinho a cada minuto'))),
+    el('p', 'fraco', t('Escolha um cartão. Nomes de projetos, arquivos e contas nunca aparecem. Para postar a imagem, copie ou baixe e anexe.')),
+    el('div', 'linha escolhas',
+      escolha(temaCartao, [['violeta', t('Violeta')], ['noite', t('Escuro')], ['claro', t('Claro')]], v => temaCartao = v),
+      escolha(formatoCartao, [['quadrado', t('Quadrado')], ['story', t('Stories')]], v => formatoCartao = v)),
+    dadosCartao.length ? el('div', 'cartoes-sociais', ...dadosCartao.map(c => {
+      const tela = desenharCartao(c);
+      return el('section', 'bloco', el('h2', '', c.nome), tela, acoesDoCartao(c, tela));
+    })) : el('p', 'fraco', t('Ainda não há atividade nesta semana para mostrar.')));
+}
+async function carregarCompartilhar() {
+  if (!$('compartilhar').childElementCount) $('compartilhar').replaceChildren(el('p', 'fraco', t('Lendo as sessões…')));
+  const [gasto, atual] = await Promise.all([buscar('/api/projetos'), buscar('/api')]);
+  const contas = atual.contas.filter(c => gasto[c.id] && gasto[c.id].total.pedidos);
+  const n = somar(contas.map(c => gasto[c.id].total));
+  const projetos = new Set(contas.flatMap(c => gasto[c.id].projetos.filter(p => p.pedidos).map(p => p.pasta))).size;
+  const novos = conquistas(n, projetos, contas.length);
+  if (dadosCartao && JSON.stringify(novos) === JSON.stringify(dadosCartao)) return;  // sem novidade, não redesenha
+  dadosCartao = novos;
+  mostrarCartoes();
+}
+setInterval(() => { if (!$('aba-compartilhar').hidden && !document.hidden) carregarCompartilhar(); }, 60000);
+const carregar = { compartilhar: carregarCompartilhar, relatorios: carregarRelatorios, ajustes: carregarAjustes, bastao: carregarBastao, gasto: carregarGasto, fila: listarSessoes, comandos: carregarComandos };
 function abrir(aba) {
   if (!$('aba-' + aba)) aba = 'painel';
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', b.dataset.aba === aba);

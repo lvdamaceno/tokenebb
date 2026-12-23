@@ -56,3 +56,26 @@ jobs:
           cat erro.txt
           test "$code" = 124   # 124 = seguia rodando quando o tempo acabou
           ! grep -q Traceback erro.txt
+  instalador-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: instala com o mesmo comando de uma linha e confere o painel
+        run: |
+          git archive --format=tar.gz --prefix=tokentide/ -o "$RUNNER_TEMP/t.tar.gz" HEAD
+          TOKENTIDE_ORIGEM="file://$RUNNER_TEMP/t.tar.gz" TOKENTIDE_SIM=1 bash < instalar.sh
+          sleep 5
+          curl -fsS http://127.0.0.1:8765/api
+          test -f ~/.config/autostart/tokentide-menu.desktop
+  instalador-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: instala com o mesmo comando de uma linha e confere o painel
+        shell: powershell
+        run: |
+          git archive --format=zip --prefix=tokentide/ -o "$env:RUNNER_TEMP\t.zip" HEAD
+          $env:TOKENTIDE_ORIGEM = "$env:RUNNER_TEMP\t.zip"
+          Get-Content instalar.ps1 -Raw | Invoke-Expression
+          Start-Sleep 5
+          Invoke-RestMethod http://127.0.0.1:8765/api

@@ -21,11 +21,13 @@ tokentide report       relatório da semana
 tokentide budget <%|off>   orçamento semanal do projeto da pasta atual
 tokentide auto-handoff on|off   resumo pronto ao chegar a 90%
 tokentide phone on|off|test     avisos de limite no celular (ntfy.sh)
+tokentide github [on|off|now]   cartão de uso no seu perfil do GitHub
 tokentide breaks <min|off>      lembrete de pausa, água e alongamento (padrão: 50)
 tokentide serve        painel em http://127.0.0.1:8765, avisos e fila (o instalador já liga)
 """
 import json
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -35,6 +37,7 @@ from pathlib import Path
 import avisos
 import comum
 import extras
+import perfil
 import escolha
 import fila
 import terminal
@@ -70,6 +73,7 @@ tokentide report       weekly report
 tokentide budget <%|off>   weekly budget for the project in this folder
 tokentide auto-handoff on|off   summary ready at 90%
 tokentide phone on|off|test     limit alerts on your phone (ntfy.sh)
+tokentide github [on|off|now]   usage card on your GitHub profile
 tokentide breaks <min|off>      reminder to pause, drink water and stretch (default: 50)
 tokentide serve        dashboard, alerts and queue (the installer already starts it)"""
 
@@ -128,10 +132,20 @@ def fila_subir(pedido):
 def ajustes():
     config = comum.ler(comum.CONFIG)
     return {"bastao_auto": bool(config.get("bastao_auto")), "celular": config.get("celular"),
-            "orcamentos": config.get("orcamentos", {}), "orcamento_ligado": config.get("orcamento_ligado", True), "pausas": extras.intervalo_de_pausa()}
+            "orcamentos": config.get("orcamentos", {}), "orcamento_ligado": config.get("orcamento_ligado", True), "pausas": extras.intervalo_de_pausa(), "github": perfil.ligado()}
 
 
 def mudar_ajustes(pedido):
+    if "github" in pedido:
+        if pedido["github"] is not True:
+            perfil.ligar(False)
+        else:
+            try:
+                linha = perfil.atualizar()
+                perfil.ligar(True)
+                return dict(ajustes(), github_linha=linha)
+            except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as erro:
+                return dict(ajustes(), github_erro=str(erro))
     if "orcamento_ligado" in pedido:
         config = comum.ler(comum.CONFIG)
         config["orcamento_ligado"] = pedido["orcamento_ligado"] is True
@@ -272,6 +286,10 @@ def vigiar():
                     projetos, lidos_em = sessoes.por_projeto(contas), agora
                 outros += extras.estouros(projetos, estado)
             outros += extras.pausa(estado, extras.em_atividade(agora), agora)
+            try:
+                perfil.diario(contas, estado, agora)
+            except Exception as erro:
+                print("perfil:", erro, file=sys.stderr)
             comum.gravar(comum.AVISOS, estado)
             for titulo, texto in limites + outros:
                 avisos.notificar(titulo, texto)
@@ -344,6 +362,23 @@ def main():
     elif comando == "report":
         contas = fontes.todas()
         print(extras.relatorio(contas, sessoes.por_projeto(contas)))
+    elif comando == "github":
+        acao = sys.argv[2] if len(sys.argv) > 2 else "preview"
+        if acao == "off":
+            perfil.ligar(False)
+        elif acao in ("on", "now"):
+            try:
+                linha = perfil.atualizar()
+            except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as erro:
+                sys.exit(str(erro))
+            if acao == "on":
+                perfil.ligar(True)
+            print(T("Cartão enviado. Cole esta linha no README do seu perfil:"))
+            print(linha)
+        else:
+            comum.DADOS.mkdir(parents=True, exist_ok=True)
+            perfil.PREVIA.write_text(perfil.cartao(perfil.numeros()), encoding="utf-8")
+            print(T("Prévia em %s. Para publicar no seu perfil: tokentide github on") % perfil.PREVIA)
     elif comando == "budget":
         if len(sys.argv) != 3 or not (sys.argv[2] == "off" or sys.argv[2].isdigit()):
             sys.exit(T("Uso: tokentide budget <%|off>  (na pasta do projeto)"))

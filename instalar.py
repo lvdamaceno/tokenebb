@@ -18,7 +18,7 @@ import fontes
 import textos
 from textos import T
 
-ARQUIVOS = ["textos.py", "comum.py", "coletor.py", "fontes.py", "avisos.py", "tokentide.py", "terminal.py", "escolha.py", "sessoes.py", "fila.py", "painel.html", "instalar.py", "menubar/Tokentide.swift", "menubar/Tokentide.icns", "menubar/windows/Tokentide.ps1", "menubar/linux/tokentide_menu.py", "menubar/linux/logo.svg", "consumo.py", "extras.py"]
+ARQUIVOS = ["textos.py", "comum.py", "coletor.py", "fontes.py", "avisos.py", "tokentide.py", "terminal.py", "escolha.py", "sessoes.py", "fila.py", "painel.html", "instalar.py", "menubar/Tokentide.swift", "menubar/Tokentide.icns", "menubar/windows/Tokentide.ps1", "menubar/linux/tokentide_menu.py", "menubar/linux/logo.svg", "consumo.py", "extras.py", "perfil.py"]
 ROTULO = "io.github.tokentide"
 PLIST = Path.home() / "Library" / "LaunchAgents" / (ROTULO + ".plist")
 LINUX = Path.home() / ".config" / "autostart" / "tokentide.desktop"

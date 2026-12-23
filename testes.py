@@ -3,6 +3,7 @@ from pathlib import Path
 import consumo
 import extras
 import comum
+import json
 import unittest
 import fontes
 
@@ -228,6 +229,34 @@ class Pausas(unittest.TestCase):
             self.assertEqual(len(extras.pausa(estado, True, 3000)), 1)
             extras.pausa(estado, False, 3100)
             self.assertEqual(extras.pausa(estado, True, 9000), [])
+
+
+class Perfil(unittest.TestCase):
+    N = {"ativo": 3700, "pedidos": 1200, "linhas": 50, "projetos": 2, "ias": 2, "sessoes": 4, "ferramentas": 9, "saida": 2500000,
+         "dias": [("2026-01-01", 5), ("2026-01-02", 0)], "pico": 21, "modelo": "a<b"}
+
+    def test_cartao_so_com_totais(self):
+        import perfil
+        svg = perfil.cartao(self.N)
+        import xml.dom.minidom
+        xml.dom.minidom.parseString(svg.encode("utf-8"))
+        self.assertIn("1h 01min", svg)
+
+    def test_publica_com_email_noreply(self):
+        from unittest import mock
+        import perfil
+        enviado = []
+
+        def gh(*args, entrada=None):
+            if entrada:
+                enviado.append(json.loads(entrada))
+            if args[-1].endswith(".svg"):
+                raise RuntimeError("404")
+            return '{"login": "ana", "id": 7}'
+
+        with mock.patch.object(perfil, "_gh", gh):
+            self.assertIn("tokentide.svg", perfil.publicar("<svg/>"))
+        self.assertEqual(enviado[0]["author"]["email"], "7+ana@users.noreply.github.com")
 
 
 if __name__ == "__main__":
