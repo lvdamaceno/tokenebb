@@ -62,6 +62,13 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   h2 { margin:0 0 8px; font-size:clamp(30px, 4vw, 52px); line-height:1.05; letter-spacing:-.04em; }
   .intro { margin:0 0 48px; color:var(--fraco); max-width:520px; }
   section.faixa { padding-top:112px; }
+  section .botao { display:inline-block; }
+  .respostas { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); column-gap:56px; }
+  .respostas article { display:flex; flex-direction:column; align-items:flex-start; padding:32px 0; border-top:1px solid var(--borda); }
+  .respostas h3 { margin:0 0 10px; font-size:25px; line-height:1.15; letter-spacing:-.025em; }
+  .respostas p { margin:0 0 18px; color:var(--fraco); }
+  .eco { margin-top:auto; padding:7px 12px; border-radius:6px; background:#120e1d; color:#c9a9ff; border:1px solid #2e2647; font:13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  .nota { margin:8px 0 28px; font-size:13px; color:var(--fraco); }
   .dia { list-style:none; margin:0; padding:0; }
   .dia li { display:grid; grid-template-columns:110px minmax(0,1fr) minmax(0,1.15fr); gap:32px; padding:44px 0; border-top:1px solid var(--borda); }
   .hora { font:700 30px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing:-.04em; color:var(--acento); }
@@ -115,6 +122,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
 <header class="trilha">
   <a class="marca" href="#"><svg aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#4c1d95'/><stop offset='1' stop-color='#6d32d9'/></linearGradient><clipPath id='c'><circle cx='64' cy='64' r='38'/></clipPath></defs><rect width='128' height='128' rx='30' fill='url(#g)'/><g clip-path='url(#c)'><path d='M20 70c15-12 29-12 44 0s29 12 44 0V110H20Z' fill='#c9a8ff'/></g><circle cx='64' cy='64' r='42' fill='none' stroke='#fff' stroke-width='8'/></svg>Tokentide</a>
   <nav>
+    <a href="#answers">O que ele responde</a>
     <a href="#day">Um dia com ele</a>
     <a href="#install">Instalar</a>
     <a href="#specs">Ficha</a>
@@ -135,7 +143,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   <div class="faixa abre">
     <div>
       <h1><span>Seus limites sobem e descem.</span> <em>Acompanhe a maré.</em></h1>
-      <p>Tokentide mostra o Claude Code e o Codex em um só lugar, avisa quando renovam e ajuda a continuar quando um deles acaba.</p>
+      <p>Claude Code e Codex em um só lugar. Saiba quando o limite vai acabar, para onde ele foi e continue na outra IA sem perder o fio.</p>
       <p class="aviso-terminal">Funciona para quem usa o Claude Code ou o Codex no terminal. Quem usa só os aplicativos ou os sites não vai ver números.</p>
       <div class="acoes">
         <a class="botao" href="#install">Instalar grátis</a>
@@ -150,6 +158,21 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
       <span class="amostra">Exemplo com dados fictícios</span>
     </div>
   </div>
+
+  <section id="answers" class="faixa">
+    <h2>Você sabe responder?</h2>
+    <p class="intro">O percentual do limite é só o começo. O Tokentide lê o que já está no seu computador e conta o resto.</p>
+    <div class="respostas">
+      <article><h3>Vai dar até a renovação?</h3><p>Não só quanto resta: quando vai acabar, se você seguir nesse ritmo.</p><span class="eco">No ritmo atual, acaba às 15:40</span></article>
+      <article><h3>Qual projeto comeu a sua semana?</h3><p>Tempo, pedidos e linhas alteradas por projeto, somando as suas IAs. Defina um teto e saiba quando um passar dele.</p><span class="eco">loja-web passou de 30% da semana</span></article>
+      <article><h3>Em que horário você mais rende?</h3><p>Os relatórios mostram seu horário de pico, o dia mais puxado, o modelo favorito e os arquivos mais editados.</p><span class="eco">Horário de pico: 21h</span></article>
+      <article><h3>Você gasta o melhor modelo com coisa pequena?</h3><p>Quando a maior parte da semana vai no Opus, o Tokentide lembra onde um modelo mais leve resolve.</p><span class="eco">Dica: 68% foi no Opus</span></article>
+      <article><h3>Vai acabar no meio da tarefa?</h3><p>Ligue o bastão automático e o resumo para a outra IA já fica pronto aos 90%.</p><span class="eco">Resumo salvo aos 90%</span></article>
+      <article><h3>Há quanto tempo você não bebe água?</h3><p>Depois de muito tempo seguido com as IAs, ele lembra de levantar, esticar e descansar os olhos.</p><span class="eco">50 min seguidos. Hora da água.</span></article>
+    </div>
+    <p class="nota">Exemplos com números fictícios. O bastão automático e o aviso no celular vêm desligados.</p>
+    <a class="botao" href="#install">Descobrir as minhas respostas</a>
+  </section>
 
   <section id="day" class="faixa">
     <h2>Um dia com o Tokentide</h2>

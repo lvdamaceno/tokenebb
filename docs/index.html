@@ -62,6 +62,13 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   h2 { margin:0 0 8px; font-size:clamp(30px, 4vw, 52px); line-height:1.05; letter-spacing:-.04em; }
   .intro { margin:0 0 48px; color:var(--fraco); max-width:520px; }
   section.faixa { padding-top:112px; }
+  section .botao { display:inline-block; }
+  .respostas { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); column-gap:56px; }
+  .respostas article { display:flex; flex-direction:column; align-items:flex-start; padding:32px 0; border-top:1px solid var(--borda); }
+  .respostas h3 { margin:0 0 10px; font-size:25px; line-height:1.15; letter-spacing:-.025em; }
+  .respostas p { margin:0 0 18px; color:var(--fraco); }
+  .eco { margin-top:auto; padding:7px 12px; border-radius:6px; background:#120e1d; color:#c9a9ff; border:1px solid #2e2647; font:13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  .nota { margin:8px 0 28px; font-size:13px; color:var(--fraco); }
   .dia { list-style:none; margin:0; padding:0; }
   .dia li { display:grid; grid-template-columns:110px minmax(0,1fr) minmax(0,1.15fr); gap:32px; padding:44px 0; border-top:1px solid var(--borda); }
   .hora { font:700 30px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing:-.04em; color:var(--acento); }
@@ -115,6 +122,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
 <header class="trilha">
   <a class="marca" href="#"><svg aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#4c1d95'/><stop offset='1' stop-color='#6d32d9'/></linearGradient><clipPath id='c'><circle cx='64' cy='64' r='38'/></clipPath></defs><rect width='128' height='128' rx='30' fill='url(#g)'/><g clip-path='url(#c)'><path d='M20 70c15-12 29-12 44 0s29 12 44 0V110H20Z' fill='#c9a8ff'/></g><circle cx='64' cy='64' r='42' fill='none' stroke='#fff' stroke-width='8'/></svg>Tokentide</a>
   <nav>
+    <a href="#answers" data-pt="O que ele responde">What it answers</a>
     <a href="#day" data-pt="Um dia com ele">A day with it</a>
     <a href="#install" data-pt="Instalar">Install</a>
     <a href="#specs" data-pt="Ficha">Specs</a>
@@ -135,7 +143,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   <div class="faixa abre">
     <div>
       <h1><span data-pt="Seus limites sobem e descem.">Your limits rise and fall.</span> <em data-pt="Acompanhe a maré.">Watch the tide.</em></h1>
-      <p data-pt="Tokentide mostra o Claude Code e o Codex em um só lugar, avisa quando renovam e ajuda a continuar quando um deles acaba.">Tokentide shows Claude Code and Codex in one place, tells you when they reset and helps you keep working when one runs out.</p>
+      <p data-pt="Claude Code e Codex em um só lugar. Saiba quando o limite vai acabar, para onde ele foi e continue na outra IA sem perder o fio.">Claude Code and Codex in one place. Know when your limit will run out, where it went, and carry on in the other AI without losing the thread.</p>
       <p class="aviso-terminal" data-pt="Funciona para quem usa o Claude Code ou o Codex no terminal. Quem usa só os aplicativos ou os sites não vai ver números.">Works if you use Claude Code or Codex in the terminal. If you only use the apps or the websites, no numbers will show up.</p>
       <div class="acoes">
         <a class="botao" href="#install" data-pt="Instalar grátis">Install for free</a>
@@ -150,6 +158,21 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
       <span class="amostra" data-pt="Exemplo com dados fictícios">Example with sample data</span>
     </div>
   </div>
+
+  <section id="answers" class="faixa">
+    <h2 data-pt="Você sabe responder?">Can you answer these?</h2>
+    <p class="intro" data-pt="O percentual do limite é só o começo. O Tokentide lê o que já está no seu computador e conta o resto.">A limit percentage is only the start. Tokentide reads what is already on your computer and tells you the rest.</p>
+    <div class="respostas">
+      <article><h3 data-pt="Vai dar até a renovação?">Will it last until the reset?</h3><p data-pt="Não só quanto resta: quando vai acabar, se você seguir nesse ritmo.">Not just how much is left: when it will run out, if you keep this pace.</p><span class="eco" data-pt="No ritmo atual, acaba às 15:40">At this pace it runs out at 15:40</span></article>
+      <article><h3 data-pt="Qual projeto comeu a sua semana?">Which project ate your week?</h3><p data-pt="Tempo, pedidos e linhas alteradas por projeto, somando as suas IAs. Defina um teto e saiba quando um passar dele.">Time, prompts and lines changed per project, across your AIs. Set a ceiling and be told when one crosses it.</p><span class="eco" data-pt="loja-web passou de 30% da semana">web-shop passed 30% of the week</span></article>
+      <article><h3 data-pt="Em que horário você mais rende?">What time do you really work best?</h3><p data-pt="Os relatórios mostram seu horário de pico, o dia mais puxado, o modelo favorito e os arquivos mais editados.">Reports show your peak hour, busiest day, favorite model and most edited files.</p><span class="eco" data-pt="Horário de pico: 21h">Peak hour: 21h</span></article>
+      <article><h3 data-pt="Você gasta o melhor modelo com coisa pequena?">Are you spending your best model on small things?</h3><p data-pt="Quando a maior parte da semana vai no Opus, o Tokentide lembra onde um modelo mais leve resolve.">When most of the week goes to Opus, Tokentide suggests where a lighter model would do.</p><span class="eco" data-pt="Dica: 68% foi no Opus">Tip: 68% went to Opus</span></article>
+      <article><h3 data-pt="Vai acabar no meio da tarefa?">Running out mid-task?</h3><p data-pt="Ligue o bastão automático e o resumo para a outra IA já fica pronto aos 90%.">Turn on automatic handoff and the summary for the other AI is already written at 90%.</p><span class="eco" data-pt="Resumo salvo aos 90%">Summary saved at 90%</span></article>
+      <article><h3 data-pt="Há quanto tempo você não bebe água?">When did you last drink water?</h3><p data-pt="Depois de muito tempo seguido com as IAs, ele lembra de levantar, esticar e descansar os olhos.">After a long stretch with your AIs, it reminds you to get up, stretch and rest your eyes.</p><span class="eco" data-pt="50 min seguidos. Hora da água.">50 min in a row. Time for water.</span></article>
+    </div>
+    <p class="nota" data-pt="Exemplos com números fictícios. O bastão automático e o aviso no celular vêm desligados.">Examples with made-up numbers. Automatic handoff and phone alerts start turned off.</p>
+    <a class="botao" href="#install" data-pt="Descobrir as minhas respostas">Find out your answers</a>
+  </section>
 
   <section id="day" class="faixa">
     <h2 data-pt="Um dia com o Tokentide">A day with Tokentide</h2>
