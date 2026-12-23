@@ -1,0 +1,54 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest testes -v
+      - run: python tokentide.py json
+  menubar:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcrun swiftc -o "$RUNNER_TEMP/tokentide" menubar/Tokentide.swift
+  bandeja-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: abre o ícone da bandeja e confere se continua vivo
+        shell: powershell
+        run: |
+          Start-Process python -ArgumentList 'tokentide.py','serve'
+          Start-Sleep 5
+          powershell -NoProfile -ExecutionPolicy Bypass -File menubar/windows/Tokentide.ps1 -Print
+          if ($LASTEXITCODE) { exit 1 }
+          $p = Start-Process powershell -PassThru -RedirectStandardError erro.txt -ArgumentList '-NoProfile','-STA','-ExecutionPolicy','Bypass','-File','menubar\windows\Tokentide.ps1'
+          Start-Sleep 20
+          Get-Content erro.txt
+          if ($p.HasExited -or (Get-Content erro.txt)) { exit 1 }
+          Stop-Process -Id $p.Id
+  bandeja-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y xvfb dbus-x11 python3-gi gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1 libnotify-bin
+      - name: abre o ícone da bandeja e confere se continua vivo
+        run: |
+          /usr/bin/python3 tokentide.py serve & sleep 5
+          /usr/bin/python3 menubar/linux/tokentide_menu.py --print
+          code=0
+          xvfb-run -a dbus-run-session -- timeout 20 /usr/bin/python3 menubar/linux/tokentide_menu.py 2>erro.txt || code=$?
+          cat erro.txt
+          test "$code" = 124   # 124 = seguia rodando quando o tempo acabou
+          ! grep -q Traceback erro.txt
