@@ -5,7 +5,13 @@
 **A maré dos seus limites de IA.** Veja os limites do Claude Code e do Codex em um
 só lugar, saiba quando renovam e passe o trabalho para a IA que ainda tem folga.
 
-[Site](https://lvdamaceno.github.io/tokentide/) · [English](README.md)
+🇺🇸 [**Read in English**](README.md) · **Português** · [Site](https://lvdamaceno.github.io/tokentide/pt/)
+
+- [Funções](#funções) · [Requisitos](#requisitos) · [Instalar](#instalar)
+- [Painel](#painel) · [Barra de menu](#barra-de-menu-macos) · [Terminal](#terminal)
+- [Avisos](#avisos) · [Passar o bastão](#passar-o-bastão) · [Fila da renovação](#fila-da-renovação)
+- [Como funciona](#como-funciona) · [Privacidade e segurança](#privacidade-e-segurança)
+- [Problemas comuns](#problemas-comuns) · [Limitações](#limitações) · [Desenvolvimento](#desenvolvimento)
 
 ## Funções
 
@@ -16,8 +22,8 @@ só lugar, saiba quando renovam e passe o trabalho para a IA que ainda tem folga
 | **Avisos** | Janela renovada, 80% usados ou semana prestes a sobrar |
 | **Passar o bastão** | Resume a sessão de um projeto para outra IA continuar |
 | **Fila da renovação** | Roda uma tarefa quando o limite volta |
-| **Para onde foi** | Sessões, pedidos, tokens, modelos e consumo diário por projeto |
-| **Interfaces** | Painel web, terminal e app de barra de menu no macOS, em português ou inglês |
+| **Para onde foi** | Quais projetos gastaram a semana: tokens por modelo, horários, ferramentas, arquivos mais editados e gráfico diário |
+| **Interfaces** | Painel web, terminal, app de barra de menu no macOS e bandeja no Windows/Linux (beta), em português ou inglês |
 
 ## Requisitos
 
@@ -25,7 +31,13 @@ só lugar, saiba quando renovam e passe o trabalho para a IA que ainda tem folga
 - Claude Code (plano Pro ou Max) e/ou Codex CLI (plano do ChatGPT).
 - App de menu no macOS: ferramentas de linha de comando do Xcode (`xcode-select --install`).
 
-O uso diário é no macOS. **Linux e Windows ainda não foram testados à mão.**
+| Sistema | Situação |
+|---|---|
+| macOS | Usado no dia a dia |
+| Linux | Deve funcionar, **ainda não testado à mão** |
+| Windows | Deve funcionar, **ainda não testado à mão** |
+
+Relatos de quem usa Linux e Windows são muito bem-vindos.
 
 ## Instalar
 
@@ -62,88 +74,200 @@ cd tokentide
 python3 instalar.py
 ```
 
-No Windows, use `python`. As contas (`~/.claude`, `~/.claude-*` e Codex) são
-detectadas sozinhas. Para escolher as do Claude na primeira instalação:
+No Windows, use `python` no lugar de `python3`.
+
+As contas são detectadas sozinhas: `~/.claude`, `~/.claude-*`, `CLAUDE_CONFIG_DIR`
+e o Codex (`~/.codex` ou `CODEX_HOME`). Para escolher quais contas do Claude
+acompanhar, informe os nomes na primeira instalação:
 
 ```sh
 python3 instalar.py trabalho=~/.claude-trabalho estudos=~/.claude-estudos
 ```
 
-Abra http://127.0.0.1:8765. Os números do Claude aparecem depois da primeira
-mensagem no Claude Code.
+Depois abra http://127.0.0.1:8765. Os números do Claude aparecem após a primeira
+mensagem no Claude Code; os do Codex vêm da sua sessão mais recente.
 
-**O instalador** copia o app para `~/.tokentide/app`, configura a barra de status de
-cada conta do Claude (a sua continua funcionando, e o `settings.json` é copiado
-antes), inicia o serviço no login, cria o comando `tokentide` em `~/.local/bin`
-(macOS e Linux) e, no macOS, o app `~/Applications/Tokentide.app`.
+### O que o instalador muda
 
-Atualizar: `git pull && python3 instalar.py`. Remover: `python3 instalar.py --remover`
-(os dados ficam em `~/.tokentide`).
+- Copia o app para `~/.tokentide/app`.
+- Configura uma barra de status em cada conta do Claude para coletar os limites. A
+  sua barra atual continua funcionando, e antes o `settings.json` é copiado para
+  `settings.json.before-tokentide`.
+- Inicia o serviço no login (LaunchAgent no macOS, autostart no Linux, pasta
+  Inicializar no Windows).
+- Cria o comando `tokentide` em `~/.local/bin` (macOS e Linux; confira se essa pasta
+  está no seu `PATH`). No Windows, rode `python %USERPROFILE%\.tokentide\app\tokentide.py`.
+- No macOS, cria o app `~/Applications/Tokentide.app`.
 
-## Painel, menu e terminal
+### Atualizar e remover
 
-- **Painel:** abas Limites (clique no cartão para passar o bastão), Para onde foi,
-  Fila da renovação e Comandos. O botão PT / EN troca o idioma.
-- **Menu do Mac:** mostra a folga de cada conta com um ícone (em "Aparência da barra"
-  dá pra trocar os ícones, mostrar os nomes ou só o logo) e abre o painel. Autorize as
-  notificações quando o macOS perguntar.
+```sh
+git pull && python3 instalar.py     # atualizar
+python3 instalar.py --remover       # remover
+```
+
+Remover devolve a sua barra de status e apaga os itens de login, o comando e o app.
+Seus dados ficam em `~/.tokentide`; apague essa pasta para removê-los.
+
+## Painel
+
+http://127.0.0.1:8765, no tema claro por padrão, com botão para o tema escuro.
+
+- **Limites:** a conta recomendada e um cartão por conta. Clique num cartão para
+  passar o bastão de uma das sessões dela.
+- **Para onde foi:** por conta e por projeto, na janela semanal atual (ou nos
+  últimos 7 dias): sessões, seus pedidos, respostas, ferramentas, tokens de entrada,
+  saída e cache, detalhe por modelo, horários de uso, tempo de resposta, nível de
+  esforço, arquivos mais editados e consumo diário.
+- **Fila da renovação:** adicionar, acompanhar e remover tarefas e ler a saída.
+- **Comandos:** todos os comandos do terminal, prontos para copiar.
+- **PT / EN:** troca o idioma em tudo.
+
+## Barra de menu (macOS)
+
+Mostra, ao lado de um ícone, a folga da janela mais apertada de cada conta. Em
+"Aparência da barra" dá para escolher o ícone de cada conta, mostrar os nomes ou só
+o logo. O menu lista cada janela com o horário de renovação e abre o painel.
+Autorize as notificações quando o macOS perguntar. "Sair" fecha até o próximo login;
+para reabrir, vá em `~/Applications`.
+
+## Terminal
 
 | Comando | O que faz |
 |---|---|
-| `tokentide` / `tokentide watch` | Limites, uma vez ou ao vivo |
-| `tokentide pick [--id]` | Qual conta usar agora |
-| `tokentide projects` | Quais projetos gastaram a semana |
-| `tokentide handoff [--from claude\|codex]` | Resumo da sessão desta pasta |
-| `tokentide queue add <conta> "tarefa" [--edit]` | Roda quando o limite voltar |
+| `tokentide` | Limites atuais e qual conta usar |
+| `tokentide watch` | O mesmo, atualizado a cada 15 segundos |
+| `tokentide json` | Limites em JSON |
+| `tokentide pick [--id]` | Qual conta usar agora (`--id` para scripts) |
+| `tokentide projects` | Quais projetos gastaram o limite semanal |
+| `tokentide handoff [--from claude\|codex]` | Resumo da última sessão desta pasta |
+| `tokentide queue add <conta> "tarefa" [--edit]` | Roda nesta pasta quando o limite voltar |
 | `tokentide queue [list \| log <id> \| remove <id>]` | Gerencia a fila |
 | `tokentide lang pt\|en` | Troca o idioma |
-| `tokentide json` / `test` / `serve` | JSON / notificação de teste / serviço à mão |
+| `tokentide test` | Envia uma notificação de teste |
+| `tokentide serve` | Inicia o serviço à mão |
+
+Os nomes das contas são `claude-<nome>` e `codex`; `tokentide json` lista todos.
+
+O **Use agora** ignora contas com alguma janela em 99% ou mais e escolhe a que tem
+mais folga na janela mais apertada. Uma janela que renova em até 20 minutos conta
+como livre.
 
 ## Avisos
 
-Renovação de janela usada; 80% de uso (uma vez por janela); sobra de 40% ou mais a
-menos de 24 h da renovação semanal; e fim de tarefa da fila. O computador precisa
-estar ligado e acordado.
+| Aviso | Quando |
+|---|---|
+| Janela renovada | Chega o horário de renovação de uma janela que você usou |
+| Quase no limite | Uma janela chega a 80% (uma vez por janela) |
+| Use antes que suma | A semana renova em até 24 horas com 40% ou mais sobrando |
+| Tarefa concluída | Uma tarefa da fila termina ou falha |
+
+No macOS, eles vêm do app da barra de menu; se ele estiver fechado ou sem permissão,
+são enviados por AppleScript. O Linux usa `notify-send`; o Windows usa o balão da
+bandeja. O computador precisa estar ligado e acordado.
 
 ## Passar o bastão
 
-`tokentide handoff`, dentro da pasta do projeto, grava `TOKENTIDE_HANDOFF.md` com os
-pedidos, a última resposta, os arquivos editados e o `git status`. É montado
-localmente, então funciona mesmo sem limite. **Revise antes de continuar:** o
-conteúdo vai para a outra IA. Segredos comuns são ocultados, sem garantia total.
+Quando uma IA estiver acabando, rode isto dentro da pasta do projeto (ou clique no
+cartão da conta no painel):
+
+```sh
+tokentide handoff
+```
+
+Ele grava `TOKENTIDE_HANDOFF.md` com o primeiro pedido, os pedidos mais recentes, a
+última resposta, os arquivos editados e o `git status`, e mostra o comando para
+continuar na outra IA. É montado no seu computador, sem chamar nenhum modelo, então
+funciona mesmo sem limite.
+
+**Revise o arquivo antes de continuar:** o conteúdo vai para o outro provedor.
+Formatos comuns de segredo são ocultados, sem garantia total. Coloque
+`TOKENTIDE_HANDOFF.md` no `.gitignore` do seu projeto.
 
 ## Fila da renovação
 
-A tarefa roda com `claude -p` ou `codex exec` quando o limite volta, uma por vez,
-com limite de 1 hora. **Só leitura por padrão**; `--edit` permite alterar arquivos.
-As permissões nunca são ignoradas. Ela roda sem supervisão e gasta a sua cota.
+```sh
+tokentide queue add codex "revise o tratamento de erros da API"
+tokentide queue add claude-trabalho "atualize o changelog" --edit
+```
 
-## Privacidade
+- Roda depois que a janela esgotada renova, ou na próxima renovação de 5 horas.
+- Usa as ferramentas oficiais: `claude -p` ou `codex exec`, uma tarefa por vez, com
+  limite de 1 hora.
+- **Só leitura por padrão** (modo `plan` no Claude, sandbox `read-only` no Codex).
+  `--edit` permite alterar arquivos (`acceptEdits` / `workspace-write`). As permissões
+  nunca são ignoradas, e as suas regras continuam valendo.
+- Tarefas interrompidas por uma reinicialização não são refeitas.
+- Ela roda sem supervisão e gasta a sua cota.
+- No macOS, pode aparecer um pedido para o Python acessar a pasta do projeto.
 
-Tudo fica no seu computador: sem chave de API, sem ler credenciais, sem telemetria.
-O painel só atende em `127.0.0.1`. Não o exponha na rede. Conteúdo só chega a um
-provedor de IA pela fila ou por um bastão que você continuar.
+## Como funciona
+
+```
+Claude Code ──barra de status─▶ coletor.py ──▶ ~/.tokentide/claude/*.json ─┐
+Codex ──arquivos de sessão (~/.codex/sessions) ──────────────────────────────┤
+                                                                        ▼
+                                          tokentide.py serve (127.0.0.1:8765)
+                                             │            │            │
+                                         painel       menu        avisos, fila
+```
+
+O uso por projeto é calculado a partir dos históricos das sessões. Os tokens têm
+pesos (entrada 1, saída 5, gravação de cache 1,25, leitura de cache 0,1) para dividir
+o percentual semanal entre os projetos. É uma estimativa.
+
+## Privacidade e segurança
+
+- Limites, históricos e estatísticas ficam no seu computador. O Tokentide não usa
+  chave de API, não lê credenciais e não envia telemetria.
+- O painel atende só em `127.0.0.1`, confere o cabeçalho `Host` e exige, em toda ação,
+  uma requisição da mesma origem com um cabeçalho próprio.
+- O painel só grava em pastas que já têm uma sessão.
+- Qualquer programa ou pessoa com acesso à sua porta local pode usar o painel; não o
+  exponha na rede e evite usá-lo em computadores compartilhados.
+- Conteúdo só chega a um provedor de IA por uma tarefa da fila ou por um bastão que
+  você continuar.
 
 ## Problemas comuns
 
 | Problema | O que conferir |
 |---|---|
-| "Sem dados ainda" | Mande uma mensagem no Claude Code com essa conta |
-| Não chega notificação | `tokentide test`; permissão e modo Foco / Não Perturbe |
-| `tokentide` não encontrado | `~/.local/bin` no `PATH` |
-| Painel não abre | `~/.tokentide/erros.log` (macOS) ou `tokentide serve` |
-| Tarefa falhou | `tokentide queue log <id>`; confira o login da CLI |
+| "Sem dados ainda" no Claude | Mande uma mensagem no Claude Code com essa conta. Os limites exigem plano Pro ou Max |
+| Números parecem antigos | Eles só atualizam quando você usa cada ferramenta |
+| Não chega notificação | Rode `tokentide test`; confira a permissão e o modo Foco / Não Perturbe |
+| `tokentide: command not found` | Coloque `~/.local/bin` no `PATH` |
+| Painel não abre | Veja `~/.tokentide/erros.log` (macOS) ou rode `tokentide serve` |
+| Porta 8765 ocupada | Mude `PORTA` em `comum.py` e `painel` nos arquivos de `menubar/`, e reinstale |
+| Tarefa da fila falhou | `tokentide queue log <id>`; confira o login da ferramenta |
 
 ## Limitações
 
-O chat do ChatGPT tem limites próprios e fica de fora; uso pelo site ou celular só
-aparece no próximo uso da CLI; os formatos dos arquivos locais podem mudar; o "%
-do limite" por projeto é uma estimativa.
+- O chat do ChatGPT tem limites próprios, diferentes do Codex, e fica de fora.
+- Uso pelo site ou celular só aparece no próximo uso pelo terminal.
+- Depende de formatos de arquivos locais que podem mudar em novas versões.
+- Cada computador mostra só o que foi registrado nele.
 
 ## Desenvolvimento
 
-Testes: `python3 -m unittest testes`. Veja [CONTRIBUTING.md](CONTRIBUTING.md) e a
-tabela de arquivos no [README em inglês](README.md#development).
+```sh
+python3 -m unittest testes   # testes
+python3 instalar.py          # testar suas mudanças
+```
+
+| Arquivo | Papel |
+|---|---|
+| `tokentide.py` | Comandos, servidor HTTP e avisos |
+| `fontes.py` / `coletor.py` | Lê os limites / coletor da barra de status do Claude |
+| `sessoes.py` | Históricos: bastão e uso |
+| `escolha.py` / `fila.py` | Escolha da conta / fila |
+| `avisos.py` | Regras e notificações |
+| `terminal.py` / `painel.html` | Saída no terminal / painel |
+| `textos.py` | Traduções (o português é a chave) |
+| `menubar/Tokentide.swift` | App da barra de menu do macOS |
+| `menubar/windows/` / `menubar/linux/` | Ícone da bandeja (beta) |
+| `instalar.py` / `comum.py` | Instalador / caminhos e JSON |
+
+Veja o [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

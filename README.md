@@ -5,7 +5,7 @@
 **The tide of your AI limits.** See your Claude Code and Codex usage limits in one
 place, get told when they reset, and move your work to whichever AI still has room.
 
-[Website](https://lvdamaceno.github.io/tokentide/) · [Português](README.pt-BR.md)
+**English** · 🇧🇷 [**Leia em português**](README.pt-BR.md) · [Website](https://lvdamaceno.github.io/tokentide/)
 
 - [Features](#features) · [Requirements](#requirements) · [Install](#install)
 - [Dashboard](#dashboard) · [Menu bar](#menu-bar-macos) · [Command line](#command-line)
@@ -22,8 +22,8 @@ place, get told when they reset, and move your work to whichever AI still has ro
 | **Alerts** | Window reset, 80% used, or weekly quota about to go unused |
 | **Handoff** | Summarizes a project's session so another AI can continue it |
 | **Reset queue** | Runs a task when the limit comes back |
-| **Usage** | Which projects used your week: sessions, prompts, tokens, models, daily chart |
-| **Interfaces** | Web dashboard, CLI and macOS menu bar app, in English or Portuguese |
+| **Usage** | Which projects used your week: tokens per model, hours of use, tools, most edited files, daily chart |
+| **Interfaces** | Web dashboard, CLI, macOS menu bar app and Windows/Linux tray (beta), in English or Portuguese |
 
 ## Requirements
 
@@ -110,13 +110,14 @@ and the app. Your data stays in `~/.tokentide`; delete that folder to remove it.
 
 ## Dashboard
 
-http://127.0.0.1:8765, following your system's light or dark theme.
+http://127.0.0.1:8765, light by default with a dark mode switch.
 
 - **Limits** — the recommended account and one card per account. Click a card to
   create a handoff from one of its sessions.
 - **Usage** — per account and per project for the current weekly window (or the
   last 7 days): sessions, your prompts, AI replies, tool calls, input, output and
-  cache tokens, models and daily usage.
+  cache tokens, a per-model breakdown, hours of use, response times, effort level,
+  most used tools, most edited files and daily usage.
 - **Reset queue** — add, follow and remove tasks, and read their output.
 - **Commands** — every CLI command, ready to copy.
 - **PT / EN** — changes the language everywhere.
@@ -262,6 +263,7 @@ python3 instalar.py          # try your changes
 | `terminal.py` / `painel.html` | Terminal output / dashboard |
 | `textos.py` | Translations (Portuguese is the key) |
 | `menubar/Tokentide.swift` | macOS menu bar app |
+| `menubar/windows/` / `menubar/linux/` | Tray icon (beta) |
 | `instalar.py` / `comum.py` | Installer / paths and JSON |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
