@@ -16,9 +16,17 @@ main() {
   # Traz o Python e o Swift, os únicos requisitos.
   if ! xcode-select -p >/dev/null 2>&1; then
     xcode-select --install >/dev/null 2>&1 || true
-    dizer "Abri a janela da Apple: clique em Instalar, espere terminar e rode este comando de novo." \
-          "An Apple window opened: click Install, wait until it finishes, then run this command again."
-    exit 1
+    dizer "Abri uma janela da Apple: clique em Instalar. Deixe este Terminal aberto; eu continuo sozinho quando terminar (pode levar vários minutos)." \
+          "An Apple window opened: click Install. Keep this Terminal open; I will continue by myself when it finishes (it can take several minutes)."
+    local espera=0
+    until xcode-select -p >/dev/null 2>&1; do
+      sleep 10
+      espera=$((espera + 10))
+      if [ "$espera" -ge 3600 ]; then
+        dizer "A instalação da Apple não terminou. Rode este comando de novo depois." "Apple's install did not finish. Run this command again later."
+        exit 1
+      fi
+    done
   fi
 
   dizer "Baixando o Tokentide…" "Downloading Tokentide…"
@@ -33,8 +41,10 @@ main() {
   [ -z "${TOKENTIDE_SO_BAIXAR:-}" ] || return 0
   python3 "$destino/instalar.py"
   open "http://127.0.0.1:8765"
-  dizer "Pronto! Para remover: python3 ~/.tokentide/fonte/instalar.py --remover" \
-        "Done! To uninstall: python3 ~/.tokentide/fonte/instalar.py --remover"
+  dizer "Pronto! Mande uma mensagem no Claude Code ou no Codex para os números aparecerem." \
+        "Done! Send a message in Claude Code or Codex for the numbers to show up."
+  dizer "Para remover: python3 ~/.tokentide/fonte/instalar.py --remover" \
+        "To uninstall: python3 ~/.tokentide/fonte/instalar.py --remover"
 }
 
 main "$@"

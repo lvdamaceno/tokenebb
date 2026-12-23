@@ -41,6 +41,8 @@ Relatos de quem usa Linux e Windows são muito bem-vindos.
 
 ## Instalar
 
+**Não entende de tecnologia?** [Peça para a sua IA instalar](INSTALAR-COM-IA.md): é só copiar uma frase no Claude Code ou no Codex.
+
 ### No Mac, do jeito fácil
 
 Abra o **Terminal** (aperte ⌘ + espaço e digite "Terminal"), cole a linha abaixo e

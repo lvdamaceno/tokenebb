@@ -41,6 +41,8 @@ Reports from Linux and Windows are very welcome.
 
 ## Install
 
+**Not technical?** [Ask your AI to install it](INSTALL-WITH-AI.md): copy one sentence into Claude Code or Codex.
+
 ### macOS, the easy way
 
 Open **Terminal** (press ⌘ + space and type "Terminal"), paste this and press Return:
