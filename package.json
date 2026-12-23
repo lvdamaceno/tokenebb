@@ -1,13 +1,13 @@
 {
-  "name": "tokentide",
-  "version": "0.7.0",
+  "name": "tokenebb",
+  "version": "0.8.0",
   "description": "Claude Code and Codex usage limits in one place: dashboard, CLI, alerts, handoff and reset queue.",
-  "bin": { "tokentide": "bin/tokentide.js" },
+  "bin": { "tokenebb": "bin/tokenebb.js" },
   "files": ["bin/", "*.py", "painel.html", "menubar/", "README.pt-BR.md", "!testes.py"],
   "keywords": ["claude", "claude-code", "codex", "rate-limit", "usage", "ai", "cli"],
-  "homepage": "https://lvdamaceno.github.io/tokentide/",
-  "repository": { "type": "git", "url": "git+https://github.com/lvdamaceno/tokentide.git" },
-  "bugs": "https://github.com/lvdamaceno/tokentide/issues",
+  "homepage": "https://lvdamaceno.github.io/tokenebb/",
+  "repository": { "type": "git", "url": "git+https://github.com/lvdamaceno/tokenebb.git" },
+  "bugs": "https://github.com/lvdamaceno/tokenebb/issues",
   "license": "MIT",
   "engines": { "node": ">=16" }
 }

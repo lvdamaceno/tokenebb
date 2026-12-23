@@ -177,7 +177,7 @@ def celular(ligar=None):
     config = comum.ler(comum.CONFIG)
     if ligar is not None:
         if ligar:
-            config.setdefault("celular", "tokentide-" + secrets.token_hex(12))
+            config.setdefault("celular", "tokenebb-" + secrets.token_hex(12))
         else:
             config.pop("celular", None)
         comum.gravar(comum.CONFIG, config)
@@ -228,4 +228,4 @@ def relatorio_de_sexta(contas, estado, agora=None):
     RELATORIOS.mkdir(parents=True, exist_ok=True)
     (RELATORIOS / (marca + ".md")).write_text(relatorio(contas, sessoes.por_projeto(contas)), encoding="utf-8")
     estado["relatorio"] = marca
-    return [(T("Relatório da semana pronto"), T("Veja na aba Relatórios ou rode: tokentide report"))]
+    return [(T("Relatório da semana pronto"), T("Veja na aba Relatórios ou rode: tokenebb report"))]

@@ -66,11 +66,11 @@ class Novidades(unittest.TestCase):
         self.assertEqual(fila.quando_rodar(c("a", 30, 100), 0), 500060)
 
     def test_comandos_do_painel_existem_na_cli(self):
-        import tokentide
+        import tokenebb
         for _, itens in terminal.COMANDOS:
             for comando, _texto in itens:
-                if comando.startswith("tokentide "):
-                    self.assertIn("tokentide " + comando.split()[1], tokentide.__doc__)
+                if comando.startswith("tokenebb "):
+                    self.assertIn("tokenebb " + comando.split()[1], tokenebb.__doc__)
 
     def test_oculta_segredos(self):
         texto = sessoes.ocultar("senha=abc123 sk-abcdefghij0123456789 postgres://u:p@host")
@@ -148,7 +148,7 @@ class BandejaLinux(unittest.TestCase):
     def test_textos_da_bandeja(self):
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parent / "menubar" / "linux"))
-        import tokentide_menu as menu
+        import tokenebb_menu as menu
         janela = {"usado": 30, "renova": 3700, "renovada": False}
         conta = {"id": "codex", "nome": "Codex", "janelas": {"5h": janela}}
         dados = {"idioma": "en", "contas": [conta]}
@@ -255,8 +255,26 @@ class Perfil(unittest.TestCase):
             return '{"login": "ana", "id": 7}'
 
         with mock.patch.object(perfil, "_gh", gh):
-            self.assertIn("tokentide.svg", perfil.publicar("<svg/>"))
+            self.assertIn("tokenebb.svg", perfil.publicar("<svg/>"))
         self.assertEqual(enviado[0]["author"]["email"], "7+ana@users.noreply.github.com")
+
+
+class Migracao(unittest.TestCase):
+    def test_leva_os_dados_do_nome_antigo(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import comum
+        import instalar
+        with tempfile.TemporaryDirectory() as d:
+            casa = Path(d)
+            (casa / ".tokentide" / "app").mkdir(parents=True)
+            (casa / ".tokentide" / "config.json").write_text("{}")
+            with mock.patch.object(comum, "DADOS", casa / ".tokenebb"), mock.patch.object(comum, "APP", casa / ".tokenebb" / "app"):
+                self.assertTrue(instalar.migrar(casa, "linux"))
+                self.assertFalse(instalar.migrar(casa, "linux"))
+            self.assertTrue((casa / ".tokenebb" / "config.json").is_file())
+            self.assertFalse((casa / ".tokentide").exists())
 
 
 if __name__ == "__main__":

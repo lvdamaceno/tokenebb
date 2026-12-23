@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20128%20128%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%234c1d95%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%236d32d9%27/%3E%3C/linearGradient%3E%3CclipPath%20id%3D%27c%27%3E%3Ccircle%20cx%3D%2764%27%20cy%3D%2764%27%20r%3D%2738%27/%3E%3C/clipPath%3E%3C/defs%3E%3Crect%20width%3D%27128%27%20height%3D%27128%27%20rx%3D%2730%27%20fill%3D%27url%28%23g%29%27/%3E%3Cg%20clip-path%3D%27url%28%23c%29%27%3E%3Cpath%20d%3D%27M20%2070c15-12%2029-12%2044%200s29%2012%2044%200V110H20Z%27%20fill%3D%27%23c9a8ff%27/%3E%3C/g%3E%3Ccircle%20cx%3D%2764%27%20cy%3D%2764%27%20r%3D%2742%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%278%27/%3E%3C/svg%3E">
-<title>Tokentide: monitor de limites do Claude Code e do Codex</title>
+<title>Tokenebb: monitor de limites do Claude Code e do Codex</title>
 <meta name="description" content="Monitor grátis e de código aberto dos limites do Claude Code e do Codex: renovação de 5 horas e semanal, avisos, passagem entre IAs, painel, terminal e Mac.">
-<link rel="canonical" href="https://lvdamaceno.github.io/tokentide/pt/">
-<link rel="alternate" hreflang="en" href="https://lvdamaceno.github.io/tokentide/">
-<link rel="alternate" hreflang="pt-BR" href="https://lvdamaceno.github.io/tokentide/pt/">
-<link rel="alternate" hreflang="x-default" href="https://lvdamaceno.github.io/tokentide/">
+<link rel="canonical" href="https://lvdamaceno.github.io/tokenebb/pt/">
+<link rel="alternate" hreflang="en" href="https://lvdamaceno.github.io/tokenebb/">
+<link rel="alternate" hreflang="pt-BR" href="https://lvdamaceno.github.io/tokenebb/pt/">
+<link rel="alternate" hreflang="x-default" href="https://lvdamaceno.github.io/tokenebb/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Tokentide">
-<meta property="og:title" content="Tokentide: monitor de limites do Claude Code e do Codex">
+<meta property="og:site_name" content="Tokenebb">
+<meta property="og:title" content="Tokenebb: monitor de limites do Claude Code e do Codex">
 <meta property="og:description" content="Os limites das duas IAs em um só lugar, com avisos, passagem de bastão e fila da renovação. Grátis e aberto.">
-<meta property="og:url" content="https://lvdamaceno.github.io/tokentide/pt/">
-<meta property="og:image" content="https://lvdamaceno.github.io/tokentide/og.png">
+<meta property="og:url" content="https://lvdamaceno.github.io/tokenebb/pt/">
+<meta property="og:image" content="https://lvdamaceno.github.io/tokenebb/og.png">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2e1065">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tokentide","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","description":"Tracks Claude Code and Codex usage limits, with reset alerts, handoff between AIs and a reset queue.","url":"https://lvdamaceno.github.io/tokentide/","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tokenebb","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","description":"Tracks Claude Code and Codex usage limits, with reset alerts, handoff between AIs and a reset queue.","url":"https://lvdamaceno.github.io/tokenebb/","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <script>
 let temaSalvo = null;
 try { temaSalvo = localStorage.getItem('tema'); } catch (e) {}
@@ -118,7 +118,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
 </head>
 <body>
 <header class="trilha">
-  <a class="marca" href="#"><svg aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#4c1d95'/><stop offset='1' stop-color='#6d32d9'/></linearGradient><clipPath id='c'><circle cx='64' cy='64' r='38'/></clipPath></defs><rect width='128' height='128' rx='30' fill='url(#g)'/><g clip-path='url(#c)'><path d='M20 70c15-12 29-12 44 0s29 12 44 0V110H20Z' fill='#c9a8ff'/></g><circle cx='64' cy='64' r='42' fill='none' stroke='#fff' stroke-width='8'/></svg>Tokentide</a>
+  <a class="marca" href="#"><svg aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#4c1d95'/><stop offset='1' stop-color='#6d32d9'/></linearGradient><clipPath id='c'><circle cx='64' cy='64' r='38'/></clipPath></defs><rect width='128' height='128' rx='30' fill='url(#g)'/><g clip-path='url(#c)'><path d='M20 70c15-12 29-12 44 0s29 12 44 0V110H20Z' fill='#c9a8ff'/></g><circle cx='64' cy='64' r='42' fill='none' stroke='#fff' stroke-width='8'/></svg>Tokenebb</a>
   <nav>
     <a href="#answers">O que ele responde</a>
     <a href="#share">Compartilhar</a>
@@ -126,7 +126,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
     <a href="#install">Instalar</a>
     <a href="#specs">Ficha</a>
     <a href="#faq">Perguntas</a>
-    <a href="https://github.com/lvdamaceno/tokentide">GitHub</a>
+    <a href="https://github.com/lvdamaceno/tokenebb">GitHub</a>
   </nav>
   <div class="ajustes">
     <button id="tema" class="tema" type="button" role="switch" aria-label="Tema escuro">
@@ -159,12 +159,12 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
 
   <section id="answers" class="faixa">
     <h2>Você sabe responder?</h2>
-    <p class="intro">O percentual do limite é só o começo. O Tokentide lê o que já está no seu computador e conta o resto.</p>
+    <p class="intro">O percentual do limite é só o começo. O Tokenebb lê o que já está no seu computador e conta o resto.</p>
     <div class="respostas">
       <article><h3>Vai dar até a renovação?</h3><p>Não só quanto resta: quando vai acabar, se você seguir nesse ritmo.</p><span class="eco">No ritmo atual, acaba às 15:40</span></article>
       <article><h3>Qual projeto comeu a sua semana?</h3><p>Tempo, pedidos e linhas alteradas por projeto, somando as suas IAs. Defina um teto e saiba quando um passar dele.</p><span class="eco">loja-web passou de 30% da semana</span></article>
       <article><h3>Em que horário você mais rende?</h3><p>Os relatórios mostram seu horário de pico, o dia mais puxado, o modelo favorito e os arquivos mais editados.</p><span class="eco">Horário de pico: 21h</span></article>
-      <article><h3>Você gasta o melhor modelo com coisa pequena?</h3><p>Quando a maior parte da semana vai no Opus, o Tokentide lembra onde um modelo mais leve resolve.</p><span class="eco">Dica: 68% foi no Opus</span></article>
+      <article><h3>Você gasta o melhor modelo com coisa pequena?</h3><p>Quando a maior parte da semana vai no Opus, o Tokenebb lembra onde um modelo mais leve resolve.</p><span class="eco">Dica: 68% foi no Opus</span></article>
       <article><h3>Vai acabar no meio da tarefa?</h3><p>Ligue o bastão automático e o resumo para a outra IA já fica pronto aos 90%.</p><span class="eco">Resumo salvo aos 90%</span></article>
       <article><h3>Há quanto tempo você não bebe água?</h3><p>Depois de muito tempo seguido com as IAs, ele lembra de levantar, esticar e descansar os olhos.</p><span class="eco">50 min seguidos. Hora da água.</span></article>
     </div>
@@ -175,12 +175,12 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   <section id="share" class="faixa">
     <h2>Mostre a sua semana</h2>
     <p class="intro">Cartões prontos para as redes sociais e um para o seu perfil do GitHub, que se atualiza uma vez por dia. Só totais: nomes de projetos nunca aparecem.</p>
-    <img class="cartao-exemplo" src="perfil-exemplo.svg" width="850" height="368" alt="Tokentide">
+    <img class="cartao-exemplo" src="perfil-exemplo.svg" width="850" height="368" alt="Tokenebb">
     <p class="nota">Exemplo com números fictícios. O cartão do GitHub vem desligado.</p>
   </section>
 
   <section id="day" class="faixa">
-    <h2>Um dia com o Tokentide</h2>
+    <h2>Um dia com o Tokenebb</h2>
     <p class="intro">Do primeiro comando à renovação da noite.</p>
     <ol class="dia">
       <li>
@@ -189,7 +189,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
           <h3>Começo por qual IA?</h3>
           <p>Um comando compara todas as contas e responde. A mesma resposta fica no topo do painel.</p>
         </div>
-        <pre><b>$</b> tokentide pick
+        <pre><b>$</b> tokenebb pick
 Use agora: Codex (GPT)
 (82% livre na janela mais apertada)</pre>
       </li>
@@ -199,7 +199,7 @@ Use agora: Codex (GPT)
           <h3>O aviso chega antes da parede</h3>
           <p>Uma notificação aos 80%, outra quando a janela renova. Chega de abrir um por um.</p>
         </div>
-        <pre><i>Tokentide</i>
+        <pre><i>Tokenebb</i>
 Claude (work) quase no limite
 82% da janela de 5 horas usados.</pre>
       </li>
@@ -209,8 +209,8 @@ Claude (work) quase no limite
           <h3>Passe o bastão para a outra IA</h3>
           <p>Um resumo com seus pedidos, a última resposta, arquivos editados e git status. Montado no seu computador, funciona mesmo sem cota.</p>
         </div>
-        <pre><b>$</b> tokentide handoff
-Resumo salvo em TOKENTIDE_HANDOFF.md
+        <pre><b>$</b> tokenebb handoff
+Resumo salvo em TOKENEBB_HANDOFF.md
 <b>$</b> codex &quot;Leia e continue&quot;</pre>
       </li>
       <li>
@@ -219,7 +219,7 @@ Resumo salvo em TOKENTIDE_HANDOFF.md
           <h3>Deixe algo para a renovação</h3>
           <p>A tarefa espera e roda quando o limite volta. Só lê, a menos que você permita alterações.</p>
         </div>
-        <pre><b>$</b> tokentide queue add claude-work &quot;revise a API&quot;
+        <pre><b>$</b> tokenebb queue add claude-work &quot;revise a API&quot;
 Na fila. Roda a partir das 19:00, só lendo.</pre>
       </li>
       <li>
@@ -228,7 +228,7 @@ Na fila. Roda a partir das 19:00, só lendo.</pre>
           <h3>Veja para onde foi a semana</h3>
           <p>Uso dividido por projeto, com tokens, modelos e gráfico diário. E um aviso se a cota for sobrar.</p>
         </div>
-        <pre><b>$</b> tokentide projects
+        <pre><b>$</b> tokenebb projects
  64%  loja-web
  27%  app-celular
   9%  docs</pre>
@@ -243,45 +243,39 @@ Na fila. Roda a partir das 19:00, só lendo.</pre>
       <div class="meio">
         <h3>O mais fácil: peça para a sua IA</h3>
         <p>Abra o Claude Code ou o Codex, cole esta frase e autorize os passos.</p>
-        <div class="linha-cmd"><pre id="ia">Instale o Tokentide no meu computador seguindo este guia: https://raw.githubusercontent.com/lvdamaceno/tokentide/main/INSTALAR-COM-IA.md . Não entendo de tecnologia: explique cada passo em palavras simples e peça minha confirmação antes de instalar qualquer coisa.</pre><button type="button" class="copiar" data-copiar="ia">Copiar</button></div>
+        <div class="linha-cmd"><pre id="ia">Instale o Tokenebb no meu computador seguindo este guia: https://raw.githubusercontent.com/lvdamaceno/tokenebb/main/INSTALAR-COM-IA.md . Não entendo de tecnologia: explique cada passo em palavras simples e peça minha confirmação antes de instalar qualquer coisa.</pre><button type="button" class="copiar" data-copiar="ia">Copiar</button></div>
       </div>
       <div class="meio">
         <h3>Mac, o jeito fácil</h3>
         <p>Abra o Terminal, cole e aperte Return. Se o macOS pedir para instalar as ferramentas de desenvolvedor, aceite e rode de novo.</p>
-        <div class="linha-cmd"><pre id="mac">curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash</pre><button type="button" class="copiar" data-copiar="mac">Copiar</button></div>
+        <div class="linha-cmd"><pre id="mac">curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokenebb/main/instalar.sh | bash</pre><button type="button" class="copiar" data-copiar="mac">Copiar</button></div>
       </div>
       <div class="meio">
         <h3>Homebrew</h3>
         <p>A segunda linha liga o painel, os avisos e a coleta.</p>
-        <div class="linha-cmd"><pre id="brew">brew install lvdamaceno/tap/tokentide
-tokentide install</pre><button type="button" class="copiar" data-copiar="brew">Copiar</button></div>
-      </div>
-      <div class="meio">
-        <h3>npm</h3>
-        <p>Para quem já tem Node e Python 3.9 ou mais novo.</p>
-        <div class="linha-cmd"><pre id="npm">npm install -g tokentide
-tokentide install</pre><button type="button" class="copiar" data-copiar="npm">Copiar</button></div>
+        <div class="linha-cmd"><pre id="brew">brew install lvdamaceno/tap/tokenebb
+tokenebb install</pre><button type="button" class="copiar" data-copiar="brew">Copiar</button></div>
       </div>
       <div class="meio">
         <h3>Pelo código-fonte (macOS, Linux, Windows)</h3>
         <p>Precisa de Git e Python 3.9 ou mais novo. No Windows use python no lugar de python3. Linux e Windows ainda não foram testados à mão.</p>
-        <div class="linha-cmd"><pre id="comandos">git clone https://github.com/lvdamaceno/tokentide.git
-cd tokentide
+        <div class="linha-cmd"><pre id="comandos">git clone https://github.com/lvdamaceno/tokenebb.git
+cd tokenebb
 python3 instalar.py</pre><button type="button" class="copiar" data-copiar="comandos">Copiar</button></div>
       </div>
       <div class="meio">
         <h3>Windows, em uma linha (beta)</h3>
         <p>Cole no PowerShell. Oferece instalar o Python se faltar e liga o ícone da bandeja. Passa nos testes automáticos; ainda não foi usado num computador pessoal.</p>
-        <div class="linha-cmd"><pre id="win">irm https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.ps1 | iex</pre><button type="button" class="copiar" data-copiar="win">Copiar</button></div>
-        <a class="baixar" href="https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip">Ou baixe o zip</a>
+        <div class="linha-cmd"><pre id="win">irm https://raw.githubusercontent.com/lvdamaceno/tokenebb/main/instalar.ps1 | iex</pre><button type="button" class="copiar" data-copiar="win">Copiar</button></div>
+        <a class="baixar" href="https://github.com/lvdamaceno/tokenebb/releases/latest/download/Tokenebb-windows.zip">Ou baixe o zip</a>
       </div>
       <div class="meio">
         <h3>Linux, em uma linha (beta)</h3>
         <p>Cole no terminal. Pergunta antes de instalar os pacotes do ícone da bandeja. Passa nos testes automáticos; ainda não foi usado num computador de verdade.</p>
-        <div class="linha-cmd"><pre id="linux">curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash</pre><button type="button" class="copiar" data-copiar="linux">Copiar</button></div>
-        <a class="baixar" href="https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz">Ou baixe o tar.gz</a>
+        <div class="linha-cmd"><pre id="linux">curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokenebb/main/instalar.sh | bash</pre><button type="button" class="copiar" data-copiar="linux">Copiar</button></div>
+        <a class="baixar" href="https://github.com/lvdamaceno/tokenebb/releases/latest/download/Tokenebb-linux.tar.gz">Ou baixe o tar.gz</a>
       </div>
-      <p>Depois, abra http://127.0.0.1:8765. Para remover: tokentide uninstall.</p>
+      <p>Depois, abra http://127.0.0.1:8765. Para remover: tokenebb uninstall.</p>
     </div>
   </div>
 
@@ -301,7 +295,7 @@ python3 instalar.py</pre><button type="button" class="copiar" data-copiar="coman
   <section id="faq" class="faixa">
     <h2>Perguntas frequentes</h2>
     <div class="perguntas">
-      <article><h3>Como vejo o limite de uso do Claude Code?</h3><p>O Claude Code tem o comando /usage. O Tokentide deixa os números de 5 horas e da semana sempre à vista, ao lado dos limites do Codex, no painel, no terminal e na barra de menu.</p></article>
+      <article><h3>Como vejo o limite de uso do Claude Code?</h3><p>O Claude Code tem o comando /usage. O Tokenebb deixa os números de 5 horas e da semana sempre à vista, ao lado dos limites do Codex, no painel, no terminal e na barra de menu.</p></article>
       <article><h3>Ele avisa quando o limite de 5 horas renova?</h3><p>Sim. Ele notifica quando chega a hora de renovar uma janela que você usou, com o computador ligado e acordado.</p></article>
       <article><h3>Funciona com o ChatGPT?</h3><p>Ele acompanha os limites do Codex. Os limites do chat do ChatGPT são outros e não entram.</p></article>
       <article><h3>Funciona no Windows e no Linux?</h3><p>O painel e o terminal foram escritos para funcionar, mas ainda não foram testados à mão. O app de barra de menu é só para Mac.</p></article>
@@ -309,7 +303,7 @@ python3 instalar.py</pre><button type="button" class="copiar" data-copiar="coman
     </div>
   </section>
 
-  <div class="faixa apoio"><h2>Gostou? Apoie o projeto</h2><p class="intro">O Tokentide é grátis e de código aberto. Um patrocínio ajuda a manter.</p><a class="botao" href="https://github.com/sponsors/lvdamaceno">♥ Patrocinar no GitHub</a></div>
+  <div class="faixa apoio"><h2>Gostou? Apoie o projeto</h2><p class="intro">O Tokenebb é grátis e de código aberto. Um patrocínio ajuda a manter.</p><a class="botao" href="https://github.com/sponsors/lvdamaceno">♥ Patrocinar no GitHub</a></div>
 
   <footer class="faixa">Projeto independente, sem vínculo com a Anthropic ou a OpenAI. Licença MIT.</footer>
 </main>

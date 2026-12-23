@@ -16,9 +16,9 @@ import fontes
 import sessoes
 from textos import T
 
-ARQUIVO = "tokentide.svg"
+ARQUIVO = "tokenebb.svg"
 PREVIA = comum.DADOS / ARQUIVO
-SITE = "https://lvdamaceno.github.io/tokentide/"
+SITE = "https://lvdamaceno.github.io/tokenebb/"
 
 
 def numeros(contas=None):
@@ -82,9 +82,9 @@ def cartao(n, hoje=None):
     for i, (rotulo, valor) in enumerate(detalhes):
         texto(420, 252 + i * 28, "r", rotulo)
         texto(818, 252 + i * 28, "v", valor, ' text-anchor="end"')
-    texto(32, 348, "p", "Tokentide · " + SITE)
+    texto(32, 348, "p", "Tokenebb · " + SITE)
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="850" height="368" viewBox="0 0 850 368" role="img">'
-            '<title>Tokentide</title><defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1">'
+            '<title>Tokenebb</title><defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1">'
             '<stop offset="0" stop-color="#2e1065"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>'
             '<style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#fff}'
             '.t{font-size:18px;font-weight:800;letter-spacing:1px}.n{font-size:30px;font-weight:800}'
@@ -119,12 +119,12 @@ def publicar(svg):
     if base64.b64decode(atual.get("content", "")).decode("utf-8", "replace") != svg:
         # e-mail "noreply" para o commit não expor o endereço da pessoa
         autor = {"name": eu["login"], "email": "%s+%s@users.noreply.github.com" % (eu["id"], eu["login"])}
-        corpo = {"message": "tokentide: update card", "content": base64.b64encode(svg.encode("utf-8")).decode(),
+        corpo = {"message": "tokenebb: update card", "content": base64.b64encode(svg.encode("utf-8")).decode(),
                  "author": autor, "committer": autor}
         if atual.get("sha"):
             corpo["sha"] = atual["sha"]
         _gh("api", "-X", "PUT", rota, "--input", "-", entrada=json.dumps(corpo))
-    return "[![Tokentide](%s)](%s)" % (ARQUIVO, SITE)
+    return "[![Tokenebb](%s)](%s)" % (ARQUIVO, SITE)
 
 
 def ligado():

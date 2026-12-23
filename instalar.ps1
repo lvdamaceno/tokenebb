@@ -1,5 +1,5 @@
-# Instalador do Tokentide para Windows. No PowerShell:
-#   irm https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.ps1 | iex
+# Instalador do Tokenebb para Windows. No PowerShell:
+#   irm https://raw.githubusercontent.com/lvdamaceno/tokenebb/main/instalar.ps1 | iex
 # So caracteres ASCII: o PowerShell 5.1 le arquivos sem BOM como ANSI.
 & {
     $ErrorActionPreference = 'Stop'
@@ -21,7 +21,7 @@
 
     $python = Achar-Python
     if (-not $python) {
-        Dizer 'O Tokentide precisa do Python, que nao esta instalado.' 'Tokentide needs Python, which is not installed.'
+        Dizer 'O Tokenebb precisa do Python, que nao esta instalado.' 'Tokenebb needs Python, which is not installed.'
         $ok = ''
         if (Get-Command winget -ErrorAction SilentlyContinue) {
             $ok = Read-Host $(if ($pt) { 'Instalar o Python agora? (s/N)' } else { 'Install Python now? (y/N)' })
@@ -38,11 +38,11 @@
         }
     }
 
-    $origem = if ($env:TOKENTIDE_ORIGEM) { $env:TOKENTIDE_ORIGEM } else { 'https://github.com/lvdamaceno/tokentide/archive/refs/heads/main.zip' }
-    $destino = Join-Path $env:USERPROFILE '.tokentide\fonte'
-    $temp = Join-Path $env:TEMP ('tokentide-' + [guid]::NewGuid())
+    $origem = if ($env:TOKENEBB_ORIGEM) { $env:TOKENEBB_ORIGEM } else { 'https://github.com/lvdamaceno/tokenebb/archive/refs/heads/main.zip' }
+    $destino = Join-Path $env:USERPROFILE '.tokenebb\fonte'
+    $temp = Join-Path $env:TEMP ('tokenebb-' + [guid]::NewGuid())
     New-Item -ItemType Directory -Path $temp | Out-Null
-    Dizer 'Baixando o Tokentide...' 'Downloading Tokentide...'
+    Dizer 'Baixando o Tokenebb...' 'Downloading Tokenebb...'
     if (Test-Path $origem) { Copy-Item $origem "$temp\t.zip" }
     else {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -54,7 +54,7 @@
     Move-Item (Get-ChildItem "$temp\x" -Directory | Select-Object -First 1).FullName $destino
     Remove-Item $temp -Recurse -Force
 
-    if ($env:TOKENTIDE_SO_BAIXAR) { return }
+    if ($env:TOKENEBB_SO_BAIXAR) { return }
     & $python "$destino\instalar.py"
     if ($LASTEXITCODE) { Dizer 'A instalacao falhou.' 'The install failed.'; return }
     if (-not $env:CI) { Start-Process 'http://127.0.0.1:8765' }

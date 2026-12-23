@@ -1,4 +1,4 @@
-// Tokentide na barra de menu do macOS. Lê o mesmo servidor local do painel.
+// Tokenebb na barra de menu do macOS. Lê o mesmo servidor local do painel.
 import AppKit
 import UserNotifications
 
@@ -61,7 +61,7 @@ func buscarAvisos(autorizado: Bool, _ pronto: @escaping ([Aviso]) -> Void) {
     var pedido = URLRequest(url: URL(string: painel + "/api/menu")!)
     pedido.cachePolicy = .reloadIgnoringLocalCacheData
     pedido.timeoutInterval = 10
-    pedido.setValue(autorizado ? "1" : "0", forHTTPHeaderField: "X-Tokentide-Menu")
+    pedido.setValue(autorizado ? "1" : "0", forHTTPHeaderField: "X-Tokenebb-Menu")
     URLSession.shared.dataTask(with: pedido) { corpo, _, _ in
         pronto(corpo.flatMap { try? JSONDecoder().decode(Entrega.self, from: $0) }?.avisos ?? [])
     }.resume()
@@ -84,7 +84,7 @@ func iconeDaBarra() -> NSImage {
         return true
     }
     imagem.isTemplate = true
-    imagem.accessibilityDescription = "Tokentide"
+    imagem.accessibilityDescription = "Tokenebb"
     return imagem
 }
 
@@ -137,7 +137,7 @@ func imagemDaBarra(_ dados: Dados) -> NSImage {
         return true
     }
     imagem.isTemplate = true
-    imagem.accessibilityDescription = "Tokentide " + resumo(dados)
+    imagem.accessibilityDescription = "Tokenebb " + resumo(dados)
     return imagem
 }
 
@@ -157,7 +157,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
         let central = UNUserNotificationCenter.current()
         central.delegate = self
         central.requestAuthorization(options: [.alert, .sound]) { _, erro in
-            if let erro = erro { NSLog("Tokentide: notificações indisponíveis: %@", erro.localizedDescription) }
+            if let erro = erro { NSLog("Tokenebb: notificações indisponíveis: %@", erro.localizedDescription) }
             DispatchQueue.main.async { self.atualizar() }
         }
         atualizar()
@@ -296,7 +296,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
                 linhas(conta).forEach { texto($0, recuo: 1) }
             }
         } else {
-            texto(tr("O serviço do Tokentide não está respondendo", "The Tokentide service is not responding"))
+            texto(tr("O serviço do Tokenebb não está respondendo", "The Tokenebb service is not responding"))
         }
         menu.addItem(.separator())
         if let d = dados { preferencias(d) }

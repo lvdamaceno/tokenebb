@@ -6,8 +6,8 @@ py -3 --version >nul 2>nul && set "PY=py -3"
 if not defined PY python --version >nul 2>nul && set "PY=python"
 if defined PY goto instalar
 
-echo O Tokentide precisa do Python, que não está instalado.
-echo Tokentide needs Python, which is not installed.
+echo O Tokenebb precisa do Python, que não está instalado.
+echo Tokenebb needs Python, which is not installed.
 echo.
 where winget >nul 2>nul || goto manual
 set /p OK="Instalar o Python agora? / Install Python now? (S/Y = sim/yes) "

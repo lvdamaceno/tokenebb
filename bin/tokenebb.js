@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// O Tokentide é escrito em Python: este arquivo só acha o Python e repassa o comando.
+// O Tokenebb é escrito em Python: este arquivo só acha o Python e repassa o comando.
 const { spawnSync } = require('child_process');
 const path = require('path');
 
-const programa = path.join(__dirname, '..', 'tokentide.py');
+const programa = path.join(__dirname, '..', 'tokenebb.py');
 const candidatos = process.platform === 'win32'
   ? [['py', ['-3']], ['python', []]]
   : [['python3', []], ['python', []]];
@@ -15,5 +15,5 @@ for (const [nome, extra] of candidatos) {
     process.exit(r.status === null ? 1 : r.status);
   }
 }
-console.error('Tokentide needs Python 3.9+ / precisa do Python 3.9+: https://www.python.org/downloads/');
+console.error('Tokenebb needs Python 3.9+ / precisa do Python 3.9+: https://www.python.org/downloads/');
 process.exit(1);

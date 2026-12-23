@@ -20,12 +20,12 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest testes -v
-      - run: python tokentide.py json
+      - run: python tokenebb.py json
   menubar:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcrun swiftc -o "$RUNNER_TEMP/tokentide" menubar/Tokentide.swift
+      - run: xcrun swiftc -o "$RUNNER_TEMP/tokenebb" menubar/Tokenebb.swift
   bandeja-windows:
     runs-on: windows-latest
     steps:
@@ -33,11 +33,11 @@ jobs:
       - name: abre o ícone da bandeja e confere se continua vivo
         shell: powershell
         run: |
-          Start-Process python -ArgumentList 'tokentide.py','serve'
+          Start-Process python -ArgumentList 'tokenebb.py','serve'
           Start-Sleep 5
-          powershell -NoProfile -ExecutionPolicy Bypass -File menubar/windows/Tokentide.ps1 -Print
+          powershell -NoProfile -ExecutionPolicy Bypass -File menubar/windows/Tokenebb.ps1 -Print
           if ($LASTEXITCODE) { exit 1 }
-          $p = Start-Process powershell -PassThru -RedirectStandardError erro.txt -ArgumentList '-NoProfile','-STA','-ExecutionPolicy','Bypass','-File','menubar\windows\Tokentide.ps1'
+          $p = Start-Process powershell -PassThru -RedirectStandardError erro.txt -ArgumentList '-NoProfile','-STA','-ExecutionPolicy','Bypass','-File','menubar\windows\Tokenebb.ps1'
           Start-Sleep 20
           Get-Content erro.txt
           if ($p.HasExited -or (Get-Content erro.txt)) { exit 1 }
@@ -49,10 +49,10 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y xvfb dbus-x11 python3-gi gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1 libnotify-bin
       - name: abre o ícone da bandeja e confere se continua vivo
         run: |
-          /usr/bin/python3 tokentide.py serve & sleep 5
-          /usr/bin/python3 menubar/linux/tokentide_menu.py --print
+          /usr/bin/python3 tokenebb.py serve & sleep 5
+          /usr/bin/python3 menubar/linux/tokenebb_menu.py --print
           code=0
-          xvfb-run -a dbus-run-session -- timeout 20 /usr/bin/python3 menubar/linux/tokentide_menu.py 2>erro.txt || code=$?
+          xvfb-run -a dbus-run-session -- timeout 20 /usr/bin/python3 menubar/linux/tokenebb_menu.py 2>erro.txt || code=$?
           cat erro.txt
           test "$code" = 124   # 124 = seguia rodando quando o tempo acabou
           ! grep -q Traceback erro.txt
@@ -62,11 +62,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: instala com o mesmo comando de uma linha e confere o painel
         run: |
-          git archive --format=tar.gz --prefix=tokentide/ -o "$RUNNER_TEMP/t.tar.gz" HEAD
-          TOKENTIDE_ORIGEM="file://$RUNNER_TEMP/t.tar.gz" TOKENTIDE_SIM=1 bash < instalar.sh
+          git archive --format=tar.gz --prefix=tokenebb/ -o "$RUNNER_TEMP/t.tar.gz" HEAD
+          TOKENEBB_ORIGEM="file://$RUNNER_TEMP/t.tar.gz" TOKENEBB_SIM=1 bash < instalar.sh
           sleep 5
           curl -fsS http://127.0.0.1:8765/api
-          test -f ~/.config/autostart/tokentide-menu.desktop
+          test -f ~/.config/autostart/tokenebb-menu.desktop
   instalador-windows:
     runs-on: windows-latest
     steps:
@@ -74,8 +74,8 @@ jobs:
       - name: instala com o mesmo comando de uma linha e confere o painel
         shell: powershell
         run: |
-          git archive --format=zip --prefix=tokentide/ -o "$env:RUNNER_TEMP\t.zip" HEAD
-          $env:TOKENTIDE_ORIGEM = "$env:RUNNER_TEMP\t.zip"
+          git archive --format=zip --prefix=tokenebb/ -o "$env:RUNNER_TEMP\t.zip" HEAD
+          $env:TOKENEBB_ORIGEM = "$env:RUNNER_TEMP\t.zip"
           Get-Content instalar.ps1 -Raw | Invoke-Expression
           Start-Sleep 5
           Invoke-RestMethod http://127.0.0.1:8765/api

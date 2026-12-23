@@ -1,29 +1,29 @@
-"""Tokentide: limites de uso das suas IAs, no terminal e no navegador.
+"""Tokenebb: limites de uso das suas IAs, no terminal e no navegador.
 
-tokentide install [conta=pasta]   liga o painel, os avisos e a coleta
-tokentide uninstall    desfaz a instalação
-tokentide              mostra os limites agora
-tokentide watch        atualiza a tela a cada 15 s (Ctrl+C sai)
-tokentide json         saída para scripts
-tokentide test         manda uma notificação de teste
-tokentide lang pt|en   troca o idioma
-tokentide accounts     lista as IAs (● visível, ○ escondida)
-tokentide hide <id>    esconde uma IA
-tokentide show <id>    volta a mostrar
-tokentide pick [--id]  qual conta usar agora
-tokentide projects     quais projetos gastaram o limite da semana
-tokentide handoff [--from claude|codex]
+tokenebb install [conta=pasta]   liga o painel, os avisos e a coleta
+tokenebb uninstall    desfaz a instalação
+tokenebb              mostra os limites agora
+tokenebb watch        atualiza a tela a cada 15 s (Ctrl+C sai)
+tokenebb json         saída para scripts
+tokenebb test         manda uma notificação de teste
+tokenebb lang pt|en   troca o idioma
+tokenebb accounts     lista as IAs (● visível, ○ escondida)
+tokenebb hide <id>    esconde uma IA
+tokenebb show <id>    volta a mostrar
+tokenebb pick [--id]  qual conta usar agora
+tokenebb projects     quais projetos gastaram o limite da semana
+tokenebb handoff [--from claude|codex]
                        resume a sessão deste projeto para continuar em outra IA
-tokentide queue add <conta> "tarefa" [--edit]
+tokenebb queue add <conta> "tarefa" [--edit]
                        roda a tarefa neste diretório quando o limite voltar
-tokentide queue [list | log <id> | remove <id> | up <id>]
-tokentide report       relatório da semana
-tokentide budget <%|off>   orçamento semanal do projeto da pasta atual
-tokentide auto-handoff on|off   resumo pronto ao chegar a 90%
-tokentide phone on|off|test     avisos de limite no celular (ntfy.sh)
-tokentide github [on|off|now]   cartão de uso no seu perfil do GitHub
-tokentide breaks <min|off>      lembrete de pausa, água e alongamento (padrão: 50)
-tokentide serve        painel em http://127.0.0.1:8765, avisos e fila (o instalador já liga)
+tokenebb queue [list | log <id> | remove <id> | up <id>]
+tokenebb report       relatório da semana
+tokenebb budget <%|off>   orçamento semanal do projeto da pasta atual
+tokenebb auto-handoff on|off   resumo pronto ao chegar a 90%
+tokenebb phone on|off|test     avisos de limite no celular (ntfy.sh)
+tokenebb github [on|off|now]   cartão de uso no seu perfil do GitHub
+tokenebb breaks <min|off>      lembrete de pausa, água e alongamento (padrão: 50)
+tokenebb serve        painel em http://127.0.0.1:8765, avisos e fila (o instalador já liga)
 """
 import json
 import os
@@ -49,33 +49,33 @@ from textos import T
 PAGINA = Path(__file__).with_name("painel.html")
 CACHE = {"quando": 0, "projetos": {}}  # ler as sessões é caro: no máximo a cada 5 min
 
-AJUDA_EN = """Tokentide: your AI usage limits, in the terminal and the browser.
+AJUDA_EN = """Tokenebb: your AI usage limits, in the terminal and the browser.
 
-tokentide install [name=folder]   sets up dashboard, alerts and collection
-tokentide uninstall    undoes the setup
-tokentide              current limits
-tokentide watch        refreshes every 15 s (Ctrl+C quits)
-tokentide json         output for scripts
-tokentide test         sends a test notification
-tokentide lang pt|en   changes the language
-tokentide accounts     lists the AIs (● shown, ○ hidden)
-tokentide hide <id>    hides an AI
-tokentide show <id>    shows it again
-tokentide pick [--id]  which account to use now
-tokentide projects     which projects used up the weekly limit
-tokentide handoff [--from claude|codex]
+tokenebb install [name=folder]   sets up dashboard, alerts and collection
+tokenebb uninstall    undoes the setup
+tokenebb              current limits
+tokenebb watch        refreshes every 15 s (Ctrl+C quits)
+tokenebb json         output for scripts
+tokenebb test         sends a test notification
+tokenebb lang pt|en   changes the language
+tokenebb accounts     lists the AIs (● shown, ○ hidden)
+tokenebb hide <id>    hides an AI
+tokenebb show <id>    shows it again
+tokenebb pick [--id]  which account to use now
+tokenebb projects     which projects used up the weekly limit
+tokenebb handoff [--from claude|codex]
                        summarizes this project's session to continue in another AI
-tokentide queue add <account> "task" [--edit]
+tokenebb queue add <account> "task" [--edit]
                        runs the task in this folder when the limit is back
-tokentide queue [list | log <id> | remove <id>]
-tokentide queue up <id>   moves a task to the front
-tokentide report       weekly report
-tokentide budget <%|off>   weekly budget for the project in this folder
-tokentide auto-handoff on|off   summary ready at 90%
-tokentide phone on|off|test     limit alerts on your phone (ntfy.sh)
-tokentide github [on|off|now]   usage card on your GitHub profile
-tokentide breaks <min|off>      reminder to pause, drink water and stretch (default: 50)
-tokentide serve        dashboard, alerts and queue (the installer already starts it)"""
+tokenebb queue [list | log <id> | remove <id>]
+tokenebb queue up <id>   moves a task to the front
+tokenebb report       weekly report
+tokenebb budget <%|off>   weekly budget for the project in this folder
+tokenebb auto-handoff on|off   summary ready at 90%
+tokenebb phone on|off|test     limit alerts on your phone (ntfy.sh)
+tokenebb github [on|off|now]   usage card on your GitHub profile
+tokenebb breaks <min|off>      reminder to pause, drink water and stretch (default: 50)
+tokenebb serve        dashboard, alerts and queue (the installer already starts it)"""
 
 
 def ajuda():
@@ -189,7 +189,7 @@ class Painel(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # O cabeçalho próprio e o Origin impedem que outro site dispare a ação.
-        if (not self.local() or self.headers.get("X-Tokentide") != "1"
+        if (not self.local() or self.headers.get("X-Tokenebb") != "1"
                 or self.headers.get("Origin") != "http://" + self.headers.get("Host")):
             return self.send_error(403)
         if self.path not in ACOES:
@@ -199,7 +199,7 @@ class Painel(BaseHTTPRequestHandler):
             pedido = json.loads(self.rfile.read(tamanho).decode("utf-8"))
             resposta = ACOES[self.path](pedido)
         except PermissionError:
-            resposta = {"erro": T("O sistema bloqueou o acesso à pasta. Libere o Python em Ajustes > Privacidade > Arquivos e Pastas, ou rode `tokentide handoff` nela.")}
+            resposta = {"erro": T("O sistema bloqueou o acesso à pasta. Libere o Python em Ajustes > Privacidade > Arquivos e Pastas, ou rode `tokenebb handoff` nela.")}
         except (OSError, ValueError, KeyError, TypeError) as erro:
             resposta = {"erro": str(erro)}
         self.responder("application/json", json.dumps(resposta).encode("utf-8"))
@@ -209,8 +209,8 @@ class Painel(BaseHTTPRequestHandler):
             return self.send_error(403)
         self.path = self.path.split("?")[0]
         if self.path == "/api/menu":
-            autorizado = self.headers.get("X-Tokentide-Menu") == "1"
-            entregar = avisos.consulta_do_menu(autorizado) if "X-Tokentide-Menu" in self.headers else []
+            autorizado = self.headers.get("X-Tokenebb-Menu") == "1"
+            entregar = avisos.consulta_do_menu(autorizado) if "X-Tokenebb-Menu" in self.headers else []
             self.json({"avisos": entregar})
         elif self.path == "/":
             self.responder("text/html", pagina())
@@ -315,7 +315,7 @@ def comando_fila(args):
         resto = [a for a in args[1:] if a != "--edit"]
         contas = {c["id"]: c for c in fontes.todas(com_ocultas=True)}
         if len(resto) != 2 or resto[0] not in contas:
-            sys.exit(T('Uso: tokentide queue add <%s> "tarefa" [--edit]') % "|".join(contas))
+            sys.exit(T('Uso: tokenebb queue add <%s> "tarefa" [--edit]') % "|".join(contas))
         try:
             t = fila.adicionar(contas[resto[0]], resto[1], os.getcwd(), editar)
         except ValueError as erro:
@@ -357,7 +357,7 @@ def main():
     elif comando in ("show", "hide"):
         ids = [c["id"] for c in fontes.todas(com_ocultas=True)]
         if len(sys.argv) != 3 or sys.argv[2] not in ids:
-            sys.exit(T("Uso: tokentide show|hide <%s>") % "|".join(ids))
+            sys.exit(T("Uso: tokenebb show|hide <%s>") % "|".join(ids))
         fontes.mostrar(sys.argv[2], comando == "show")
     elif comando == "report":
         contas = fontes.todas()
@@ -378,18 +378,18 @@ def main():
         else:
             comum.DADOS.mkdir(parents=True, exist_ok=True)
             perfil.PREVIA.write_text(perfil.cartao(perfil.numeros()), encoding="utf-8")
-            print(T("Prévia em %s. Para publicar no seu perfil: tokentide github on") % perfil.PREVIA)
+            print(T("Prévia em %s. Para publicar no seu perfil: tokenebb github on") % perfil.PREVIA)
     elif comando == "budget":
         if len(sys.argv) != 3 or not (sys.argv[2] == "off" or sys.argv[2].isdigit()):
-            sys.exit(T("Uso: tokentide budget <%|off>  (na pasta do projeto)"))
+            sys.exit(T("Uso: tokenebb budget <%|off>  (na pasta do projeto)"))
         extras.definir_orcamento(os.getcwd(), 0 if sys.argv[2] == "off" else int(sys.argv[2]))
     elif comando == "auto-handoff":
         if sys.argv[2:] not in (["on"], ["off"]):
-            sys.exit(T("Uso: tokentide %s on|off") % comando)
+            sys.exit(T("Uso: tokenebb %s on|off") % comando)
         mudar_ajustes({"bastao_auto": sys.argv[2] == "on"})
     elif comando == "breaks":
         if len(sys.argv) != 3 or not (sys.argv[2] == "off" or sys.argv[2].isdigit()):
-            sys.exit(T("Uso: tokentide breaks <minutos|off>"))
+            sys.exit(T("Uso: tokenebb breaks <minutos|off>"))
         extras.definir_pausa(0 if sys.argv[2] == "off" else int(sys.argv[2]))
     elif comando == "phone":
         acao = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -399,16 +399,16 @@ def main():
         elif acao == "off":
             extras.celular(False)
         elif acao == "test":
-            if not extras.mandar_para_celular("Tokentide", T("Notificações funcionando.")):
-                sys.exit(T("Não consegui enviar. Ligue antes com: tokentide phone on"))
+            if not extras.mandar_para_celular("Tokenebb", T("Notificações funcionando.")):
+                sys.exit(T("Não consegui enviar. Ligue antes com: tokenebb phone on"))
         else:
-            sys.exit(T("Uso: tokentide %s on|off") % "phone" + "|test")
+            sys.exit(T("Uso: tokenebb %s on|off") % "phone" + "|test")
     elif comando == "watch":
         terminal.acompanhar()
     elif comando == "json":
         print(json.dumps({"contas": fontes.todas()}, ensure_ascii=False, indent=2))
     elif comando == "test":
-        avisos.notificar("Tokentide", T("Notificações funcionando."))
+        avisos.notificar("Tokenebb", T("Notificações funcionando."))
     elif comando == "pick":
         contas = fontes.todas()
         if "--id" in sys.argv:
@@ -436,13 +436,13 @@ def main():
         instalar.main(["--remover"] if comando == "uninstall" else sys.argv[2:])
     elif comando == "lang":
         if sys.argv[2:] not in (["pt"], ["en"]):
-            sys.exit(T("Uso: tokentide lang pt|en"))
+            sys.exit(T("Uso: tokenebb lang pt|en"))
         textos.definir(sys.argv[2])
     elif comando == "serve":
         servidor = ThreadingHTTPServer(("127.0.0.1", comum.PORTA), Painel)
         threading.Thread(target=vigiar, daemon=True).start()
         threading.Thread(target=fila.vigiar, daemon=True).start()
-        print(T("Tokentide em %s") % ("http://127.0.0.1:%d" % comum.PORTA))
+        print(T("Tokenebb em %s") % ("http://127.0.0.1:%d" % comum.PORTA))
         servidor.serve_forever()
     else:
         sys.exit(ajuda())

@@ -76,7 +76,7 @@ def claude():
 
 
 def externas(pasta=None):
-    """Outras IAs: um JSON por conta em ~/.tokentide/provedores (ver PROVEDORES.md).
+    """Outras IAs: um JSON por conta em ~/.tokenebb/provedores (ver PROVEDORES.md).
     Arquivo inválido é ignorado, sem derrubar o resto."""
     saida = []
     for arquivo in sorted((pasta or comum.PROVEDORES).glob("*.json")):

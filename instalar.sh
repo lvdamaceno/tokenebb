@@ -1,6 +1,6 @@
 #!/bin/bash
-# Instalador do Tokentide para macOS e Linux:
-#   curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash
+# Instalador do Tokenebb para macOS e Linux:
+#   curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokenebb/main/instalar.sh | bash
 # Tudo fica numa função: um download cortado pela metade não executa nada.
 set -euo pipefail
 
@@ -51,7 +51,7 @@ preparar_linux() {
     return 0
   fi
 
-  local resposta="${TOKENTIDE_SIM:+s}"
+  local resposta="${TOKENEBB_SIM:+s}"
   dizer "Para o ícone na bandeja preciso instalar: sudo $pacotes" "For the tray icon I need to install: sudo $pacotes"
   if [ -z "$resposta" ] && (: </dev/tty) 2>/dev/null; then
     dizer "Instalar agora? (s/N)" "Install now? (y/N)"
@@ -64,26 +64,26 @@ preparar_linux() {
 }
 
 main() {
-  local origem="${TOKENTIDE_ORIGEM:-https://github.com/lvdamaceno/tokentide/archive/refs/heads/main.tar.gz}"
-  local destino="$HOME/.tokentide/fonte"
+  local origem="${TOKENEBB_ORIGEM:-https://github.com/lvdamaceno/tokenebb/archive/refs/heads/main.tar.gz}"
+  local destino="$HOME/.tokenebb/fonte"
 
   case "$(uname)" in
     Darwin) preparar_mac ;;
     Linux) preparar_linux ;;
-    *) echo "macOS / Linux only. Windows: see https://github.com/lvdamaceno/tokentide"; exit 1 ;;
+    *) echo "macOS / Linux only. Windows: see https://github.com/lvdamaceno/tokenebb"; exit 1 ;;
   esac
   command -v python3 >/dev/null 2>&1 || { dizer "Instale o Python 3.9 ou mais novo e rode de novo." "Install Python 3.9 or newer and run again."; exit 1; }
 
-  dizer "Baixando o Tokentide…" "Downloading Tokentide…"
+  dizer "Baixando o Tokenebb…" "Downloading Tokenebb…"
   local temp
   temp="$(mktemp -d)"
-  curl -fsSL "$origem" -o "$temp/tokentide.tar.gz"
+  curl -fsSL "$origem" -o "$temp/tokenebb.tar.gz"
   rm -rf "$destino"
   mkdir -p "$destino"
-  tar -xzf "$temp/tokentide.tar.gz" -C "$destino" --strip-components 1
+  tar -xzf "$temp/tokenebb.tar.gz" -C "$destino" --strip-components 1
   rm -rf "$temp"
 
-  [ -z "${TOKENTIDE_SO_BAIXAR:-}" ] || return 0
+  [ -z "${TOKENEBB_SO_BAIXAR:-}" ] || return 0
   python3 "$destino/instalar.py"
   if command -v open >/dev/null 2>&1 && [ "$(uname)" = "Darwin" ]; then
     open "http://127.0.0.1:8765"
@@ -92,8 +92,8 @@ main() {
   fi
   dizer "Pronto! Painel em http://127.0.0.1:8765. Mande uma mensagem no Claude Code ou no Codex para os números aparecerem." \
         "Done! Dashboard at http://127.0.0.1:8765. Send a message in Claude Code or Codex for the numbers to show up."
-  dizer "Para remover: python3 ~/.tokentide/fonte/instalar.py --remover" \
-        "To uninstall: python3 ~/.tokentide/fonte/instalar.py --remover"
+  dizer "Para remover: python3 ~/.tokenebb/fonte/instalar.py --remover" \
+        "To uninstall: python3 ~/.tokenebb/fonte/instalar.py --remover"
 }
 
 main "$@"

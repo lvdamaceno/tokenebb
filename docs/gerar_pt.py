@@ -6,11 +6,11 @@ import re
 from pathlib import Path
 
 DOCS = Path(__file__).parent
-BASE = "https://lvdamaceno.github.io/tokentide/"
+BASE = "https://lvdamaceno.github.io/tokenebb/"
 TROCAS = [
     ('aria-label="Dark theme"', 'aria-label="Tema escuro"'),
     ('<html lang="en">', '<html lang="pt-BR">'),
-    ("Tokentide: Claude Code and Codex usage limit tracker", "Tokentide: monitor de limites do Claude Code e do Codex"),
+    ("Tokenebb: Claude Code and Codex usage limit tracker", "Tokenebb: monitor de limites do Claude Code e do Codex"),
     ('content="Free, open source tracker for Claude Code and Codex usage limits: 5-hour and weekly reset times, alerts, AI handoff, dashboard, CLI and Mac menu bar."',
      'content="Monitor grátis e de código aberto dos limites do Claude Code e do Codex: renovação de 5 horas e semanal, avisos, passagem entre IAs, painel, terminal e Mac."'),
     ('content="Both AI limits in one place, with reset alerts, handoff and a reset queue. Free and open source."',

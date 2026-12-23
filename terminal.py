@@ -30,7 +30,7 @@ def tela(contas, cor=None, agora=None):
 
     linhas = []
     if not contas:
-        return T("Nenhuma conta ainda. Use o Claude Code ou o Codex uma vez e rode: tokentide install")
+        return T("Nenhuma conta ainda. Use o Claude Code ou o Codex uma vez e rode: tokenebb install")
     for conta in contas:
         linhas.append(pintar("1", conta["nome"]))
         if not conta["janelas"]:
@@ -86,35 +86,35 @@ def projetos(contas):
 # Aba "Comandos" do painel. (comando, o que faz)
 COMANDOS = [
     ("Ver limites", [
-        ("tokentide", "Limites de todas as contas e qual usar agora"),
-        ("tokentide watch", "Atualiza a tela a cada 15 segundos (Ctrl+C sai)"),
-        ("tokentide json", "Os limites em JSON, para scripts"),
-        ("tokentide pick", "Qual conta usar agora"),
-        ("tokentide pick --id", "Só o identificador da conta, para scripts"),
-        ("tokentide projects", "Quais projetos gastaram o limite da semana")]),
+        ("tokenebb", "Limites de todas as contas e qual usar agora"),
+        ("tokenebb watch", "Atualiza a tela a cada 15 segundos (Ctrl+C sai)"),
+        ("tokenebb json", "Os limites em JSON, para scripts"),
+        ("tokenebb pick", "Qual conta usar agora"),
+        ("tokenebb pick --id", "Só o identificador da conta, para scripts"),
+        ("tokenebb projects", "Quais projetos gastaram o limite da semana")]),
     ("Passar o bastão", [
-        ("tokentide handoff", "Resume a sessão mais recente da pasta atual"),
-        ("tokentide handoff --from claude", "Força o resumo da sessão do Claude"),
-        ("tokentide handoff --from codex", "Força o resumo da sessão do Codex")]),
+        ("tokenebb handoff", "Resume a sessão mais recente da pasta atual"),
+        ("tokenebb handoff --from claude", "Força o resumo da sessão do Claude"),
+        ("tokenebb handoff --from codex", "Força o resumo da sessão do Codex")]),
     ("Fila da renovação", [
-        ('tokentide queue add codex "tarefa"', "Roda na pasta atual quando o limite voltar, só lendo"),
-        ('tokentide queue add codex "tarefa" --edit', "O mesmo, podendo alterar arquivos"),
-        ("tokentide queue", "Lista as tarefas"),
-        ("tokentide queue log <id>", "Mostra o que a IA respondeu"),
-        ("tokentide queue remove <id>", "Tira a tarefa da fila")]),
+        ('tokenebb queue add codex "tarefa"', "Roda na pasta atual quando o limite voltar, só lendo"),
+        ('tokenebb queue add codex "tarefa" --edit', "O mesmo, podendo alterar arquivos"),
+        ("tokenebb queue", "Lista as tarefas"),
+        ("tokenebb queue log <id>", "Mostra o que a IA respondeu"),
+        ("tokenebb queue remove <id>", "Tira a tarefa da fila")]),
     ("Sistema", [
-        ("tokentide lang en", "Troca o idioma"),
-        ("tokentide report", "Relatório da semana"),
-        ("tokentide budget 30", "Este projeto pode usar até 30% da semana"),
-        ("tokentide auto-handoff on", "Deixa o resumo pronto quando o limite chega a 90%"),
-        ("tokentide phone on", "Avisos de limite no celular, pelo ntfy.sh"),
-        ("tokentide github on", "Mostra um cartão de uso no seu perfil do GitHub"),
-        ("tokentide breaks 50", "Lembra de fazer pausa e beber água a cada 50 min de uso"),
-        ("tokentide accounts", "Lista as IAs e quais estão escondidas"),
-        ("tokentide hide codex", "Esconde uma IA do painel, dos menus e dos avisos"),
-        ("tokentide show codex", "Volta a mostrar"),
-        ("tokentide test", "Manda uma notificação de teste"),
-        ("tokentide serve", "Liga o painel à mão (o instalador já deixa ligado)"),
+        ("tokenebb lang en", "Troca o idioma"),
+        ("tokenebb report", "Relatório da semana"),
+        ("tokenebb budget 30", "Este projeto pode usar até 30% da semana"),
+        ("tokenebb auto-handoff on", "Deixa o resumo pronto quando o limite chega a 90%"),
+        ("tokenebb phone on", "Avisos de limite no celular, pelo ntfy.sh"),
+        ("tokenebb github on", "Mostra um cartão de uso no seu perfil do GitHub"),
+        ("tokenebb breaks 50", "Lembra de fazer pausa e beber água a cada 50 min de uso"),
+        ("tokenebb accounts", "Lista as IAs e quais estão escondidas"),
+        ("tokenebb hide codex", "Esconde uma IA do painel, dos menus e dos avisos"),
+        ("tokenebb show codex", "Volta a mostrar"),
+        ("tokenebb test", "Manda uma notificação de teste"),
+        ("tokenebb serve", "Liga o painel à mão (o instalador já deixa ligado)"),
         ("python3 instalar.py", "Instala ou atualiza, na pasta do projeto"),
         ("python3 instalar.py --remover", "Desinstala, mantendo os dados")]),
 ]

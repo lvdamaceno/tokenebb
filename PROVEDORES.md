@@ -1,10 +1,10 @@
 # Outras IAs / Other AI providers
 
 Claude Code e Codex são lidos automaticamente. Para mostrar outra IA, grave um JSON
-em `~/.tokentide/provedores/<id>.json` (`<id>`: letras minúsculas, números e hífen).
+em `~/.tokenebb/provedores/<id>.json` (`<id>`: letras minúsculas, números e hífen).
 
 Claude Code and Codex are read automatically. To show another AI, write a JSON file
-to `~/.tokentide/provedores/<id>.json` (`<id>`: lowercase letters, digits, hyphens).
+to `~/.tokenebb/provedores/<id>.json` (`<id>`: lowercase letters, digits, hyphens).
 
 ```json
 {
@@ -31,6 +31,6 @@ bastão, fila e "Para onde foi" continuam só no Claude Code e no Codex.
 It shows up in the dashboard, terminal, menus, alerts and "Use now". Handoff, queue
 and usage-by-project remain Claude Code and Codex only.
 
-Quem coleta os números é o seu script: o Tokentide só lê o arquivo. Nunca grave
-chaves ou senhas nele. / Your script collects the numbers; Tokentide only reads the
+Quem coleta os números é o seu script: o Tokenebb só lê o arquivo. Nunca grave
+chaves ou senhas nele. / Your script collects the numbers; Tokenebb only reads the
 file. Never put keys or passwords in it.

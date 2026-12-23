@@ -3,5 +3,5 @@ __pycache__/
 .DS_Store
 # anotações locais e resumos de sessão podem conter dados pessoais
 HANDOFF.md
-TOKENTIDE_HANDOFF.md
+TOKENEBB_HANDOFF.md
 logos/

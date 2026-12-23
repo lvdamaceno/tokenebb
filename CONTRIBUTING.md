@@ -9,5 +9,5 @@ and Windows is especially useful right now.
   (a test fails if it is missing).
 - Run tests with `python3 -m unittest testes`, then `python3 instalar.py` to try
   your changes.
-- Never attach session files or `TOKENTIDE_HANDOFF.md` to an issue: they contain
+- Never attach session files or `TOKENEBB_HANDOFF.md` to an issue: they contain
   your conversations.

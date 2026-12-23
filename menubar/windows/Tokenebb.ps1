@@ -1,13 +1,13 @@
-﻿# Tokentide na bandeja do Windows. Lê o mesmo servidor local do painel.
+﻿# Tokenebb na bandeja do Windows. Lê o mesmo servidor local do painel.
 param([switch]$Print)
 $ErrorActionPreference = 'Stop'
 $painel = 'http://127.0.0.1:8765'
-$prefs = Join-Path $HOME '.tokentide\bandeja.txt'
+$prefs = Join-Path $HOME '.tokenebb\bandeja.txt'
 
 function Buscar($caminho, $menu) {
     $web = New-Object System.Net.WebClient
     $web.Encoding = [System.Text.Encoding]::UTF8
-    if ($menu) { $web.Headers.Add('X-Tokentide-Menu', '1') }
+    if ($menu) { $web.Headers.Add('X-Tokenebb-Menu', '1') }
     try { $web.DownloadString($painel + $caminho) | ConvertFrom-Json } finally { $web.Dispose() }
 }
 function Tr($pt, $en) { if ($script:dados -and $script:dados.idioma -eq 'en') { $en } else { $pt } }
@@ -39,7 +39,7 @@ if ($Print) {  # para conferir sem a interface
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $unico = $false
-$trava = New-Object System.Threading.Mutex($true, 'TokentideBandeja', [ref]$unico)
+$trava = New-Object System.Threading.Mutex($true, 'TokenebbBandeja', [ref]$unico)
 if (-not $unico) { return }  # já está aberto
 
 function Estilo { if (Test-Path $prefs) { (Get-Content $prefs -Raw).Trim() } else { 'numero' } }
@@ -65,7 +65,7 @@ function Icone($numero) {
     $cabo
 }
 
-Add-Type -Namespace Tokentide -Name Nativo -MemberDefinition '[DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr h);'
+Add-Type -Namespace Tokenebb -Name Nativo -MemberDefinition '[DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr h);'
 $bandeja = New-Object System.Windows.Forms.NotifyIcon
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $bandeja.ContextMenuStrip = $menu
@@ -84,9 +84,9 @@ function Atualizar {
     $numero = if ((Estilo) -eq 'numero' -and $com) { ($com | ForEach-Object { Menor $_ } | Measure-Object -Minimum).Minimum } else { $null }
     $novo = Icone $numero
     $bandeja.Icon = [System.Drawing.Icon]::FromHandle($novo)
-    if ($script:cabo -ne [IntPtr]::Zero) { [void][Tokentide.Nativo]::DestroyIcon($script:cabo) }
+    if ($script:cabo -ne [IntPtr]::Zero) { [void][Tokenebb.Nativo]::DestroyIcon($script:cabo) }
     $script:cabo = $novo
-    $dica = 'Tokentide ' + (($com | ForEach-Object { '{0} {1}%' -f $(if ($_.externa) { $_.nome } else { $_.id -replace '^claude-', '' -replace '^codex$', 'GPT' }), (Menor $_) }) -join ' - ')
+    $dica = 'Tokenebb ' + (($com | ForEach-Object { '{0} {1}%' -f $(if ($_.externa) { $_.nome } else { $_.id -replace '^claude-', '' -replace '^codex$', 'GPT' }), (Menor $_) }) -join ' - ')
     $bandeja.Text = $dica.Substring(0, [Math]::Min(63, $dica.Length))  # limite do Windows
     Montar
 }
@@ -103,7 +103,7 @@ function Montar {
             Linhas $c | ForEach-Object { [void](Item $menu.Items "    $_") }
         }
     } else {
-        [void](Item $menu.Items 'O serviço do Tokentide não está respondendo / service not responding')
+        [void](Item $menu.Items 'O serviço do Tokenebb não está respondendo / service not responding')
     }
     [void]$menu.Items.Add('-')
     $aparencia = Item $menu.Items (Tr 'Aparência do ícone' 'Icon appearance') { }

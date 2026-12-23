@@ -22,7 +22,7 @@ Add-Type -AssemblyName System.Windows.Forms
 $n = New-Object System.Windows.Forms.NotifyIcon
 $n.Icon = [System.Drawing.SystemIcons]::Information
 $n.Visible = $true
-$n.ShowBalloonTip(10000, $env:TOKENTIDE_TITULO, $env:TOKENTIDE_TEXTO, 'Info')
+$n.ShowBalloonTip(10000, $env:TOKENEBB_TITULO, $env:TOKENEBB_TEXTO, 'Info')
 Start-Sleep -Seconds 10
 $n.Dispose()
 """
@@ -64,7 +64,7 @@ def notificar_pelo_sistema(titulo, texto):
         if sys.platform == "darwin":
             subprocess.run(["osascript", "-e", APPLESCRIPT, titulo, texto], timeout=30)
         elif os.name == "nt":
-            env = dict(os.environ, TOKENTIDE_TITULO=titulo, TOKENTIDE_TEXTO=texto)
+            env = dict(os.environ, TOKENEBB_TITULO=titulo, TOKENEBB_TEXTO=texto)
             subprocess.run(["powershell", "-NoProfile", "-Command", POWERSHELL],
                            env=env, timeout=30, creationflags=0x08000000)
         elif shutil.which("notify-send"):

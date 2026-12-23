@@ -1,8 +1,8 @@
-"""Instala (ou remove) o Tokentide.
+"""Instala (ou remove) o Tokenebb.
 
 python instalar.py work=~/.claude-work home=~/.claude-home
 python instalar.py                 detecta as contas (ou mantém as já configuradas)
-python instalar.py --remover       desfaz tudo (mantém os dados em ~/.tokentide)
+python instalar.py --remover       desfaz tudo (mantém os dados em ~/.tokenebb)
 """
 import os
 import plistlib
@@ -18,19 +18,19 @@ import fontes
 import textos
 from textos import T
 
-ARQUIVOS = ["textos.py", "comum.py", "coletor.py", "fontes.py", "avisos.py", "tokentide.py", "terminal.py", "escolha.py", "sessoes.py", "fila.py", "painel.html", "instalar.py", "menubar/Tokentide.swift", "menubar/Tokentide.icns", "menubar/windows/Tokentide.ps1", "menubar/linux/tokentide_menu.py", "menubar/linux/logo.svg", "consumo.py", "extras.py", "perfil.py"]
-ROTULO = "io.github.tokentide"
+ARQUIVOS = ["textos.py", "comum.py", "coletor.py", "fontes.py", "avisos.py", "tokenebb.py", "terminal.py", "escolha.py", "sessoes.py", "fila.py", "painel.html", "instalar.py", "menubar/Tokenebb.swift", "menubar/Tokenebb.icns", "menubar/windows/Tokenebb.ps1", "menubar/linux/tokenebb_menu.py", "menubar/linux/logo.svg", "consumo.py", "extras.py", "perfil.py"]
+ROTULO = "io.github.tokenebb"
 PLIST = Path.home() / "Library" / "LaunchAgents" / (ROTULO + ".plist")
-LINUX = Path.home() / ".config" / "autostart" / "tokentide.desktop"
-LINUX_MENU = Path.home() / ".config" / "autostart" / "tokentide-menu.desktop"
-WINDOWS = Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup/tokentide.vbs"
-WINDOWS_MENU = WINDOWS.with_name("tokentide-menu.vbs")
+LINUX = Path.home() / ".config" / "autostart" / "tokenebb.desktop"
+LINUX_MENU = Path.home() / ".config" / "autostart" / "tokenebb-menu.desktop"
+WINDOWS = Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup/tokenebb.vbs"
+WINDOWS_MENU = WINDOWS.with_name("tokenebb-menu.vbs")
 
 
 ROTULO_MENU = ROTULO + ".menu"
 PLIST_MENU = PLIST.with_name(ROTULO_MENU + ".plist")
-APP_MENU = Path.home() / "Applications" / "Tokentide.app"
-ATALHO = Path.home() / ".local" / "bin" / "tokentide"
+APP_MENU = Path.home() / "Applications" / "Tokenebb.app"
+ATALHO = Path.home() / ".local" / "bin" / "tokenebb"
 
 
 def detectar_contas(casa):
@@ -70,7 +70,7 @@ def ligar_conta(conta, info):
     atual = settings.get("statusLine")
     if not atual or "coletor.py" not in atual.get("command", ""):
         info["barra_original"] = atual
-        copia = arquivo.with_name("settings.json.before-tokentide")
+        copia = arquivo.with_name("settings.json.before-tokenebb")
         if arquivo.exists() and not copia.exists():
             shutil.copy2(str(arquivo), str(copia))
     settings["statusLine"] = dict(info.get("barra_original") or {},
@@ -91,7 +91,7 @@ def desligar_conta(info):
 
 
 def iniciar_com_o_sistema():
-    programa = str(comum.APP / "tokentide.py")
+    programa = str(comum.APP / "tokenebb.py")
     if sys.platform == "darwin":
         PLIST.parent.mkdir(parents=True, exist_ok=True)
         with open(PLIST, "wb") as f:
@@ -108,40 +108,40 @@ def iniciar_com_o_sistema():
         subprocess.Popen([str(pythonw), programa, "serve"])
     else:
         LINUX.parent.mkdir(parents=True, exist_ok=True)
-        LINUX.write_text('[Desktop Entry]\nType=Application\nName=Tokentide\nExec="%s" "%s" serve\n'
+        LINUX.write_text('[Desktop Entry]\nType=Application\nName=Tokenebb\nExec="%s" "%s" serve\n'
                          % (python_estavel(), programa), encoding="utf-8")
         subprocess.Popen([python_estavel(), programa, "serve"], start_new_session=True)
 
 
 def criar_atalho():
-    """Comando `tokentide` no terminal (macOS/Linux). Não sobrescreve arquivo alheio."""
+    """Comando `tokenebb` no terminal (macOS/Linux). Não sobrescreve arquivo alheio."""
     if os.name == "nt":
         return
     if ATALHO.exists() and str(comum.APP) not in ATALHO.read_text(encoding="utf-8", errors="ignore"):
         print(T("Já existe outro %s; atalho não criado.") % ATALHO)
         return
     ATALHO.parent.mkdir(parents=True, exist_ok=True)
-    ATALHO.write_text('#!/bin/sh\nexec "%s" "%s" "$@"\n' % (python_estavel(), comum.APP / "tokentide.py"))
+    ATALHO.write_text('#!/bin/sh\nexec "%s" "%s" "$@"\n' % (python_estavel(), comum.APP / "tokenebb.py"))
     ATALHO.chmod(0o755)
 
 
 def instalar_bandeja():
     """Ícone na bandeja: PowerShell no Windows, GTK + AppIndicator no Linux."""
     if os.name == "nt":
-        script = comum.APP / "menubar" / "windows" / "Tokentide.ps1"
+        script = comum.APP / "menubar" / "windows" / "Tokenebb.ps1"
         linha = 'powershell -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File ""%s""' % script
         WINDOWS_MENU.write_text('CreateObject("WScript.Shell").Run "%s", 0\n' % linha, encoding="utf-16")
         subprocess.Popen(["wscript", str(WINDOWS_MENU)])
         return
-    script = comum.APP / "menubar" / "linux" / "tokentide_menu.py"
+    script = comum.APP / "menubar" / "linux" / "tokenebb_menu.py"
     pronto = subprocess.run([python_estavel(), "-c", "import sys; sys.path.insert(0, sys.argv[1]); "
-                             "import tokentide_menu; tokentide_menu.carregar_gtk()", str(script.parent)],
+                             "import tokenebb_menu; tokenebb_menu.carregar_gtk()", str(script.parent)],
                             capture_output=True)
     if pronto.returncode:
         print(T("Ícone da bandeja não instalado. No Ubuntu/Debian: sudo apt install python3-gi gir1.2-ayatanaappindicator3-0.1 libnotify-bin"))
         return
     LINUX_MENU.parent.mkdir(parents=True, exist_ok=True)
-    LINUX_MENU.write_text('[Desktop Entry]\nType=Application\nName=Tokentide Tray\nExec="%s" "%s"\n'
+    LINUX_MENU.write_text('[Desktop Entry]\nType=Application\nName=Tokenebb Tray\nExec="%s" "%s"\n'
                           % (python_estavel(), script), encoding="utf-8")
     subprocess.Popen([python_estavel(), str(script)], start_new_session=True)
 
@@ -154,17 +154,17 @@ def instalar_menu():
         print(T("Sem o Swift: app de menu não instalado (rode `xcode-select --install`)."))
         return
     conteudo = APP_MENU / "Contents"
-    programa = conteudo / "MacOS" / "Tokentide"
+    programa = conteudo / "MacOS" / "Tokenebb"
     programa.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["launchctl", "bootout", "gui/%d/%s" % (os.getuid(), ROTULO_MENU)], capture_output=True)
-    fonte = Path(__file__).resolve().parent / "menubar" / "Tokentide.swift"
+    fonte = Path(__file__).resolve().parent / "menubar" / "Tokenebb.swift"
     subprocess.run(["xcrun", "swiftc", "-O", "-o", str(programa), str(fonte)], check=True)
     recursos = conteudo / "Resources"
     recursos.mkdir(exist_ok=True)
-    shutil.copy2(str(fonte.with_name("Tokentide.icns")), str(recursos / "Tokentide.icns"))
+    shutil.copy2(str(fonte.with_name("Tokenebb.icns")), str(recursos / "Tokenebb.icns"))
     with open(conteudo / "Info.plist", "wb") as f:
-        plistlib.dump({"CFBundleName": "Tokentide", "CFBundleIdentifier": ROTULO_MENU,
-                       "CFBundleExecutable": "Tokentide", "CFBundleIconFile": "Tokentide", "CFBundlePackageType": "APPL",
+        plistlib.dump({"CFBundleName": "Tokenebb", "CFBundleIdentifier": ROTULO_MENU,
+                       "CFBundleExecutable": "Tokenebb", "CFBundleIconFile": "Tokenebb", "CFBundlePackageType": "APPL",
                        "LSUIElement": True,
                        "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True}}, f)
     subprocess.run(["codesign", "--force", "--sign", "-", str(APP_MENU)], check=True, capture_output=True)
@@ -197,10 +197,37 @@ def remover():
     print(T("Removido. Se o painel ainda estiver aberto no Windows/Linux, ele fecha ao reiniciar."))
 
 
+def migrar(casa=None, sistema=sys.platform):
+    """O projeto se chamava Tokentide: desliga a instalação antiga e leva os dados junto."""
+    casa = casa or Path.home()
+    antigo = casa / ".tokentide"
+    if comum.DADOS != casa / ".tokenebb" or comum.DADOS.exists() or not antigo.is_dir():
+        return False
+    agentes = casa / "Library" / "LaunchAgents"
+    autostart = casa / ".config" / "autostart"
+    for rotulo in ("io.github.tokentide", "io.github.tokentide.menu"):
+        arquivo = agentes / (rotulo + ".plist")
+        if sistema == "darwin" and arquivo.is_file():
+            subprocess.run(["launchctl", "bootout", "gui/%d/%s" % (os.getuid(), rotulo)], capture_output=True)
+            arquivo.unlink()
+    for arquivo in (autostart / "tokentide.desktop", autostart / "tokentide-menu.desktop",
+                    WINDOWS.with_name("tokentide.vbs"), WINDOWS.with_name("tokentide-menu.vbs")):
+        if arquivo.is_file():
+            arquivo.unlink()
+    atalho = casa / ".local" / "bin" / "tokentide"
+    if atalho.is_file() and str(antigo) in atalho.read_text(encoding="utf-8", errors="ignore"):
+        atalho.unlink()
+    shutil.rmtree(str(casa / "Applications" / "Tokentide.app"), ignore_errors=True)
+    antigo.rename(comum.DADOS)
+    shutil.rmtree(str(comum.APP), ignore_errors=True)  # a cópia antiga do programa
+    return True
+
+
 def main(args=None):
     args = sys.argv[1:] if args is None else args
     if "--remover" in args:
         return remover()
+    migrar()
     if "idioma" not in comum.ler(comum.CONFIG):
         textos.definir(textos.detectar())
     contas = comum.ler(comum.CONFIG).get("contas", {})

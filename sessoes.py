@@ -11,7 +11,7 @@ import comum
 from textos import T
 import fontes
 
-SAIDA = "TOKENTIDE_HANDOFF.md"
+SAIDA = "TOKENEBB_HANDOFF.md"
 SEGREDOS = re.compile(
     r"(sk-[A-Za-z0-9_\-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{30,}"
     r"|eyJ[\w\-]{10,}\.[\w\-]{10,}\.[\w\-]{10,}|(?<=://)[^/\s:@]+:[^/\s@]+(?=@)"

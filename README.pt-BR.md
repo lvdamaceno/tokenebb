@@ -1,13 +1,13 @@
 <img src="docs/logo.svg" width="88" alt="">
 
-# Tokentide
+# Tokenebb
 
 [![Sponsor](https://img.shields.io/badge/%E2%99%A5-Apoiar-6d32d9?style=for-the-badge)](https://github.com/sponsors/lvdamaceno)
 
 **A maré dos seus limites de IA.** Veja os limites do Claude Code e do Codex em um
 só lugar, saiba quando renovam e passe o trabalho para a IA que ainda tem folga.
 
-🇺🇸 [**Read in English**](README.md) · **Português** · [Site](https://lvdamaceno.github.io/tokentide/pt/)
+🇺🇸 [**Read in English**](README.md) · **Português** · [Site](https://lvdamaceno.github.io/tokenebb/pt/)
 
 - [Funções](#funções) · [Requisitos](#requisitos) · [Instalar](#instalar)
 - [Painel](#painel) · [Barra de menu](#barra-de-menu-macos) · [Terminal](#terminal)
@@ -39,7 +39,7 @@ Dá para encaixar outras IAs com um pequeno arquivo JSON: veja [PROVEDORES.md](P
 | Gemini CLI, Copilot CLI, Qwen Code (beta) | Respostas e tokens usados; essas ferramentas não gravam o limite |
 | Qualquer outra | Limites por um pequeno arquivo JSON, veja [PROVEDORES.md](PROVEDORES.md) |
 
-Escolha quais aparecem pelos botões no painel, ou com `tokentide hide <id>` / `show <id>`.
+Escolha quais aparecem pelos botões no painel, ou com `tokenebb hide <id>` / `show <id>`.
 
 ## Requisitos
 
@@ -65,7 +65,7 @@ Abra o **Terminal** (aperte ⌘ + espaço e digite "Terminal"), cole a linha aba
 aperte Return:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash
+curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokenebb/main/instalar.sh | bash
 ```
 
 Se a Apple pedir para instalar ferramentas de desenvolvedor, clique em **Instalar**,
@@ -76,7 +76,7 @@ instalado e logado.
 ### Linux, em uma linha (beta)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.sh | bash
+curl -fsSL https://raw.githubusercontent.com/lvdamaceno/tokenebb/main/instalar.sh | bash
 ```
 
 Pergunta antes de instalar os pacotes do ícone da bandeja (apt, dnf ou pacman). No GNOME o ícone pode precisar da extensão AppIndicator.
@@ -86,33 +86,24 @@ Pergunta antes de instalar os pacotes do ícone da bandeja (apt, dnf ou pacman).
 No **PowerShell**:
 
 ```powershell
-irm https://raw.githubusercontent.com/lvdamaceno/tokentide/main/instalar.ps1 | iex
+irm https://raw.githubusercontent.com/lvdamaceno/tokenebb/main/instalar.ps1 | iex
 ```
 
 Oferece instalar o Python se faltar. Os dois instaladores passam nos testes automáticos; ninguém os testou ainda num computador pessoal, então relatos são bem-vindos.
-Prefere um arquivo? [zip do Windows](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-windows.zip) · [tar.gz do Linux](https://github.com/lvdamaceno/tokentide/releases/latest/download/Tokentide-linux.tar.gz).
+Prefere um arquivo? [zip do Windows](https://github.com/lvdamaceno/tokenebb/releases/latest/download/Tokenebb-windows.zip) · [tar.gz do Linux](https://github.com/lvdamaceno/tokenebb/releases/latest/download/Tokenebb-linux.tar.gz).
 
 ### Homebrew
 
 ```sh
-brew install lvdamaceno/tap/tokentide
-tokentide install
-```
-
-### npm
-
-Precisa de Node e Python 3.9+.
-
-```sh
-npm install -g tokentide
-tokentide install
+brew install lvdamaceno/tap/tokenebb
+tokenebb install
 ```
 
 ### Pelo código-fonte (todos os sistemas)
 
 ```sh
-git clone https://github.com/lvdamaceno/tokentide.git
-cd tokentide
+git clone https://github.com/lvdamaceno/tokenebb.git
+cd tokenebb
 python3 instalar.py
 ```
 
@@ -131,15 +122,15 @@ mensagem no Claude Code; os do Codex vêm da sua sessão mais recente.
 
 ### O que o instalador muda
 
-- Copia o app para `~/.tokentide/app`.
+- Copia o app para `~/.tokenebb/app`.
 - Configura uma barra de status em cada conta do Claude para coletar os limites. A
   sua barra atual continua funcionando, e antes o `settings.json` é copiado para
-  `settings.json.before-tokentide`.
+  `settings.json.before-tokenebb`.
 - Inicia o serviço no login (LaunchAgent no macOS, autostart no Linux, pasta
   Inicializar no Windows).
-- Cria o comando `tokentide` em `~/.local/bin` (macOS e Linux; confira se essa pasta
-  está no seu `PATH`). No Windows, rode `python %USERPROFILE%\.tokentide\app\tokentide.py`.
-- No macOS, cria o app `~/Applications/Tokentide.app`.
+- Cria o comando `tokenebb` em `~/.local/bin` (macOS e Linux; confira se essa pasta
+  está no seu `PATH`). No Windows, rode `python %USERPROFILE%\.tokenebb\app\tokenebb.py`.
+- No macOS, cria o app `~/Applications/Tokenebb.app`.
 
 ### Atualizar e remover
 
@@ -149,7 +140,7 @@ python3 instalar.py --remover       # remover
 ```
 
 Remover devolve a sua barra de status e apaga os itens de login, o comando e o app.
-Seus dados ficam em `~/.tokentide`; apague essa pasta para removê-los.
+Seus dados ficam em `~/.tokenebb`; apague essa pasta para removê-los.
 
 ## Painel
 
@@ -177,19 +168,19 @@ para reabrir, vá em `~/Applications`.
 
 | Comando | O que faz |
 |---|---|
-| `tokentide` | Limites atuais e qual conta usar |
-| `tokentide watch` | O mesmo, atualizado a cada 15 segundos |
-| `tokentide json` | Limites em JSON |
-| `tokentide pick [--id]` | Qual conta usar agora (`--id` para scripts) |
-| `tokentide projects` | Quais projetos gastaram o limite semanal |
-| `tokentide handoff [--from claude\|codex]` | Resumo da última sessão desta pasta |
-| `tokentide queue add <conta> "tarefa" [--edit]` | Roda nesta pasta quando o limite voltar |
-| `tokentide queue [list \| log <id> \| remove <id>]` | Gerencia a fila |
-| `tokentide lang pt\|en` | Troca o idioma |
-| `tokentide test` | Envia uma notificação de teste |
-| `tokentide serve` | Inicia o serviço à mão |
+| `tokenebb` | Limites atuais e qual conta usar |
+| `tokenebb watch` | O mesmo, atualizado a cada 15 segundos |
+| `tokenebb json` | Limites em JSON |
+| `tokenebb pick [--id]` | Qual conta usar agora (`--id` para scripts) |
+| `tokenebb projects` | Quais projetos gastaram o limite semanal |
+| `tokenebb handoff [--from claude\|codex]` | Resumo da última sessão desta pasta |
+| `tokenebb queue add <conta> "tarefa" [--edit]` | Roda nesta pasta quando o limite voltar |
+| `tokenebb queue [list \| log <id> \| remove <id>]` | Gerencia a fila |
+| `tokenebb lang pt\|en` | Troca o idioma |
+| `tokenebb test` | Envia uma notificação de teste |
+| `tokenebb serve` | Inicia o serviço à mão |
 
-Os nomes das contas são `claude-<nome>` e `codex`; `tokentide json` lista todos.
+Os nomes das contas são `claude-<nome>` e `codex`; `tokenebb json` lista todos.
 
 O **Use agora** ignora contas com alguma janela em 99% ou mais e escolhe a que tem
 mais folga na janela mais apertada. Uma janela que renova em até 20 minutos conta
@@ -198,18 +189,18 @@ como livre.
 ## Compartilhe a sua semana
 
 - Aba **Compartilhar:** cartões da sua semana (foco, constância, entrega...), em formato quadrado ou stories. Sem nomes de projetos, arquivos ou contas.
-- **Cartão no perfil do GitHub** (desligado por padrão): `tokentide github` mostra a prévia, `tokentide github on` publica no repositório `usuario/usuario` uma vez por dia. Precisa do [GitHub CLI](https://cli.github.com) autenticado. Qualquer pessoa verá.
+- **Cartão no perfil do GitHub** (desligado por padrão): `tokenebb github` mostra a prévia, `tokenebb github on` publica no repositório `usuario/usuario` uma vez por dia. Precisa do [GitHub CLI](https://cli.github.com) autenticado. Qualquer pessoa verá.
 
 ![Exemplo de cartão no perfil](docs/pt/perfil-exemplo.svg)
 
 ## Previsão, relatórios e ajustes
 
 - **Previsão:** quando uma janela for acabar antes de renovar, o cartão diz quando.
-- Aba **Relatórios:** resumo, contas lado a lado, projetos (com CSV), hábitos e semanas anteriores. `tokentide report`.
-- **Orçamento por projeto:** `tokentide budget 30` na pasta avisa quando passar de 30% da semana.
-- **Lembretes de pausa:** depois de 50 minutos de uso, lembra de esticar e beber água. `tokentide breaks 45` / `off`.
-- **Bastão automático** (desligado por padrão): `tokentide auto-handoff on` grava o resumo aos 90%.
-- **Aviso no celular** (desligado por padrão): `tokentide phone on` e assine o tópico no app ntfy.
+- Aba **Relatórios:** resumo, contas lado a lado, projetos (com CSV), hábitos e semanas anteriores. `tokenebb report`.
+- **Orçamento por projeto:** `tokenebb budget 30` na pasta avisa quando passar de 30% da semana.
+- **Lembretes de pausa:** depois de 50 minutos de uso, lembra de esticar e beber água. `tokenebb breaks 45` / `off`.
+- **Bastão automático** (desligado por padrão): `tokenebb auto-handoff on` grava o resumo aos 90%.
+- **Aviso no celular** (desligado por padrão): `tokenebb phone on` e assine o tópico no app ntfy.
 
 ## Avisos
 
@@ -230,23 +221,23 @@ Quando uma IA estiver acabando, rode isto dentro da pasta do projeto (ou clique 
 cartão da conta no painel):
 
 ```sh
-tokentide handoff
+tokenebb handoff
 ```
 
-Ele grava `TOKENTIDE_HANDOFF.md` com o primeiro pedido, os pedidos mais recentes, a
+Ele grava `TOKENEBB_HANDOFF.md` com o primeiro pedido, os pedidos mais recentes, a
 última resposta, os arquivos editados e o `git status`, e mostra o comando para
 continuar na outra IA. É montado no seu computador, sem chamar nenhum modelo, então
 funciona mesmo sem limite.
 
 **Revise o arquivo antes de continuar:** o conteúdo vai para o outro provedor.
 Formatos comuns de segredo são ocultados, sem garantia total. Coloque
-`TOKENTIDE_HANDOFF.md` no `.gitignore` do seu projeto.
+`TOKENEBB_HANDOFF.md` no `.gitignore` do seu projeto.
 
 ## Fila da renovação
 
 ```sh
-tokentide queue add codex "revise o tratamento de erros da API"
-tokentide queue add claude-trabalho "atualize o changelog" --edit
+tokenebb queue add codex "revise o tratamento de erros da API"
+tokenebb queue add claude-trabalho "atualize o changelog" --edit
 ```
 
 - Roda depois que a janela esgotada renova, ou na próxima renovação de 5 horas.
@@ -262,10 +253,10 @@ tokentide queue add claude-trabalho "atualize o changelog" --edit
 ## Como funciona
 
 ```
-Claude Code ──barra de status─▶ coletor.py ──▶ ~/.tokentide/claude/*.json ─┐
+Claude Code ──barra de status─▶ coletor.py ──▶ ~/.tokenebb/claude/*.json ─┐
 Codex ──arquivos de sessão (~/.codex/sessions) ──────────────────────────────┤
                                                                         ▼
-                                          tokentide.py serve (127.0.0.1:8765)
+                                          tokenebb.py serve (127.0.0.1:8765)
                                              │            │            │
                                          painel       menu        avisos, fila
 ```
@@ -276,7 +267,7 @@ o percentual semanal entre os projetos. É uma estimativa.
 
 ## Privacidade e segurança
 
-- Limites, históricos e estatísticas ficam no seu computador. O Tokentide não usa
+- Limites, históricos e estatísticas ficam no seu computador. O Tokenebb não usa
   chave de API, não lê credenciais e não envia telemetria. A única exceção é o aviso no
   celular, **desligado por padrão**: ligado, os nomes das contas e os percentuais passam pelo ntfy.sh.
 - O painel atende só em `127.0.0.1`, confere o cabeçalho `Host` e exige, em toda ação,
@@ -293,11 +284,11 @@ o percentual semanal entre os projetos. É uma estimativa.
 |---|---|
 | "Sem dados ainda" no Claude | Mande uma mensagem no Claude Code com essa conta. Os limites exigem plano Pro ou Max |
 | Números parecem antigos | Eles só atualizam quando você usa cada ferramenta |
-| Não chega notificação | Rode `tokentide test`; confira a permissão e o modo Foco / Não Perturbe |
-| `tokentide: command not found` | Coloque `~/.local/bin` no `PATH` |
-| Painel não abre | Veja `~/.tokentide/erros.log` (macOS) ou rode `tokentide serve` |
+| Não chega notificação | Rode `tokenebb test`; confira a permissão e o modo Foco / Não Perturbe |
+| `tokenebb: command not found` | Coloque `~/.local/bin` no `PATH` |
+| Painel não abre | Veja `~/.tokenebb/erros.log` (macOS) ou rode `tokenebb serve` |
 | Porta 8765 ocupada | Mude `PORTA` em `comum.py` e `painel` nos arquivos de `menubar/`, e reinstale |
-| Tarefa da fila falhou | `tokentide queue log <id>`; confira o login da ferramenta |
+| Tarefa da fila falhou | `tokenebb queue log <id>`; confira o login da ferramenta |
 
 ## Limitações
 
@@ -315,14 +306,14 @@ python3 instalar.py          # testar suas mudanças
 
 | Arquivo | Papel |
 |---|---|
-| `tokentide.py` | Comandos, servidor HTTP e avisos |
+| `tokenebb.py` | Comandos, servidor HTTP e avisos |
 | `fontes.py` / `coletor.py` | Lê os limites / coletor da barra de status do Claude |
 | `sessoes.py` | Históricos: bastão e uso |
 | `escolha.py` / `fila.py` | Escolha da conta / fila |
 | `avisos.py` | Regras e notificações |
 | `terminal.py` / `painel.html` | Saída no terminal / painel |
 | `textos.py` | Traduções (o português é a chave) |
-| `menubar/Tokentide.swift` | App da barra de menu do macOS |
+| `menubar/Tokenebb.swift` | App da barra de menu do macOS |
 | `menubar/windows/` / `menubar/linux/` | Ícone da bandeja (beta) |
 | `instalar.py` / `comum.py` | Instalador / caminhos e JSON |
 

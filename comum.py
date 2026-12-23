@@ -1,11 +1,11 @@
-"""Caminhos e leitura/escrita de JSON usados por todo o Tokentide."""
+"""Caminhos e leitura/escrita de JSON usados por todo o Tokenebb."""
 import json
 import os
 import shutil
 import tempfile
 from pathlib import Path
 
-DADOS = Path(os.environ.get("TOKENTIDE_HOME") or Path.home() / ".tokentide")
+DADOS = Path(os.environ.get("TOKENEBB_HOME") or Path.home() / ".tokenebb")
 APP = DADOS / "app"
 CONFIG = DADOS / "config.json"
 CLAUDE = DADOS / "claude"  # um JSON por conta, gravado pelo coletor

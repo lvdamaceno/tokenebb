@@ -98,7 +98,7 @@ def rodar(tarefa):
         registro.write_text(str(erro), encoding="utf-8")
         tarefa["estado"] = "falhou"
     salvar(tarefa)
-    avisos.notificar(T("Tarefa %s") % T(tarefa["estado"]), T("%s (tokentide queue log %s)")
+    avisos.notificar(T("Tarefa %s") % T(tarefa["estado"]), T("%s (tokenebb queue log %s)")
                      % (tarefa["texto"][:80], tarefa["id"]))
 
 

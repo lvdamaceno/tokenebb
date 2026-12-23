@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tokentide na bandeja do Linux (GTK + AppIndicator). Lê o mesmo servidor local do painel."""
+"""Tokenebb na bandeja do Linux (GTK + AppIndicator). Lê o mesmo servidor local do painel."""
 import json
 import shutil
 import subprocess
@@ -10,7 +10,7 @@ import webbrowser
 from pathlib import Path
 
 PAINEL = "http://127.0.0.1:8765"
-PREFS = Path.home() / ".tokentide" / "bandeja.json"
+PREFS = Path.home() / ".tokenebb" / "bandeja.json"
 ESTILOS = [("nomes", "Nomes e números", "Names and numbers"), ("numero", "Só o menor número", "Lowest number only"),
            ("logo", "Só o logo", "Logo only")]
 
@@ -93,12 +93,12 @@ def carregar_gtk():
 
 def rodar():
     Gtk, GLib, Gio, AI = carregar_gtk()
-    app = Gio.Application.new("io.github.tokentide.menu", Gio.ApplicationFlags.FLAGS_NONE)
+    app = Gio.Application.new("io.github.tokenebb.menu", Gio.ApplicationFlags.FLAGS_NONE)
     app.register(None)
     if app.get_is_remote():
         return  # já está aberto
     icone = str(Path(__file__).resolve().parent / "logo.svg")
-    barra = AI.Indicator.new("tokentide", icone, AI.IndicatorCategory.APPLICATION_STATUS)
+    barra = AI.Indicator.new("tokenebb", icone, AI.IndicatorCategory.APPLICATION_STATUS)
     barra.set_status(AI.IndicatorStatus.ACTIVE)
     estado = {"dados": None}
 
@@ -123,7 +123,7 @@ def rodar():
                 for texto in linhas(d, c):
                     item(menu, "    " + texto)
         else:
-            item(menu, "O serviço do Tokentide não está respondendo / service not responding")
+            item(menu, "O serviço do Tokenebb não está respondendo / service not responding")
         menu.append(Gtk.SeparatorMenuItem())
         aparencia, sub, grupo = Gtk.MenuItem(label=tr(d, "Aparência da barra", "Panel appearance")), Gtk.Menu(), None
         for valor, pt, en in ESTILOS:
@@ -152,8 +152,8 @@ def rodar():
         if not shutil.which("notify-send"):
             return True  # sem isso o serviço avisa por conta própria
         try:
-            for aviso in buscar("/api/menu", {"X-Tokentide-Menu": "1"})["avisos"]:
-                subprocess.run(["notify-send", "-a", "Tokentide", "-i", icone, aviso["titulo"], aviso["texto"]], timeout=10)
+            for aviso in buscar("/api/menu", {"X-Tokenebb-Menu": "1"})["avisos"]:
+                subprocess.run(["notify-send", "-a", "Tokenebb", "-i", icone, aviso["titulo"], aviso["texto"]], timeout=10)
         except (OSError, ValueError, KeyError, subprocess.SubprocessError):
             pass
         return True

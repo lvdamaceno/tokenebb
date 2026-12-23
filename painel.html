@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20128%20128%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%234c1d95%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%236d32d9%27/%3E%3C/linearGradient%3E%3CclipPath%20id%3D%27c%27%3E%3Ccircle%20cx%3D%2764%27%20cy%3D%2764%27%20r%3D%2738%27/%3E%3C/clipPath%3E%3C/defs%3E%3Crect%20width%3D%27128%27%20height%3D%27128%27%20rx%3D%2730%27%20fill%3D%27url%28%23g%29%27/%3E%3Cg%20clip-path%3D%27url%28%23c%29%27%3E%3Cpath%20d%3D%27M20%2070c15-12%2029-12%2044%200s29%2012%2044%200V110H20Z%27%20fill%3D%27%23c9a8ff%27/%3E%3C/g%3E%3Ccircle%20cx%3D%2764%27%20cy%3D%2764%27%20r%3D%2742%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%278%27/%3E%3C/svg%3E">
-<title>Tokentide</title>
+<title>Tokenebb</title>
 <script>
 let temaSalvo = null;
 try { temaSalvo = localStorage.getItem('tema'); } catch (e) {}
@@ -268,7 +268,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   <div class="barra-topo">
     <div class="marca">
       <svg aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#4c1d95'/><stop offset='1' stop-color='#6d32d9'/></linearGradient><clipPath id='c'><circle cx='64' cy='64' r='38'/></clipPath></defs><rect width='128' height='128' rx='30' fill='url(#g)'/><g clip-path='url(#c)'><path d='M20 70c15-12 29-12 44 0s29 12 44 0V110H20Z' fill='#c9a8ff'/></g><circle cx='64' cy='64' r='42' fill='none' stroke='#fff' stroke-width='8'/></svg>
-      <span>Tokentide</span>
+      <span>Tokenebb</span>
     </div>
     <nav role="tablist">
       <button role="tab" data-aba="painel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-4"/><path d="M4 19h16"/></svg><span data-t>Limites</span></button>
@@ -372,7 +372,7 @@ const nomePasta = p => p.split(/[\\/]/).pop();
 const nomeJanela = n => n === '5h' ? t('5 horas') : n === 'semana' ? t('Semana') : n;
 const livre = j => j.renovada ? 100 : 100 - Math.min(100, Math.round(j.usado));
 const buscar = async url => (await fetch(url)).json();
-const enviar = async (url, dados) => (await fetch(url, { method: 'POST', headers: { 'X-Tokentide': '1' }, body: JSON.stringify(dados) })).json();
+const enviar = async (url, dados) => (await fetch(url, { method: 'POST', headers: { 'X-Tokenebb': '1' }, body: JSON.stringify(dados) })).json();
 function botaoCopiar(texto, classe = 'secundario') {
   const b = el('button', classe, t('Copiar'));
   b.addEventListener('click', async () => {
@@ -653,7 +653,7 @@ $('f-enviar').addEventListener('click', async () => {
                                           texto: $('f-texto').value, editar: $('f-editar').checked });
     if (r.erro) aviso.textContent = r.erro;
     else { aviso.textContent = t('Tarefa na fila.'); $('f-texto').value = ''; $('f-editar').checked = false; atualizar(); }
-  } catch (e) { aviso.textContent = t('Não consegui falar com o Tokentide.'); }
+  } catch (e) { aviso.textContent = t('Não consegui falar com o Tokenebb.'); }
 });
 
 /* ---------- bastão ---------- */
@@ -698,7 +698,7 @@ $('gerar').addEventListener('click', async () => {
     if (r.erro) alvo.replaceChildren(el('p', '', r.erro));
     else alvo.replaceChildren(el('p', '', `${t('Salvo em')} ${r.arquivo}. ${t('Revise antes de continuar: o conteúdo vai para a outra IA.')}`),
       el('pre', '', r.resumo), el('pre', '', r.comando), botaoCopiar(r.comando, 'primario'));
-  } catch (e) { alvo.replaceChildren(el('p', '', t('Não consegui falar com o Tokentide.'))); }
+  } catch (e) { alvo.replaceChildren(el('p', '', t('Não consegui falar com o Tokenebb.'))); }
   $('gerar').disabled = false;
 });
 
@@ -712,7 +712,7 @@ async function carregarComandos() {
       el('div', 'linha-t', el('span', 'sinal', '$'), el('code', '', cmd), botaoCopiar(cmd, 'copiar-t'))))]),
     el('div', 'linha-t', el('span', 'sinal', '$'), el('i', 'cursor')));
   $('comandos').replaceChildren(el('section', 'terminal',
-    el('div', 'titulo-t', el('i'), el('i'), el('i'), el('span', '', 'tokentide — bash')), tela));
+    el('div', 'titulo-t', el('i'), el('i'), el('i'), el('span', '', 'tokenebb — bash')), tela));
 }
 let visaoRelatorio = 'resumo';
 const soma = (lista, f) => lista.reduce((a, x) => a + (f(x) || 0), 0);
@@ -786,7 +786,7 @@ async function carregarRelatorios() {
     })))];
   const porProjeto = () => [cartaoDado(t('Tempo por projeto'), ranking(projetos.slice(0, 8).map(p => [p.nome, p.ativo]), x => x, tempo)),
     cartaoDado(t('Todos os projetos'), tabela(cabProjetos, linhasProjetos),
-      (() => { const b = el('button', 'secundario', t('Baixar CSV')); b.addEventListener('click', () => baixarCsv('tokentide-projetos.csv', cabProjetos, linhasProjetos)); return b; })())];
+      (() => { const b = el('button', 'secundario', t('Baixar CSV')); b.addEventListener('click', () => baixarCsv('tokenebb-projetos.csv', cabProjetos, linhasProjetos)); return b; })())];
   const habitos = () => [el('div', 'meias', cartaoDado(t('Horários de uso'), horarios(geral.horas)),
       cartaoDado(t('Ritmo de trabalho'), el('dl', 'ritmo', ...[[t('Respostas da IA'), curto(geral.respostas)], [t('Ferramentas usadas'), curto(geral.ferramentas)],
         [t('Pedidos por sessão'), geral.sessoes ? Math.round(geral.pedidos / geral.sessoes) : '-'], [t('Tempo por pedido'), geral.pedidos ? tempo(geral.ativo / geral.pedidos) : '-'],
@@ -815,7 +815,7 @@ async function carregarRelatorios() {
     ...visoes[visaoRelatorio][1]());
   desenhar();
 }
-const LINHA_PERFIL = '[![Tokentide](tokentide.svg)](https://lvdamaceno.github.io/tokentide/)';
+const LINHA_PERFIL = '[![Tokenebb](tokenebb.svg)](https://lvdamaceno.github.io/tokenebb/)';
 async function carregarAjustes() {
   const [a, lista] = await Promise.all([buscar('/api/ajustes'), buscar('/api/sessoes')]);
   const salvar = async (url, dados) => { await enviar(url, dados); carregarAjustes(); };
@@ -918,11 +918,11 @@ function desenharCartao(c) {
     escrever(valor, 90 + i * 310, alto - 190, 800, 52, cor, 280);
     escrever(rotulo, 90 + i * 310, alto - 145, 500, 28, destaque, 280);
   });
-  escrever(t('medido no meu computador pelo Tokentide'), 90, alto - 60, 500, 26, cor);
+  escrever(t('medido no meu computador pelo Tokenebb'), 90, alto - 60, 500, 26, cor);
   return tela;
 }
 function acoesDoCartao(c, tela) {
-  const texto = `${c.numero} ${c.titulo}. ${c.texto}`, site = 'https://lvdamaceno.github.io/tokentide/';
+  const texto = `${c.numero} ${c.titulo}. ${c.texto}`, site = 'https://lvdamaceno.github.io/tokenebb/';
   const botao = (rotulo, ao) => { const b = el('button', 'secundario', rotulo); b.type = 'button'; b.addEventListener('click', ao); return b; };
   const imagem = () => new Promise(ok => tela.toBlob(ok, 'image/png'));
   const link = (rotulo, url) => Object.assign(el('a', 'rede', rotulo), { href: url, target: '_blank', rel: 'noopener noreferrer' });
@@ -932,7 +932,7 @@ function acoesDoCartao(c, tela) {
   });
   return el('div', 'acoes-cartao',
     botao(t('Baixar imagem'), async () => {
-      const a = Object.assign(el('a'), { href: URL.createObjectURL(await imagem()), download: `tokentide-${c.id}.png` });
+      const a = Object.assign(el('a'), { href: URL.createObjectURL(await imagem()), download: `tokenebb-${c.id}.png` });
       a.click(); URL.revokeObjectURL(a.href);
     }),
     copiarImagem, botaoCopiar(`${texto}\n${site}`),
@@ -1011,13 +1011,13 @@ async function atualizar() {
     $('sugestao').replaceChildren(destaque(d));
     escolhas(d.todas);
     $('contas').replaceChildren(...d.contas.map(c => cartao(c, c.id === d.melhor)));
-    if (!d.todas.length) $('contas').replaceChildren(el('div', 'vazio', el('p', 'fraco', t('Nenhuma conta ainda. Use o Claude Code ou o Codex uma vez e rode: tokentide install'))));
+    if (!d.todas.length) $('contas').replaceChildren(el('div', 'vazio', el('p', 'fraco', t('Nenhuma conta ainda. Use o Claude Code ou o Codex uma vez e rode: tokenebb install'))));
     desenharContas(d.contas);
     desenharFila(d.fila);
     contar();
     $('estado').textContent = '';
   } catch (e) {
-    $('estado').textContent = t('O Tokentide não está respondendo. Os números acima podem estar velhos.');
+    $('estado').textContent = t('O Tokenebb não está respondendo. Os números acima podem estar velhos.');
   }
 }
 abrir(location.hash.slice(1));
