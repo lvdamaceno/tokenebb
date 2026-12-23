@@ -197,6 +197,7 @@ as free.
 ## Share your week
 
 - **Share** tab: cards with your week (focus, consistency, delivery...), as square or story images for social networks. No project, file or account names.
+- Both show your **weekly records** by default, so a slow week does not lower the numbers. Records are kept from now on.
 - **GitHub profile card** (off by default): `tokenebb github` previews it, `tokenebb github on` publishes it to your `username/username` repository once a day. Needs the [GitHub CLI](https://cli.github.com) signed in. Everyone can see it.
 
 ![Example profile card](docs/perfil-exemplo.svg)

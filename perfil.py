@@ -18,6 +18,8 @@ from textos import T
 
 ARQUIVO = "tokenebb.svg"
 PREVIA = comum.DADOS / ARQUIVO
+RECORDES = comum.DADOS / "recordes.json"
+SOMADOS = ("ativo", "pedidos", "projetos", "dias_ativos", "linhas", "sessoes", "ferramentas", "saida", "ias")
 SITE = "https://lvdamaceno.github.io/tokenebb/"
 
 
@@ -37,8 +39,31 @@ def numeros(contas=None):
     return {"ativo": soma("ativo"), "pedidos": soma("pedidos"), "sessoes": soma("sessoes"),
             "ferramentas": soma("ferramentas"), "saida": soma("saida"),
             "linhas": soma("linhas_mais") + soma("linhas_menos"), "projetos": len(pastas), "ias": len(totais),
-            "dias": sorted(dias.items())[-7:], "pico": horas.index(max(horas)) if any(horas) else None,
+            "dias": sorted(dias.items())[-7:], "dias_ativos": min(7, sum(1 for peso in dias.values() if peso > 0)), "pico": horas.index(max(horas)) if any(horas) else None,
             "modelo": max(modelos, key=modelos.get) if modelos else ""}
+
+
+def registrar(n):
+    """Guarda o maior valor semanal de cada número: uma semana fraca não baixa o cartão."""
+    r = comum.ler(RECORDES)
+    if n["ativo"] >= r.get("ativo", 0):  # gráfico, horário e modelo vêm da semana mais ativa
+        r.update(dias=n["dias"], pico=n["pico"], modelo=n["modelo"])
+    for chave in SOMADOS:
+        r[chave] = max(r.get(chave, 0), n[chave])
+    comum.DADOS.mkdir(parents=True, exist_ok=True)
+    comum.gravar(RECORDES, r)
+    return r
+
+
+def recordes(contas=None):
+    return registrar(numeros(contas))
+
+
+def acompanhar(contas, estado, agora):
+    """Confere os recordes a cada 6 horas (ler as sessões é caro)."""
+    if agora - estado.get("recordes_em", 0) >= 6 * 3600:
+        estado["recordes_em"] = agora
+        recordes(contas)
 
 
 def _curto(n):
@@ -51,11 +76,10 @@ def _curto(n):
 
 
 def cartao(n, hoje=None):
-    """Um cartão largo, na medida do README de perfil do GitHub (cerca de 850 px)."""
+    """Um cartão largo que se ajusta à largura do README do perfil (sem altura fixa)."""
     horas, minutos = int(n["ativo"] // 3600), int(n["ativo"] % 3600 // 60)
-    ativos = sum(1 for _, peso in n["dias"] if peso > 0)
     itens = [("%dh %02dmin" % (horas, minutos), T("Tempo ativo")), (_curto(n["pedidos"]), T("pedidos")),
-             (str(n["projetos"]), T("projetos tocados")), (str(ativos), T("dias construindo")),
+             (str(n["projetos"]), T("projetos tocados")), (str(n["dias_ativos"]), T("dias construindo")),
              (_curto(n["linhas"]), T("linhas alteradas")), (str(n["sessoes"]), T("sessões")),
              (_curto(n["ferramentas"]), T("ferramentas usadas")), (_curto(n["saida"]), T("tokens escritos pela IA"))]
     partes = []
@@ -65,7 +89,7 @@ def cartao(n, hoje=None):
 
     hoje = hoje or datetime.date.today()
     texto(32, 46, "t", T("DIÁRIO DE BORDO"))
-    texto(818, 46, "p", hoje.strftime("%d/%m/%Y"), ' text-anchor="end"')
+    texto(818, 46, "p", "%s · %s" % (T("Recordes semanais"), hoje.strftime("%d/%m/%Y")), ' text-anchor="end"')
     for i, (valor, rotulo) in enumerate(itens):
         x, y = 32 + i % 4 * 200, 100 + i // 4 * 72
         texto(x, y, "n", valor)
@@ -83,7 +107,7 @@ def cartao(n, hoje=None):
         texto(420, 252 + i * 28, "r", rotulo)
         texto(818, 252 + i * 28, "v", valor, ' text-anchor="end"')
     texto(32, 348, "p", "Tokenebb · " + SITE)
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="850" height="368" viewBox="0 0 850 368" role="img">'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="100%%" viewBox="0 0 850 368" role="img">'
             '<title>Tokenebb</title><defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1">'
             '<stop offset="0" stop-color="#2e1065"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>'
             '<style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#fff}'
@@ -138,7 +162,7 @@ def ligar(sim):
 
 
 def atualizar(contas=None):
-    n = numeros(contas)
+    n = recordes(contas)
     if not n["pedidos"]:
         raise RuntimeError(T("Ainda não há atividade nesta semana para mostrar."))
     return publicar(cartao(n))

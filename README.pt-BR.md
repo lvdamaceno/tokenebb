@@ -198,6 +198,7 @@ como livre.
 ## Compartilhe a sua semana
 
 - Aba **Compartilhar:** cartões da sua semana (foco, constância, entrega...), em formato quadrado ou stories. Sem nomes de projetos, arquivos ou contas.
+- Os dois mostram seus **recordes semanais** por padrão, então uma semana fraca não baixa os números. Os recordes contam a partir de agora.
 - **Cartão no perfil do GitHub** (desligado por padrão): `tokenebb github` mostra a prévia, `tokenebb github on` publica no repositório `usuario/usuario` uma vez por dia. Precisa do [GitHub CLI](https://cli.github.com) autenticado. Qualquer pessoa verá.
 
 ![Exemplo de cartão no perfil](docs/pt/perfil-exemplo.svg)

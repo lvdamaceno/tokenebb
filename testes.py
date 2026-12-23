@@ -233,7 +233,7 @@ class Pausas(unittest.TestCase):
 
 class Perfil(unittest.TestCase):
     N = {"ativo": 3700, "pedidos": 1200, "linhas": 50, "projetos": 2, "ias": 2, "sessoes": 4, "ferramentas": 9, "saida": 2500000,
-         "dias": [("2026-01-01", 5), ("2026-01-02", 0)], "pico": 21, "modelo": "a<b"}
+         "dias": [("2026-01-01", 5), ("2026-01-02", 0)], "dias_ativos": 1, "pico": 21, "modelo": "a<b"}
 
     def test_cartao_so_com_totais(self):
         import perfil
@@ -241,6 +241,17 @@ class Perfil(unittest.TestCase):
         import xml.dom.minidom
         xml.dom.minidom.parseString(svg.encode("utf-8"))
         self.assertIn("1h 01min", svg)
+
+    def test_semana_fraca_nao_baixa_os_recordes(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import comum
+        import perfil
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(comum, "DADOS", Path(d)), mock.patch.object(perfil, "RECORDES", Path(d) / "r.json"):
+            perfil.registrar(self.N)
+            r = perfil.registrar(dict(self.N, ativo=10, pedidos=5000, pico=3))
+        self.assertEqual((r["ativo"], r["pedidos"], r["pico"]), (3700, 5000, 21))
 
     def test_publica_com_email_noreply(self):
         from unittest import mock

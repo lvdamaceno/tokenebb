@@ -1,6 +1,6 @@
 {
   "name": "tokenebb",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Claude Code and Codex usage limits in one place: dashboard, CLI, alerts, handoff and reset queue.",
   "bin": { "tokenebb": "bin/tokenebb.js" },
   "files": ["bin/", "*.py", "painel.html", "menubar/", "README.pt-BR.md", "!testes.py"],

@@ -220,6 +220,8 @@ class Painel(BaseHTTPRequestHandler):
             self.json(projetos_recentes())
         elif self.path == "/api/ajustes":
             self.json(ajustes())
+        elif self.path == "/api/recordes":
+            self.json(perfil.recordes())
         elif self.path == "/api/relatorio":
             self.json(dados_do_relatorio())
         elif self.path == "/api/comandos":
@@ -287,6 +289,7 @@ def vigiar():
                 outros += extras.estouros(projetos, estado)
             outros += extras.pausa(estado, extras.em_atividade(agora), agora)
             try:
+                perfil.acompanhar(contas, estado, agora)
                 perfil.diario(contas, estado, agora)
             except Exception as erro:
                 print("perfil:", erro, file=sys.stderr)
@@ -377,7 +380,7 @@ def main():
             print(linha)
         else:
             comum.DADOS.mkdir(parents=True, exist_ok=True)
-            perfil.PREVIA.write_text(perfil.cartao(perfil.numeros()), encoding="utf-8")
+            perfil.PREVIA.write_text(perfil.cartao(perfil.recordes()), encoding="utf-8")
             print(T("Prévia em %s. Para publicar no seu perfil: tokenebb github on") % perfil.PREVIA)
     elif comando == "budget":
         if len(sys.argv) != 3 or not (sys.argv[2] == "off" or sys.argv[2].isdigit()):

@@ -869,12 +869,11 @@ const TEMAS_CARTAO = {
   noite: ['#0c0a12', '#1f1a2e', '#f7f5fd', '#b694ff'],
   claro: ['#ffffff', '#ece3fd', '#150e24', '#6d32d9']
 };
-let temaCartao = 'violeta', formatoCartao = 'quadrado';
+let temaCartao = 'violeta', formatoCartao = 'quadrado', periodoCartao = 'recordes';
 const frase = (modelo, valor) => modelo.replace('%s', valor);
-function conquistas(n, projetos, ias) {
-  const dias = n.dias.filter(d => d[1] > 0).length;
-  const pico = n.horas.indexOf(Math.max(...n.horas));
-  const linhas = n.linhas_mais + n.linhas_menos;
+// n: { ativo, dias_ativos, linhas, projetos, pedidos, ias, pico } da semana atual ou dos recordes
+function conquistas(n) {
+  const { dias_ativos: dias, pico, linhas, projetos, ias } = n;
   const turno = pico < 5 || pico >= 22 ? t('Enquanto a cidade dormia, o trabalho andava.') : pico < 12 ? t('Comecei cedo e o dia rendeu.')
     : pico < 18 ? t('Tarde produtiva, do jeito que eu gosto.') : t('Fim de dia também é hora de construir.');
   return [
@@ -883,7 +882,7 @@ function conquistas(n, projetos, ias) {
     linhas > 0 && { id: 'entrega', nome: t('Entrega'), numero: curto(linhas), titulo: t('linhas alteradas com as IAs'), texto: t('Construir, revisar, simplificar e repetir.') },
     projetos > 1 && { id: 'frentes', nome: t('Várias frentes'), numero: String(projetos), titulo: t('projetos tocados'), texto: t('Cada um andou um pouco mais.') },
     n.pedidos > 0 && { id: 'parceria', nome: t('Parceria'), numero: curto(n.pedidos), titulo: t('pedidos feitos às IAs'), texto: t('Boas perguntas, bons resultados.') },
-    n.pedidos > 0 && { id: 'turno', nome: t('Melhor horário'), numero: `${pico}h`, titulo: t('meu pico da semana'), texto: turno }
+    n.pedidos > 0 && pico !== null && { id: 'turno', nome: t('Melhor horário'), numero: `${pico}h`, titulo: t('meu horário de pico'), texto: turno }
   ].filter(Boolean).map(c => ({ ...c, extras: [[tempo(n.ativo), t('Tempo ativo')], [curto(n.pedidos), t('pedidos')], [String(ias), ias === 1 ? t('IA') : t('IAs')]] }));
 }
 function desenharCartao(c) {
@@ -910,7 +909,8 @@ function desenharCartao(c) {
   };
   const meio = (alto - 1080) / 2;
   escrever(t('DIÁRIO DE BORDO'), 90, 130, 800, 34, destaque);
-  escrever(new Date().toLocaleDateString(LOCAL, { day: 'numeric', month: 'long', year: 'numeric' }), 90, 180, 500, 30, cor);
+  const hoje = new Date().toLocaleDateString(LOCAL, { day: 'numeric', month: 'long', year: 'numeric' });
+  escrever(periodoCartao === 'recordes' ? `${t('Recordes semanais')} · ${hoje}` : hoje, 90, 180, 500, 30, cor);
   escrever(c.numero, 84, 500 + meio, 850, 260, cor);
   escrever(c.titulo, 90, 590 + meio, 750, 58, cor);
   escrever(c.texto, 90, 665 + meio, 450, 38, destaque);
@@ -940,7 +940,8 @@ function acoesDoCartao(c, tela) {
     link('WhatsApp', `https://wa.me/?text=${encodeURIComponent(`${texto} ${site}`)}`),
     link('LinkedIn', `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`${texto} ${site}`)}`));
 }
-let dadosCartao = null;
+let dadosCartao = null, fontesCartao = null;
+function montarCartoes() { dadosCartao = conquistas(fontesCartao[periodoCartao]); }
 function mostrarCartoes() {
   const escolha = (atual, opcoesDe, ao) => el('div', 'segmentos', ...opcoesDe.map(([id, rotulo]) => {
     const b = el('button', '', rotulo);
@@ -953,6 +954,7 @@ function mostrarCartoes() {
     el('div', 'entre topo-relatorio', el('h2', '', t('Compartilhar')), el('small', 'fraco', t('Atualiza sozinho a cada minuto'))),
     el('p', 'fraco', t('Escolha um cartão. Nomes de projetos, arquivos e contas nunca aparecem. Para postar a imagem, copie ou baixe e anexe.')),
     el('div', 'linha escolhas',
+      escolha(periodoCartao, [['recordes', t('Recordes')], ['semana', t('Esta semana')]], v => { periodoCartao = v; montarCartoes(); }),
       escolha(temaCartao, [['violeta', t('Violeta')], ['noite', t('Escuro')], ['claro', t('Claro')]], v => temaCartao = v),
       escolha(formatoCartao, [['quadrado', t('Quadrado')], ['story', t('Stories')]], v => formatoCartao = v)),
     dadosCartao.length ? el('div', 'cartoes-sociais', ...dadosCartao.map(c => {
@@ -962,13 +964,16 @@ function mostrarCartoes() {
 }
 async function carregarCompartilhar() {
   if (!$('compartilhar').childElementCount) $('compartilhar').replaceChildren(el('p', 'fraco', t('Lendo as sessões…')));
-  const [gasto, atual] = await Promise.all([buscar('/api/projetos'), buscar('/api')]);
+  const [gasto, atual, recordes] = await Promise.all([buscar('/api/projetos'), buscar('/api'), buscar('/api/recordes')]);
   const contas = atual.contas.filter(c => gasto[c.id] && gasto[c.id].total.pedidos);
   const n = somar(contas.map(c => gasto[c.id].total));
-  const projetos = new Set(contas.flatMap(c => gasto[c.id].projetos.filter(p => p.pedidos).map(p => p.pasta))).size;
-  const novos = conquistas(n, projetos, contas.length);
-  if (dadosCartao && JSON.stringify(novos) === JSON.stringify(dadosCartao)) return;  // sem novidade, não redesenha
-  dadosCartao = novos;
+  const semana = { ativo: n.ativo, pedidos: n.pedidos, ias: contas.length, linhas: n.linhas_mais + n.linhas_menos,
+    dias_ativos: Math.min(7, n.dias.filter(d => d[1] > 0).length), pico: n.pedidos ? n.horas.indexOf(Math.max(...n.horas)) : null,
+    projetos: new Set(contas.flatMap(c => gasto[c.id].projetos.filter(p => p.pedidos).map(p => p.pasta))).size };
+  const novas = { semana, recordes };
+  if (fontesCartao && JSON.stringify(novas) === JSON.stringify(fontesCartao)) return;  // sem novidade, não redesenha
+  fontesCartao = novas;
+  montarCartoes();
   mostrarCartoes();
 }
 setInterval(() => { if (!$('aba-compartilhar').hidden && !document.hidden) carregarCompartilhar(); }, 60000);
