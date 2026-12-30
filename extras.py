@@ -12,6 +12,9 @@ from textos import T
 HISTORICO = comum.DADOS / "historico.json"
 RELATORIOS = comum.DADOS / "relatorios"
 NTFY = "https://ntfy.sh/"
+TELEGRAM = "https://api.telegram.org/bot%s/%s"
+ULTIMA = "https://api.github.com/repos/lvdamaceno/tokenebb/releases/latest"
+VERSAO_VISTA = comum.DADOS / "versao.json"
 HORIZONTE = {"5h": (3600, 600), "semana": (86400, 7200)}  # (olha para trás, mínimo medido)
 BASTAO_EM = 90  # % de uso que dispara o bastão automático
 SEMANAS = 12
@@ -196,6 +199,116 @@ def mandar_para_celular(titulo, texto):
     except (OSError, ValueError) as erro:
         print("celular:", erro, file=sys.stderr)
         return False
+
+
+def _telegram(token, metodo, dados=None):
+    """O token vai na URL: os erros daqui nunca podem ser impressos com ela."""
+    corpo = None if dados is None else json.dumps(dados).encode("utf-8")
+    pedido = urllib.request.Request(TELEGRAM % (token, metodo), data=corpo,
+                                    headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(pedido, timeout=10) as resposta:
+        return json.loads(resposta.read().decode("utf-8"))["result"]
+
+
+def conectar_telegram(token):
+    """Guarda o bot do usuário e a conversa que já mandou mensagem para ele."""
+    if not token.replace(":", "").replace("-", "").replace("_", "").isalnum():
+        raise ValueError(T("Token inválido."))
+    try:
+        eventos = _telegram(token, "getUpdates")
+    except (OSError, ValueError, KeyError):
+        raise ValueError(T("O Telegram recusou o token.")) from None
+    conversas = [e["message"]["chat"]["id"] for e in eventos
+                 if e.get("message", {}).get("chat", {}).get("type") == "private"]
+    if not conversas:
+        raise ValueError(T("Mande uma mensagem para o seu bot no Telegram e rode de novo."))
+    config = comum.ler(comum.CONFIG)
+    config["telegram"] = {"token": token, "chat": conversas[-1]}
+    comum.gravar(comum.CONFIG, config)
+    comum.CONFIG.chmod(0o600)
+
+
+def desligar_telegram():
+    config = comum.ler(comum.CONFIG)
+    config.pop("telegram", None)
+    comum.gravar(comum.CONFIG, config)
+
+
+def mandar_para_telegram(titulo, texto):
+    """Como o ntfy: só avisos de limite."""
+    bot = comum.ler(comum.CONFIG).get("telegram")
+    if not bot:
+        return False
+    try:
+        _telegram(bot["token"], "sendMessage", {"chat_id": bot["chat"], "text": titulo + "\n" + texto})
+        return True
+    except (OSError, ValueError, KeyError) as erro:
+        print("telegram:", type(erro).__name__, file=sys.stderr)
+        return False
+
+
+def _relogio(epoch, agora):
+    mesmo_dia = time.localtime(epoch)[:3] == time.localtime(agora)[:3]
+    return time.strftime("%H:%M" if mesmo_dia else "%d/%m %H:%M", time.localtime(epoch))
+
+
+def planejar(contas, agora=None):
+    """Para cada conta: dá para começar uma tarefa grande agora ou é melhor esperar?"""
+    agora = time.time() if agora is None else agora
+    saida = []
+    for conta in contas:
+        abertas = [j for j in conta["janelas"].values() if j["renova"] > agora]
+        if not conta["janelas"]:
+            continue
+        cheias = [j for j in abertas if j["usado"] >= 99]
+        curtas = [j for j in abertas if j.get("acaba") and j["acaba"] - agora < 3600]
+        livre = min([100 - j["usado"] for j in abertas] or [100])
+        if cheias:
+            texto = T("Espere: volta às %s.") % _relogio(max(j["renova"] for j in cheias), agora)
+        elif curtas:
+            j = min(curtas, key=lambda j: j["acaba"])
+            texto = T("Tarefa grande, espere: no ritmo atual acaba às %s e renova às %s.") % (
+                _relogio(j["acaba"], agora), _relogio(j["renova"], agora))
+        elif livre < 25:
+            apertada = min(abertas, key=lambda j: 100 - j["usado"])
+            texto = T("Só tarefas pequenas: %.0f%% livre até %s.") % (livre, _relogio(apertada["renova"], agora))
+        else:
+            texto = T("Pode começar: %.0f%% livre.") % livre
+        saida.append({"id": conta["id"], "nome": conta["nome"], "texto": texto})
+    return saida
+
+
+def _numeros(versao):
+    return tuple(int(p) for p in versao.lstrip("v").split("."))
+
+
+def versao_nova():
+    """A versão publicada, se for mais nova que esta e o aviso estiver ligado."""
+    if not comum.ler(comum.CONFIG).get("avisar_versao"):
+        return None
+    vista = comum.ler(VERSAO_VISTA).get("versao")
+    try:
+        return vista if vista and _numeros(vista) > _numeros(comum.VERSAO) else None
+    except ValueError:
+        return None
+
+
+def procurar_versao(estado, agora=None):
+    """Uma consulta por dia ao GitHub, só com o aviso ligado; notifica cada versão uma vez."""
+    agora = time.time() if agora is None else agora
+    if not comum.ler(comum.CONFIG).get("avisar_versao") or agora < estado.get("versao_em", 0):
+        return []
+    estado["versao_em"] = agora + 86400
+    try:
+        with urllib.request.urlopen(ULTIMA, timeout=10) as resposta:
+            comum.gravar(VERSAO_VISTA, {"versao": json.loads(resposta.read())["tag_name"].lstrip("v")})
+    except (OSError, ValueError, KeyError) as erro:
+        print("versao:", erro, file=sys.stderr)
+    nova = versao_nova()
+    if not nova or estado.get("versao") == nova:
+        return []
+    estado["versao"] = nova
+    return [(T("Tokenebb %s disponível") % nova, T("Atualize pelo mesmo caminho que usou para instalar."))]
 
 
 def relatorio(contas, projetos):

@@ -12,6 +12,7 @@ CLAUDE = DADOS / "claude"  # um JSON por conta, gravado pelo coletor
 AVISOS = DADOS / "avisos.json"
 PROVEDORES = DADOS / "provedores"  # outras IAs: um JSON por conta
 PORTA = 8765
+VERSAO = "0.9.0"  # igual ao package.json (um teste confere)
 JANELAS = {"5h": "five_hour", "semana": "seven_day"}
 
 

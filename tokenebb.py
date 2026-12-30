@@ -22,6 +22,11 @@ tokenebb budget <%|off>   orçamento semanal do projeto da pasta atual
 tokenebb auto-handoff on|off   resumo pronto ao chegar a 90%
 tokenebb phone on|off|test     avisos de limite no celular (ntfy.sh)
 tokenebb github [on|off|now]   cartão de uso no seu perfil do GitHub
+tokenebb doctor       confere a instalação e diz o que falta
+tokenebb plan         dá para começar uma tarefa grande agora?
+tokenebb warn on|off  aviso no Claude Code quando o limite passa de 90%
+tokenebb telegram on|off|test   avisos de limite no Telegram (com o seu bot)
+tokenebb updates on|off         aviso de versão nova (consulta o GitHub 1x por dia)
 tokenebb breaks <min|off>      lembrete de pausa, água e alongamento (padrão: 50)
 tokenebb serve        painel em http://127.0.0.1:8765, avisos e fila (o instalador já liga)
 """
@@ -74,6 +79,11 @@ tokenebb budget <%|off>   weekly budget for the project in this folder
 tokenebb auto-handoff on|off   summary ready at 90%
 tokenebb phone on|off|test     limit alerts on your phone (ntfy.sh)
 tokenebb github [on|off|now]   usage card on your GitHub profile
+tokenebb doctor       checks the setup and says what is missing
+tokenebb plan         is it a good time to start a big task?
+tokenebb warn on|off  warning in Claude Code when the limit passes 90%
+tokenebb telegram on|off|test   limit alerts on Telegram (with your own bot)
+tokenebb updates on|off         new version notice (asks GitHub once a day)
 tokenebb breaks <min|off>      reminder to pause, drink water and stretch (default: 50)
 tokenebb serve        dashboard, alerts and queue (the installer already starts it)"""
 
@@ -132,7 +142,9 @@ def fila_subir(pedido):
 def ajustes():
     config = comum.ler(comum.CONFIG)
     return {"bastao_auto": bool(config.get("bastao_auto")), "celular": config.get("celular"),
-            "orcamentos": config.get("orcamentos", {}), "orcamento_ligado": config.get("orcamento_ligado", True), "pausas": extras.intervalo_de_pausa(), "github": perfil.ligado()}
+            "orcamentos": config.get("orcamentos", {}), "orcamento_ligado": config.get("orcamento_ligado", True), "pausas": extras.intervalo_de_pausa(), "github": perfil.ligado(),
+            "telegram": bool(config.get("telegram")), "aviso_antes": bool(config.get("aviso_antes")),
+            "avisar_versao": bool(config.get("avisar_versao")), "versao_nova": extras.versao_nova()}
 
 
 def mudar_ajustes(pedido):
@@ -156,6 +168,15 @@ def mudar_ajustes(pedido):
         comum.gravar(comum.CONFIG, config)
     if "pausas" in pedido:
         extras.definir_pausa(float(pedido["pausas"]))
+    if "avisar_versao" in pedido:
+        config = comum.ler(comum.CONFIG)
+        config["avisar_versao"] = pedido["avisar_versao"] is True
+        comum.gravar(comum.CONFIG, config)
+    if "aviso_antes" in pedido:
+        import instalar
+        instalar.alerta(pedido["aviso_antes"] is True)
+    if pedido.get("telegram") is False:  # ligar só pelo terminal, onde o token é digitado
+        extras.desligar_telegram()
     if "celular" in pedido:
         extras.celular(pedido["celular"] is True)
     return ajustes()
@@ -230,7 +251,7 @@ class Painel(BaseHTTPRequestHandler):
             contas = fontes.todas()
             melhor, _ = escolha.escolher(contas)
             self.json({"idioma": textos.idioma(), "contas": contas, "sugestao": terminal.sugestao(contas),
-                       "melhor": melhor["id"] if melhor else None, "fila": fila.tarefas(),
+                       "melhor": melhor["id"] if melhor else None, "fila": fila.tarefas(), "plano": extras.planejar(contas),
                        "todas": [{"id": c["id"], "nome": c["nome"], "visivel": c["id"] not in fontes.ocultas()}
                                  for c in fontes.todas(com_ocultas=True)]})
         else:
@@ -288,6 +309,7 @@ def vigiar():
                     projetos, lidos_em = sessoes.por_projeto(contas), agora
                 outros += extras.estouros(projetos, estado)
             outros += extras.pausa(estado, extras.em_atividade(agora), agora)
+            outros += extras.procurar_versao(estado, agora)
             try:
                 perfil.acompanhar(contas, estado, agora)
                 perfil.diario(contas, estado, agora)
@@ -298,6 +320,7 @@ def vigiar():
                 avisos.notificar(titulo, texto)
             for titulo, texto in limites:  # só limites vão ao celular, sem nomes de projeto
                 extras.mandar_para_celular(titulo, texto)
+                extras.mandar_para_telegram(titulo, texto)
         except Exception as erro:  # o vigia não pode morrer por um arquivo estranho
             print("vigia:", erro, file=sys.stderr)
         time.sleep(30)
@@ -406,6 +429,38 @@ def main():
                 sys.exit(T("Não consegui enviar. Ligue antes com: tokenebb phone on"))
         else:
             sys.exit(T("Uso: tokenebb %s on|off") % "phone" + "|test")
+    elif comando == "doctor":
+        import diagnostico
+        print(diagnostico.texto())
+    elif comando == "plan":
+        for item in extras.planejar(fontes.todas()):
+            print("%s: %s" % (item["nome"], item["texto"]))
+    elif comando == "warn":
+        if sys.argv[2:] not in (["on"], ["off"]):
+            sys.exit(T("Uso: tokenebb %s on|off") % comando)
+        import instalar
+        instalar.alerta(sys.argv[2] == "on")
+    elif comando == "updates":
+        if sys.argv[2:] not in (["on"], ["off"]):
+            sys.exit(T("Uso: tokenebb %s on|off") % comando)
+        mudar_ajustes({"avisar_versao": sys.argv[2] == "on"})
+    elif comando == "telegram":
+        acao = sys.argv[2] if len(sys.argv) > 2 else ""
+        if acao == "on":
+            import getpass  # o token não fica no histórico do terminal
+            print(T("Crie um bot no @BotFather, mande uma mensagem para ele e cole o token aqui."))
+            try:
+                extras.conectar_telegram(getpass.getpass("Token: ").strip())
+            except ValueError as erro:
+                sys.exit(str(erro))
+            extras.mandar_para_telegram("Tokenebb", T("Notificações funcionando."))
+        elif acao == "off":
+            extras.desligar_telegram()
+        elif acao == "test":
+            if not extras.mandar_para_telegram("Tokenebb", T("Notificações funcionando.")):
+                sys.exit(T("Não consegui enviar. Ligue antes com: tokenebb telegram on"))
+        else:
+            sys.exit(T("Uso: tokenebb %s on|off") % "telegram" + "|test")
     elif comando == "watch":
         terminal.acompanhar()
     elif comando == "json":

@@ -214,6 +214,19 @@ by the request. Open a new session after installing. Permission prompts work as 
 only read unless you explicitly ask to let them edit. `tokenebb uninstall` removes the skill,
 and an existing skill with the same name is never overwritten.
 
+## Doctor, planner and more alerts
+
+| Command | What it does |
+|---|---|
+| `tokenebb doctor` | Checks the setup and says why numbers are missing |
+| `tokenebb plan` | Start a big task now, or wait for the reset? Also on the dashboard |
+| `tokenebb warn on` | Claude Code shows a warning when you send a prompt with over 90% used. Adds a hook to each account's `settings.json`; `warn off` removes it |
+| `tokenebb telegram on` | Limit alerts through your own Telegram bot. The token is stored in `~/.tokenebb/config.json` |
+| `tokenebb updates on` | Asks GitHub once a day whether there is a new version |
+
+The status line also shows when the current account will run out and how much room the other AI
+has. `warn`, `telegram` and `updates` start turned off.
+
 ## Share your week
 
 - **Share** tab: cards with your week (focus, consistency, delivery...), as square or story images for social networks. No project, file or account names.

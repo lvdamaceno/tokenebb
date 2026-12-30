@@ -51,6 +51,26 @@ def resumo(entrada):
     return " | ".join(partes)
 
 
+def complemento(conta):
+    """Previsão desta conta e folga da outra IA com mais espaço."""
+    import escolha
+    import fontes
+    agora = time.time()
+    contas = fontes.todas(agora)
+    partes = []
+    for c in contas:
+        if c["id"] == "claude-" + conta:
+            fins = [j["acaba"] for j in c["janelas"].values() if j.get("acaba")]
+            if fins:
+                partes.append(T("acaba às %s") % time.strftime("%H:%M", time.localtime(min(fins))))
+    outras = [(escolha.folga(c, agora), c) for c in contas if c["id"] != "claude-" + conta and c["janelas"]]
+    if outras:
+        livre, c = max(outras, key=lambda x: x[0])
+        nome = "Codex" if c["id"] == "codex" else c["nome"]
+        partes.append(T("%s %.0f%% livre") % (nome, livre))
+    return " | ".join(partes)
+
+
 def main():
     conta = sys.argv[1]
     bruto = sys.stdin.buffer.read()
@@ -60,10 +80,16 @@ def main():
     except Exception:  # a barra de status nunca pode quebrar por causa da coleta
         entrada = {}
     original = comum.ler(comum.CONFIG).get("contas", {}).get(conta, {}).get("barra_original")
+    try:
+        mais = complemento(conta)
+    except Exception:
+        mais = ""
     if original and original.get("command"):
         subprocess.run(original["command"], input=bruto, shell=True)
+        if mais:
+            print("\n" + mais, end="")
     else:
-        print(resumo(entrada))
+        print(" | ".join(p for p in (resumo(entrada), mais) if p))
 
 
 if __name__ == "__main__":

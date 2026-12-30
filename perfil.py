@@ -99,7 +99,7 @@ def cartao(n, hoje=None):
     for i, (dia, peso) in enumerate(n["dias"]):
         altura = max(3, round(peso / maior * 54))
         x = 32 + i * 46
-        partes.append('<rect x="%d" y="%d" width="28" height="%d" rx="4" fill="#c4a7ff"/>' % (x, 296 - altura, altura))
+        partes.append('<rect x="%d" y="%d" width="28" height="%d" rx="4" fill="#8fe3df"/>' % (x, 296 - altura, altura))
         texto(x + 14, 314, "p", "%s/%s" % (dia[8:10], dia[5:7]), ' text-anchor="middle"')
     detalhes = [(T("Horário de pico"), "%dh" % n["pico"] if n["pico"] is not None else "-"),
                 (T("Modelo mais usado"), n["modelo"][:28] or "-"), (T("IAs"), str(n["ias"]))]
@@ -109,10 +109,10 @@ def cartao(n, hoje=None):
     texto(32, 348, "p", "Tokenebb · " + SITE)
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="100%%" viewBox="0 0 850 368" role="img">'
             '<title>Tokenebb</title><defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1">'
-            '<stop offset="0" stop-color="#2e1065"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>'
+            '<stop offset="0" stop-color="#062a40"/><stop offset="1" stop-color="#0b6d86"/></linearGradient></defs>'
             '<style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#fff}'
             '.t{font-size:18px;font-weight:800;letter-spacing:1px}.n{font-size:30px;font-weight:800}'
-            '.v{font-size:15px;font-weight:700}.r{font-size:13px;fill:#d9c7ff}.p{font-size:12px;fill:#d9c7ff}</style>'
+            '.v{font-size:15px;font-weight:700}.r{font-size:13px;fill:#c4f1ee}.p{font-size:12px;fill:#c4f1ee}</style>'
             '<rect width="850" height="368" rx="14" fill="url(#f)"/>%s</svg>\n' % "".join(partes))
 
 

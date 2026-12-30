@@ -306,5 +306,41 @@ class Skill(unittest.TestCase):
             self.assertEqual(arquivo.read_text(encoding="utf-8"), "outra")
 
 
+class FuncoesNovas(unittest.TestCase):
+    def test_versao_igual_ao_pacote(self):
+        pacote = json.loads(Path(__file__).with_name("package.json").read_text(encoding="utf-8"))
+        self.assertEqual(comum.VERSAO, pacote["version"])
+
+    def test_planejador(self):
+        def texto(usado, **mais):
+            c = [{"id": "c", "nome": "C", "janelas": {"5h": dict(usado=usado, renova=20000, **mais)}}]
+            return extras.planejar(c, 10000)[0]["texto"]
+        self.assertEqual(len({texto(10), texto(80), texto(100), texto(50, acaba=11000)}), 4)
+
+    def test_aviso_antes_uma_vez_por_janela(self):
+        import tempfile
+        from unittest import mock
+        import gancho
+        with tempfile.TemporaryDirectory() as d:
+            pasta = Path(d)
+            comum.gravar(pasta / "a.json", {"janelas": {"5h": {"usado": 95, "renova": 20000}}})
+            with mock.patch.object(comum, "CLAUDE", pasta), mock.patch.object(gancho, "AVISADOS", pasta / "g.json"):
+                self.assertIn("95%", gancho.mensagem("a", 100))
+                self.assertIsNone(gancho.mensagem("a", 130))
+
+    def test_hook_preserva_os_alheios(self):
+        import tempfile
+        import instalar
+        with tempfile.TemporaryDirectory() as d:
+            arquivo = Path(d) / "settings.json"
+            alheio = {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "outro"}]}]}}
+            comum.gravar(arquivo, alheio)
+            instalar.alerta_na_conta("a", {"pasta": d}, True)
+            instalar.alerta_na_conta("a", {"pasta": d}, True)
+            self.assertEqual(len(comum.ler(arquivo)["hooks"]["UserPromptSubmit"]), 2)
+            instalar.alerta_na_conta("a", {"pasta": d}, False)
+            self.assertEqual(comum.ler(arquivo), alheio)
+
+
 if __name__ == "__main__":
     unittest.main()

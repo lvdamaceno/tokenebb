@@ -7,8 +7,8 @@
   "start_url": "./",
   "scope": "/tokenebb/",
   "display": "standalone",
-  "background_color": "#f9f7fd",
-  "theme_color": "#2e1065",
+  "background_color": "#f4f9f9",
+  "theme_color": "#062a40",
   "icons": [
     {
       "src": "icone-192.png",

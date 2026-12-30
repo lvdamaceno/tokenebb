@@ -18,7 +18,7 @@ import fontes
 import textos
 from textos import T
 
-ARQUIVOS = ["textos.py", "comum.py", "coletor.py", "fontes.py", "avisos.py", "tokenebb.py", "terminal.py", "escolha.py", "sessoes.py", "fila.py", "painel.html", "instalar.py", "menubar/Tokenebb.swift", "menubar/Tokenebb.icns", "menubar/windows/Tokenebb.ps1", "menubar/linux/tokenebb_menu.py", "menubar/linux/logo.svg", "consumo.py", "extras.py", "perfil.py", "skill/SKILL.md"]
+ARQUIVOS = ["textos.py", "comum.py", "coletor.py", "fontes.py", "avisos.py", "tokenebb.py", "terminal.py", "escolha.py", "sessoes.py", "fila.py", "painel.html", "instalar.py", "menubar/Tokenebb.swift", "menubar/Tokenebb.icns", "menubar/windows/Tokenebb.ps1", "menubar/linux/tokenebb_menu.py", "menubar/linux/logo.svg", "consumo.py", "extras.py", "perfil.py", "skill/SKILL.md", "gancho.py", "diagnostico.py"]
 ROTULO = "io.github.tokenebb"
 PLIST = Path.home() / "Library" / "LaunchAgents" / (ROTULO + ".plist")
 LINUX = Path.home() / ".config" / "autostart" / "tokenebb.desktop"
@@ -88,6 +88,43 @@ def desligar_conta(info):
     else:
         del settings["statusLine"]
     comum.gravar(arquivo, settings)
+
+
+def _e_nosso(grupo):
+    return any((comum.APP / "gancho.py").as_posix() in h.get("command", "") for h in grupo.get("hooks", []))
+
+
+def alerta_na_conta(conta, info, ligar):
+    """Liga ou desliga o hook desta conta, sem tocar nos hooks de outras ferramentas."""
+    arquivo = Path(info["pasta"]) / "settings.json"
+    settings = comum.ler(arquivo)
+    if arquivo.exists() and not settings:
+        print(T("Não consegui ler %s; nada foi alterado nele.") % arquivo)
+        return
+    hooks = settings.get("hooks", {})
+    grupos = [g for g in hooks.get("UserPromptSubmit", []) if not _e_nosso(g)]
+    if ligar:
+        comando = '"%s" "%s" %s' % (Path(python_estavel()).as_posix(), (comum.APP / "gancho.py").as_posix(), conta)
+        grupos.append({"hooks": [{"type": "command", "command": comando, "timeout": 10}]})
+    elif len(grupos) == len(hooks.get("UserPromptSubmit", [])):
+        return
+    if grupos:
+        hooks["UserPromptSubmit"] = grupos
+    else:
+        hooks.pop("UserPromptSubmit", None)
+    if hooks:
+        settings["hooks"] = hooks
+    else:
+        settings.pop("hooks", None)
+    comum.gravar(arquivo, settings)
+
+
+def alerta(ligar):
+    config = comum.ler(comum.CONFIG)
+    for conta, info in config.get("contas", {}).items():
+        alerta_na_conta(conta, info, ligar)
+    config["aviso_antes"] = bool(ligar)
+    comum.gravar(comum.CONFIG, config)
 
 
 def arquivo_da_skill(info):
@@ -217,7 +254,8 @@ def carregar_agente(plist):
 
 
 def remover():
-    for info in comum.ler(comum.CONFIG).get("contas", {}).values():
+    for conta, info in comum.ler(comum.CONFIG).get("contas", {}).items():
+        alerta_na_conta(conta, info, False)
         desligar_conta(info)
         remover_skill(info)
     remover_skill(pasta_do_codex())

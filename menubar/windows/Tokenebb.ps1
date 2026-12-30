@@ -49,9 +49,9 @@ function Icone($numero) {
     $img = New-Object System.Drawing.Bitmap 32, 32
     $g = [System.Drawing.Graphics]::FromImage($img)
     $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAliasGridFit'
-    $g.FillEllipse((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(109, 50, 217))), 0, 0, 31, 31)
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(13, 116, 144))), 0, 0, 31, 31)
     if ($null -eq $numero) {
-        $g.FillPie((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(201, 168, 255))), 5, 5, 21, 21, 0, 180)
+        $g.FillPie((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(158, 231, 227))), 5, 5, 21, 21, 0, 180)
         $g.DrawEllipse((New-Object System.Drawing.Pen ([System.Drawing.Color]::White), 2), 5, 5, 21, 21)
     } else {
         $tamanho = if ($numero -ge 100) { 12 } else { 17 }

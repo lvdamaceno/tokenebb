@@ -215,6 +215,19 @@ como sempre. Tarefas na fila
 só leem, a menos que você peça para deixar editar. O `tokenebb uninstall` remove a skill, e uma
 skill sua com o mesmo nome nunca é sobrescrita.
 
+## Diagnóstico, planejador e mais avisos
+
+| Comando | O que faz |
+|---|---|
+| `tokenebb doctor` | Confere a instalação e diz por que os números não aparecem |
+| `tokenebb plan` | Começo uma tarefa grande agora ou espero a renovação? Também no painel |
+| `tokenebb warn on` | O Claude Code mostra um aviso quando você manda um pedido com mais de 90% usados. Põe um hook no `settings.json` de cada conta; `warn off` tira |
+| `tokenebb telegram on` | Avisos de limite pelo seu próprio bot do Telegram. O token fica em `~/.tokenebb/config.json` |
+| `tokenebb updates on` | Consulta o GitHub uma vez por dia para saber se há versão nova |
+
+A barra de status também mostra quando a conta atual vai acabar e a folga da outra IA.
+`warn`, `telegram` e `updates` nascem desligados.
+
 ## Compartilhe a sua semana
 
 - Aba **Compartilhar:** cartões da sua semana (foco, constância, entrega...), em formato quadrado ou stories. Sem nomes de projetos, arquivos ou contas.
