@@ -23,7 +23,8 @@ place, get told when they reset, and move your work to whichever AI still has ro
 |---|---|
 | **Limits** | 5-hour and weekly windows for every account, with reset countdowns |
 | **Use now** | Which account has the most room at this moment |
-| **Alerts** | Window reset, 80% used, or weekly quota about to go unused |
+| **Alerts** | Window reset, 80% used, or weekly quota about to go unused; optionally on your phone or Telegram |
+| **Planner and doctor** | Start a big task now or wait? And why numbers are missing |
 | **Handoff** | Summarizes a project's session so another AI can continue it |
 | **Reset queue** | Runs a task when the limit comes back |
 | **Claude Code and Codex skill** | Ask in plain words, inside the conversation |
@@ -140,13 +141,19 @@ Claude Code; Codex numbers come from your latest session.
 - Adds the `tokenebb` command to `~/.local/bin` (macOS and Linux; make sure it
   is in your `PATH`). On Windows, run `python %USERPROFILE%\.tokenebb\app\tokenebb.py`.
 - On macOS, builds `~/Applications/Tokenebb.app`.
+- Adds the `tokenebb` skill to each Claude account and, if you use it, to Codex.
+- Only if you run `tokenebb warn on`: adds a hook to each Claude account's `settings.json`.
 
 ### Update and uninstall
 
 ```sh
-git pull && python3 instalar.py     # update
-python3 instalar.py --remover       # uninstall
+git pull && python3 instalar.py                       # update, from source
+brew upgrade tokenebb && tokenebb install             # update, Homebrew
+npm install -g tokenebb@latest && tokenebb install    # update, npm
+python3 instalar.py --remover                         # uninstall (or: tokenebb uninstall)
 ```
+
+With the one-line installers, run the same line again to update.
 
 Uninstalling restores your status lines and removes the login items, the command
 and the app. Your data stays in `~/.tokenebb`; delete that folder to remove it.
@@ -156,13 +163,16 @@ and the app. Your data stays in `~/.tokenebb`; delete that folder to remove it.
 http://127.0.0.1:8765, light by default with a dark mode switch.
 
 - **Limits** — the recommended account and one card per account. There is also a **Handoff** tab; clicking a card opens it, to
-  create a handoff from one of its sessions.
+  create a handoff from one of its sessions. The "Big task now?" box says whether to start or wait.
 - **Usage** — per account and per project for the current weekly window (or the
   last 7 days): sessions, your prompts, AI replies, tool calls, input, output and
   cache tokens, a per-model breakdown, hours of use, response times, effort level,
   most used tools, most edited files and daily usage.
 - **Reset queue** — add, follow and remove tasks, and read their output.
-- **Commands** — every CLI command, ready to copy.
+- **Reports** — summary, accounts, projects, habits and past weeks.
+- **Share** — social cards and the GitHub profile card.
+- **Commands** — every CLI command, one card each, ready to copy.
+- **Settings** — break reminders, automatic handoff, phone, Telegram, warnings and budgets.
 - **PT / EN** — changes the language everywhere.
 
 ## Menu bar (macOS)
@@ -187,6 +197,8 @@ next login; reopen it from `~/Applications`.
 | `tokenebb queue [list \| log <id> \| remove <id>]` | Manage the queue |
 | `tokenebb lang pt\|en` | Change the language |
 | `tokenebb test` | Send a test notification |
+| `tokenebb plan` | Start a big task now, or wait? |
+| `tokenebb doctor` | Check the setup |
 | `tokenebb serve` | Start the service by hand |
 
 Account ids are `claude-<name>` and `codex`; `tokenebb json` lists them.
@@ -231,7 +243,7 @@ has. `warn`, `telegram` and `updates` start turned off.
 
 - **Share** tab: cards with your week (focus, consistency, delivery...), as square or story images for social networks. No project, file or account names.
 - Both show your **weekly records** by default, so a slow week does not lower the numbers. Records are kept from now on.
-- **GitHub profile card** (off by default): `tokenebb github` previews it, `tokenebb github on` publishes it to your `username/username` repository once a day. Needs the [GitHub CLI](https://cli.github.com) signed in. Everyone can see it.
+- **GitHub profile card** (off by default): turn it on at the bottom of the Share tab, or `tokenebb github` previews it, `tokenebb github on` publishes it to your `username/username` repository once a day. Needs the [GitHub CLI](https://cli.github.com) signed in. Everyone can see it.
 
 ![Example profile card](docs/perfil-exemplo.svg)
 
@@ -254,7 +266,8 @@ has. `warn`, `telegram` and `updates` start turned off.
 | Task finished | A queued task ends or fails |
 
 On macOS they come from the menu bar app; if it is closed or not allowed, they
-are sent through AppleScript. Linux uses `notify-send`; Windows uses a tray
+are sent through AppleScript. If you turn them on, limit alerts also go to your phone
+(`tokenebb phone on`) or Telegram (`tokenebb telegram on`). Linux uses `notify-send`; Windows uses a tray
 balloon. Your computer must be on and awake.
 
 ## Handoff
@@ -310,8 +323,10 @@ percentage across projects. It is an estimate.
 ## Privacy and security
 
 - Limits, transcripts and statistics stay on your computer. Tokenebb uses no API
-  keys, reads no credentials and sends no telemetry. The one exception is phone alerts,
-  **off by default**: when on, account names and percentages go through ntfy.sh.
+  keys, reads none of your AI credentials and sends no telemetry.
+- Only features that are **off by default** reach outside: phone alerts (ntfy.sh) and Telegram
+  alerts send account names and percentages; the GitHub card publishes your weekly totals; the
+  new version notice asks GitHub for the latest release and sends none of your data.
 - The dashboard listens only on `127.0.0.1`, checks the `Host` header, and
   requires a same-origin request with a custom header for every action.
 - The panel only writes to folders that already have a session.
@@ -348,6 +363,8 @@ python3 instalar.py          # try your changes
 
 | File | Role |
 |---|---|
+| `extras.py` / `perfil.py` | Forecast, planner and alerts / GitHub card |
+| `gancho.py` / `diagnostico.py` | Warning before a prompt / `doctor` |
 | `tokenebb.py` | CLI, HTTP server and alert loop |
 | `fontes.py` / `coletor.py` | Read limits / Claude status line collector |
 | `sessoes.py` | Transcripts: handoff and usage |

@@ -23,7 +23,8 @@ só lugar, saiba quando renovam e passe o trabalho para a IA que ainda tem folga
 |---|---|
 | **Limites** | Janelas de 5 horas e semanal de cada conta, com contagem regressiva |
 | **Use agora** | Qual conta tem mais folga neste momento |
-| **Avisos** | Janela renovada, 80% usados ou semana prestes a sobrar |
+| **Avisos** | Janela renovada, 80% usados ou semana prestes a sobrar; se quiser, no celular ou no Telegram |
+| **Planejador e diagnóstico** | Começo uma tarefa grande ou espero? E por que os números não aparecem |
 | **Passar o bastão** | Resume a sessão de um projeto para outra IA continuar |
 | **Fila da renovação** | Roda uma tarefa quando o limite volta |
 | **Skill do Claude Code e do Codex** | Pergunte com suas palavras, dentro da conversa |
@@ -141,13 +142,19 @@ mensagem no Claude Code; os do Codex vêm da sua sessão mais recente.
 - Cria o comando `tokenebb` em `~/.local/bin` (macOS e Linux; confira se essa pasta
   está no seu `PATH`). No Windows, rode `python %USERPROFILE%\.tokenebb\app\tokenebb.py`.
 - No macOS, cria o app `~/Applications/Tokenebb.app`.
+- Coloca a skill `tokenebb` em cada conta do Claude e, se você usar, no Codex.
+- Só se você rodar `tokenebb warn on`: põe um hook no `settings.json` de cada conta do Claude.
 
 ### Atualizar e remover
 
 ```sh
-git pull && python3 instalar.py     # atualizar
-python3 instalar.py --remover       # remover
+git pull && python3 instalar.py                       # atualizar, pelo código-fonte
+brew upgrade tokenebb && tokenebb install             # atualizar, Homebrew
+npm install -g tokenebb@latest && tokenebb install    # atualizar, npm
+python3 instalar.py --remover                         # remover (ou: tokenebb uninstall)
 ```
+
+Nos instaladores de uma linha, rode a mesma linha de novo para atualizar.
 
 Remover devolve a sua barra de status e apaga os itens de login, o comando e o app.
 Seus dados ficam em `~/.tokenebb`; apague essa pasta para removê-los.
@@ -157,13 +164,16 @@ Seus dados ficam em `~/.tokenebb`; apague essa pasta para removê-los.
 http://127.0.0.1:8765, no tema claro por padrão, com botão para o tema escuro.
 
 - **Limites:** a conta recomendada e um cartão por conta. Há também a aba **Passar o bastão**; clicar num cartão a abre, para
-  passar o bastão de uma das sessões dela.
+  passar o bastão de uma das sessões dela. O quadro "Tarefa grande agora?" diz se dá para começar.
 - **Para onde foi:** por conta e por projeto, na janela semanal atual (ou nos
   últimos 7 dias): sessões, seus pedidos, respostas, ferramentas, tokens de entrada,
   saída e cache, detalhe por modelo, horários de uso, tempo de resposta, nível de
   esforço, arquivos mais editados e consumo diário.
 - **Fila da renovação:** adicionar, acompanhar e remover tarefas e ler a saída.
-- **Comandos:** todos os comandos do terminal, prontos para copiar.
+- **Relatórios:** resumo, contas, projetos, hábitos e semanas anteriores.
+- **Compartilhar:** cartões para redes sociais e o cartão do perfil do GitHub.
+- **Comandos:** todos os comandos do terminal, um cartão para cada, prontos para copiar.
+- **Ajustes:** pausas, bastão automático, celular, Telegram, avisos e orçamentos.
 - **PT / EN:** troca o idioma em tudo.
 
 ## Barra de menu (macOS)
@@ -188,6 +198,8 @@ para reabrir, vá em `~/Applications`.
 | `tokenebb queue [list \| log <id> \| remove <id>]` | Gerencia a fila |
 | `tokenebb lang pt\|en` | Troca o idioma |
 | `tokenebb test` | Envia uma notificação de teste |
+| `tokenebb plan` | Começo uma tarefa grande agora ou espero? |
+| `tokenebb doctor` | Confere a instalação |
 | `tokenebb serve` | Inicia o serviço à mão |
 
 Os nomes das contas são `claude-<nome>` e `codex`; `tokenebb json` lista todos.
@@ -232,7 +244,7 @@ A barra de status também mostra quando a conta atual vai acabar e a folga da ou
 
 - Aba **Compartilhar:** cartões da sua semana (foco, constância, entrega...), em formato quadrado ou stories. Sem nomes de projetos, arquivos ou contas.
 - Os dois mostram seus **recordes semanais** por padrão, então uma semana fraca não baixa os números. Os recordes contam a partir de agora.
-- **Cartão no perfil do GitHub** (desligado por padrão): `tokenebb github` mostra a prévia, `tokenebb github on` publica no repositório `usuario/usuario` uma vez por dia. Precisa do [GitHub CLI](https://cli.github.com) autenticado. Qualquer pessoa verá.
+- **Cartão no perfil do GitHub** (desligado por padrão): ligue no fim da aba Compartilhar, ou `tokenebb github` mostra a prévia, `tokenebb github on` publica no repositório `usuario/usuario` uma vez por dia. Precisa do [GitHub CLI](https://cli.github.com) autenticado. Qualquer pessoa verá.
 
 ![Exemplo de cartão no perfil](docs/pt/perfil-exemplo.svg)
 
@@ -255,7 +267,8 @@ A barra de status também mostra quando a conta atual vai acabar e a folga da ou
 | Tarefa concluída | Uma tarefa da fila termina ou falha |
 
 No macOS, eles vêm do app da barra de menu; se ele estiver fechado ou sem permissão,
-são enviados por AppleScript. O Linux usa `notify-send`; o Windows usa o balão da
+são enviados por AppleScript. Se você ligar, os avisos de limite também vão para o celular
+(`tokenebb phone on`) ou o Telegram (`tokenebb telegram on`). O Linux usa `notify-send`; o Windows usa o balão da
 bandeja. O computador precisa estar ligado e acordado.
 
 ## Passar o bastão
@@ -311,8 +324,10 @@ o percentual semanal entre os projetos. É uma estimativa.
 ## Privacidade e segurança
 
 - Limites, históricos e estatísticas ficam no seu computador. O Tokenebb não usa
-  chave de API, não lê credenciais e não envia telemetria. A única exceção é o aviso no
-  celular, **desligado por padrão**: ligado, os nomes das contas e os percentuais passam pelo ntfy.sh.
+  chave de API, não lê as credenciais das suas IAs e não envia telemetria.
+- Só funções **desligadas por padrão** falam com fora: o aviso no celular (ntfy.sh) e o do
+  Telegram enviam nomes das contas e percentuais; o cartão do GitHub publica os totais da semana;
+  o aviso de versão nova consulta o GitHub e não envia nada seu.
 - O painel atende só em `127.0.0.1`, confere o cabeçalho `Host` e exige, em toda ação,
   uma requisição da mesma origem com um cabeçalho próprio.
 - O painel só grava em pastas que já têm uma sessão.
@@ -349,6 +364,8 @@ python3 instalar.py          # testar suas mudanças
 
 | Arquivo | Papel |
 |---|---|
+| `extras.py` / `perfil.py` | Previsão, planejador e avisos / cartão do GitHub |
+| `gancho.py` / `diagnostico.py` | Aviso antes do pedido / `doctor` |
 | `tokenebb.py` | Comandos, servidor HTTP e avisos |
 | `fontes.py` / `coletor.py` | Lê os limites / coletor da barra de status do Claude |
 | `sessoes.py` | Históricos: bastão e uso |

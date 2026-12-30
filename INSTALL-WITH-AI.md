@@ -26,7 +26,8 @@ Tokenebb shows Claude Code and Codex usage limits in a local dashboard
 - Read the installer before running it. If something fails, show and explain the error; do not change other settings.
 
 **What the install changes:** copies the app to `~/.tokenebb`, sets the Claude Code
-status line (keeping a copy of `settings.json`), starts the service at login and,
+status line (keeping a copy of `settings.json`), adds the `tokenebb` skill to Claude
+Code and Codex, starts the service at login and,
 when possible, adds a menu bar or tray icon.
 
 **Steps**

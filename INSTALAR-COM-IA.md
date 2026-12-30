@@ -26,7 +26,8 @@ O Tokenebb mostra os limites de uso do Claude Code e do Codex num painel local
 - Leia o instalador antes de rodar. Se algo falhar, mostre o erro e explique; não mexa em outras configurações.
 
 **O que a instalação muda:** copia o app para `~/.tokenebb`, configura a barra de
-status do Claude Code (guardando uma cópia do `settings.json`), inicia o serviço no
+status do Claude Code (guardando uma cópia do `settings.json`), adiciona a skill
+`tokenebb` ao Claude Code e ao Codex, inicia o serviço no
 login e, se possível, coloca um ícone na barra de menu ou bandeja.
 
 **Passos**
