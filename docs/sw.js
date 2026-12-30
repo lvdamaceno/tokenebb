@@ -1,6 +1,6 @@
 // Rede primeiro, para a página nunca ficar velha; o cache só entra sem conexão.
-const CACHE = 'tokenebb-1';
-const BASE = ['./', 'pt/', 'perfil-exemplo.svg', 'pt/perfil-exemplo.svg', 'manifest.webmanifest', 'pt/manifest.webmanifest', 'icone-192.png'];
+const CACHE = 'tokenebb-2';
+const BASE = ['./', 'pt/', 'perfil-exemplo.svg', 'painel.png', 'pt/painel.png', 'pt/perfil-exemplo.svg', 'manifest.webmanifest', 'pt/manifest.webmanifest', 'icone-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
