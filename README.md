@@ -2,7 +2,7 @@
 
 # Tokenebb
 
-[![Sponsor](https://img.shields.io/badge/%E2%99%A5-Sponsor-6d32d9?style=for-the-badge)](https://github.com/sponsors/lvdamaceno)
+[![Sponsor](https://img.shields.io/badge/%E2%99%A5-Sponsor-0d7490?style=for-the-badge)](https://github.com/sponsors/lvdamaceno)
 
 **The tide of your AI limits.** See your Claude Code and Codex usage limits in one
 place, get told when they reset, and move your work to whichever AI still has room.

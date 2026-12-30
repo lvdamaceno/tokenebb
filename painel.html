@@ -225,7 +225,8 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
   #relatorios .rolagem + button { margin-top:12px; }
   .plano { margin:14px 0; }
   /* ajustes */
-  #ajustes .ajuste { padding:20px 24px; }
+  #ajustes .ajuste, #perfil-github .ajuste { padding:20px 24px; }
+  #perfil-github { margin-top:14px; }
   .ajuste-topo { display:flex; align-items:center; justify-content:space-between; gap:32px; }
   .ajuste h2 { margin:0 0 4px; } .ajuste p { margin:0; max-width:680px; }
   .ajuste-detalhes { margin-top:16px; padding-top:16px; border-top:1px solid var(--borda); }
@@ -330,7 +331,7 @@ document.documentElement.dataset.tema = temaSalvo || 'claro';
 
   <div class="aba" id="aba-relatorios" hidden><div id="relatorios"></div></div>
   <div class="aba" id="aba-ajustes" hidden><div id="ajustes"></div></div>
-  <div class="aba" id="aba-compartilhar" hidden><div id="compartilhar"></div></div>
+  <div class="aba" id="aba-compartilhar" hidden><div id="compartilhar"></div><div id="perfil-github"></div></div>
   <div class="aba" id="aba-comandos" hidden><div id="comandos"></div></div>
   <p id="estado"></p>
 </main>
@@ -804,25 +805,34 @@ async function carregarRelatorios() {
   desenhar();
 }
 const LINHA_PERFIL = '[![Tokenebb](tokenebb.svg)](https://lvdamaceno.github.io/tokenebb/)';
+// Todos os ajustes têm a mesma forma: texto à esquerda, interruptor à direita, detalhes embaixo.
+const chave = (ligado, rotulo, ao) => {
+  const b = el('button', 'interruptor', el('i'));
+  b.type = 'button';
+  b.setAttribute('role', 'switch');
+  b.setAttribute('aria-checked', ligado);
+  b.setAttribute('aria-label', rotulo);
+  b.addEventListener('click', ao);
+  return b;
+};
+const ajuste = (titulo, texto, ligado, ao, ...detalhes) => el('section', 'bloco ajuste',
+  el('div', 'ajuste-topo', el('div', '', el('h2', '', titulo), el('p', 'fraco', texto)), chave(ligado, titulo, ao)),
+  ligado && detalhes.length ? el('div', 'ajuste-detalhes', ...detalhes) : null);
+const campo = (rotulo, controle, classe = '') => el('label', `aj-campo ${classe}`, el('span', '', rotulo), controle);
+const numero = (valor, minimo, maximo) => Object.assign(el('input'), { type: 'number', min: minimo, max: maximo, value: valor });
+async function carregarCartaoGithub() {
+  const a = await buscar('/api/ajustes');
+  $('perfil-github').replaceChildren(ajuste(t('Cartão no perfil do GitHub'), t('Publica uma vez por dia os totais da sua semana no seu perfil. Qualquer pessoa verá. Sem nomes de projetos. Precisa do GitHub CLI autenticado.'),
+    a.github, async () => {
+      const r = await enviar('/api/ajustes', { github: !a.github });
+      await carregarCartaoGithub();
+      if (r.github_erro) $('perfil-github').append(el('p', 'alerta', r.github_erro));
+    },
+    el('p', 'fraco', t('Cole esta linha no README do seu perfil:')), el('div', 'aj-linha', el('code', 'linha-perfil', LINHA_PERFIL), botaoCopiar(LINHA_PERFIL))));
+}
 async function carregarAjustes() {
   const [a, lista] = await Promise.all([buscar('/api/ajustes'), buscar('/api/sessoes')]);
   const salvar = async (url, dados) => { await enviar(url, dados); carregarAjustes(); };
-  // Todos os ajustes têm a mesma forma: texto à esquerda, interruptor à direita, detalhes embaixo.
-  const chave = (ligado, rotulo, ao) => {
-    const b = el('button', 'interruptor', el('i'));
-    b.type = 'button';
-    b.setAttribute('role', 'switch');
-    b.setAttribute('aria-checked', ligado);
-    b.setAttribute('aria-label', rotulo);
-    b.addEventListener('click', ao);
-    return b;
-  };
-  const ajuste = (titulo, texto, ligado, ao, ...detalhes) => el('section', 'bloco ajuste',
-    el('div', 'ajuste-topo', el('div', '', el('h2', '', titulo), el('p', 'fraco', texto)), chave(ligado, titulo, ao)),
-    ligado && detalhes.length ? el('div', 'ajuste-detalhes', ...detalhes) : null);
-  const campo = (rotulo, controle, classe = '') => el('label', `aj-campo ${classe}`, el('span', '', rotulo), controle);
-  const numero = (valor, minimo, maximo) => Object.assign(el('input'), { type: 'number', min: minimo, max: maximo, value: valor });
-
   const projeto = el('select'), pct = numero(30, 1, 100), gravar = el('button', 'primario', t('Salvar'));
   opcoes(projeto, [...new Set(lista.map(s => s.pasta))].map(p => [p, nomePasta(p)]));
   gravar.addEventListener('click', () => projeto.value && salvar('/api/orcamento', { pasta: projeto.value, pct: Number(pct.value) }));
@@ -849,9 +859,6 @@ async function carregarAjustes() {
       a.telegram, () => salvar('/api/ajustes', { telegram: false })),
     ajuste(t('Aviso de versão nova'), a.versao_nova ? t('A versão %s está disponível.').replace('%s', a.versao_nova) : t('Consulta o GitHub uma vez por dia. Nada seu é enviado.'),
       a.avisar_versao, () => salvar('/api/ajustes', { avisar_versao: !a.avisar_versao })),
-    ajuste(t('Cartão no perfil do GitHub'), t('Publica uma vez por dia os totais da sua semana no seu perfil. Qualquer pessoa verá. Sem nomes de projetos. Precisa do GitHub CLI autenticado.'),
-      a.github, () => enviar('/api/ajustes', { github: !a.github }).then(carregarAjustes),
-      el('p', 'fraco', t('Cole esta linha no README do seu perfil:')), el('div', 'aj-linha', el('code', 'linha-perfil', LINHA_PERFIL), botaoCopiar(LINHA_PERFIL))),
     ajuste(t('Orçamento por projeto'), t('Avisa quando um projeto passar da parte da semana que você definir.'),
       a.orcamento_ligado, () => salvar('/api/ajustes', { orcamento_ligado: !a.orcamento_ligado }),
       el('div', 'aj-linha', campo(t('Projeto'), projeto, 'cresce'), campo(t('% da semana'), pct, 'curto'), gravar),
@@ -984,6 +991,7 @@ function mostrarCartoes() {
     })) : el('p', 'fraco', t('Ainda não há atividade nesta semana para mostrar.')));
 }
 async function carregarCompartilhar() {
+  carregarCartaoGithub();
   if (!$('compartilhar').childElementCount) $('compartilhar').replaceChildren(el('p', 'fraco', t('Lendo as sessões…')));
   const [gasto, atual, recordes] = await Promise.all([buscar('/api/projetos'), buscar('/api'), buscar('/api/recordes')]);
   const contas = atual.contas.filter(c => gasto[c.id] && gasto[c.id].total.pedidos);

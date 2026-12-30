@@ -2,7 +2,7 @@
 
 # Tokenebb
 
-[![Sponsor](https://img.shields.io/badge/%E2%99%A5-Apoiar-6d32d9?style=for-the-badge)](https://github.com/sponsors/lvdamaceno)
+[![Sponsor](https://img.shields.io/badge/%E2%99%A5-Apoiar-0d7490?style=for-the-badge)](https://github.com/sponsors/lvdamaceno)
 
 **A maré dos seus limites de IA.** Veja os limites do Claude Code e do Codex em um
 só lugar, saiba quando renovam e passe o trabalho para a IA que ainda tem folga.
