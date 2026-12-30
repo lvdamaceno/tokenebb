@@ -111,6 +111,7 @@ EN = {
     "%s: %.0f%% usado": "%s: %.0f%% used",
     "Não consegui ler %s; nada foi alterado nele.": "Could not read %s; it was not changed.",
     "Já existe outro %s; atalho não criado.": "Another %s already exists; shortcut not created.",
+    "Já existe outro %s; skill não instalada.": "Another %s already exists; skill not installed.",
     "Sem o Swift: app de menu não instalado (rode `xcode-select --install`).": "Swift not found: menu bar app not installed (run `xcode-select --install`).",
     "Não consegui iniciar %s; ele abre no próximo login.": "Could not start %s; it will open at next login.",
     "Removido. Se o painel ainda estiver aberto no Windows/Linux, ele fecha ao reiniciar.": "Removed. If the dashboard is still running on Windows/Linux, it stops after a restart.",

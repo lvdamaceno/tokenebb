@@ -26,6 +26,7 @@ place, get told when they reset, and move your work to whichever AI still has ro
 | **Alerts** | Window reset, 80% used, or weekly quota about to go unused |
 | **Handoff** | Summarizes a project's session so another AI can continue it |
 | **Reset queue** | Runs a task when the limit comes back |
+| **Claude Code and Codex skill** | Ask in plain words, inside the conversation |
 | **Usage** | Which projects used your week: tokens per model, hours of use, tools, most edited files, daily chart |
 | **Interfaces** | Web dashboard, CLI, macOS menu bar app and Windows/Linux tray (beta), in English or Portuguese |
 
@@ -193,6 +194,25 @@ Account ids are `claude-<name>` and `codex`; `tokenebb json` lists them.
 **Use now** ignores accounts with any window at 99% or more and picks the one with
 the most room in its tightest window. A window resetting within 20 minutes counts
 as free.
+
+## Claude Code and Codex skill
+
+The installer adds a `tokenebb` skill to each Claude Code account, and to Codex
+(`~/.agents/skills`) if you use it, so you can ask inside a conversation instead of typing
+commands:
+
+| You say | It runs |
+|---|---|
+| "How much limit do I have left?" | `tokenebb json` |
+| "Which AI should I use now?" | `tokenebb pick` |
+| "How was my week?" | `tokenebb report` |
+| "Hand this off to Codex" | `tokenebb handoff` |
+| "Queue a review of the API for after the reset" | `tokenebb queue add` |
+
+Just ask. To call it by name, type `/tokenebb` in Claude Code or `$tokenebb` in Codex, followed
+by the request. Open a new session after installing. Permission prompts work as usual. Queued tasks
+only read unless you explicitly ask to let them edit. `tokenebb uninstall` removes the skill,
+and an existing skill with the same name is never overwritten.
 
 ## Share your week
 

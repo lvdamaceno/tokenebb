@@ -18,7 +18,7 @@ import fontes
 import textos
 from textos import T
 
-ARQUIVOS = ["textos.py", "comum.py", "coletor.py", "fontes.py", "avisos.py", "tokenebb.py", "terminal.py", "escolha.py", "sessoes.py", "fila.py", "painel.html", "instalar.py", "menubar/Tokenebb.swift", "menubar/Tokenebb.icns", "menubar/windows/Tokenebb.ps1", "menubar/linux/tokenebb_menu.py", "menubar/linux/logo.svg", "consumo.py", "extras.py", "perfil.py"]
+ARQUIVOS = ["textos.py", "comum.py", "coletor.py", "fontes.py", "avisos.py", "tokenebb.py", "terminal.py", "escolha.py", "sessoes.py", "fila.py", "painel.html", "instalar.py", "menubar/Tokenebb.swift", "menubar/Tokenebb.icns", "menubar/windows/Tokenebb.ps1", "menubar/linux/tokenebb_menu.py", "menubar/linux/logo.svg", "consumo.py", "extras.py", "perfil.py", "skill/SKILL.md"]
 ROTULO = "io.github.tokenebb"
 PLIST = Path.home() / "Library" / "LaunchAgents" / (ROTULO + ".plist")
 LINUX = Path.home() / ".config" / "autostart" / "tokenebb.desktop"
@@ -88,6 +88,39 @@ def desligar_conta(info):
     else:
         del settings["statusLine"]
     comum.gravar(arquivo, settings)
+
+
+def arquivo_da_skill(info):
+    return Path(info["pasta"]) / "skills" / "tokenebb" / "SKILL.md"
+
+
+def pasta_do_codex():
+    """O Codex lê as skills pessoais de ~/.agents/skills."""
+    return {"pasta": str(Path.home() / ".agents")}
+
+
+def nossa_skill(arquivo):
+    return comum.APP.as_posix() in arquivo.read_text(encoding="utf-8", errors="ignore")
+
+
+def instalar_skill(info):
+    """Skill do Claude Code e do Codex: pedir em linguagem natural. Não sobrescreve skill alheia."""
+    arquivo = arquivo_da_skill(info)
+    if arquivo.is_file() and not nossa_skill(arquivo):
+        print(T("Já existe outro %s; skill não instalada.") % arquivo)
+        return
+    comando = '"%s" "%s"' % (Path(python_estavel()).as_posix(), (comum.APP / "tokenebb.py").as_posix())
+    modelo = (Path(__file__).resolve().parent / "skill" / "SKILL.md").read_text(encoding="utf-8")
+    arquivo.parent.mkdir(parents=True, exist_ok=True)
+    arquivo.write_text(modelo.replace("{{CMD}}", comando), encoding="utf-8")
+
+
+def remover_skill(info):
+    arquivo = arquivo_da_skill(info)
+    if arquivo.is_file() and nossa_skill(arquivo):
+        arquivo.unlink()
+        if not any(arquivo.parent.iterdir()):
+            arquivo.parent.rmdir()
 
 
 def iniciar_com_o_sistema():
@@ -186,6 +219,8 @@ def carregar_agente(plist):
 def remover():
     for info in comum.ler(comum.CONFIG).get("contas", {}).values():
         desligar_conta(info)
+        remover_skill(info)
+    remover_skill(pasta_do_codex())
     if sys.platform == "darwin":
         subprocess.run(["launchctl", "bootout", "gui/%d" % os.getuid(), str(PLIST)], capture_output=True)
     if sys.platform == "darwin":
@@ -257,6 +292,10 @@ def main(args=None):
     comum.gravar(comum.CONFIG, config)  # guarda a barra original antes de trocar
     for arquivo, settings in mudancas:
         comum.gravar(arquivo, settings)
+    for info in contas.values():
+        instalar_skill(info)
+    if (fontes.CODEX / "sessions").is_dir():
+        instalar_skill(pasta_do_codex())
     criar_atalho()
     iniciar_com_o_sistema()
     instalar_menu()

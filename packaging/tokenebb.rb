@@ -10,7 +10,7 @@ class Tokenebb < Formula
   depends_on "python@3.13"
 
   def install
-    libexec.install Dir["*.py"], "painel.html", "menubar"
+    libexec.install Dir["*.py"], "painel.html", "menubar", "skill"
     (bin/"tokenebb").write <<~SH
       #!/bin/sh
       exec "#{Formula["python@3.13"].opt_bin}/python3.13" "#{libexec}/tokenebb.py" "$@"

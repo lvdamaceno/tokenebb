@@ -26,6 +26,7 @@ só lugar, saiba quando renovam e passe o trabalho para a IA que ainda tem folga
 | **Avisos** | Janela renovada, 80% usados ou semana prestes a sobrar |
 | **Passar o bastão** | Resume a sessão de um projeto para outra IA continuar |
 | **Fila da renovação** | Roda uma tarefa quando o limite volta |
+| **Skill do Claude Code e do Codex** | Pergunte com suas palavras, dentro da conversa |
 | **Para onde foi** | Quais projetos gastaram a semana: tokens por modelo, horários, ferramentas, arquivos mais editados e gráfico diário |
 | **Interfaces** | Painel web, terminal, app de barra de menu no macOS e bandeja no Windows/Linux (beta), em português ou inglês |
 
@@ -194,6 +195,25 @@ Os nomes das contas são `claude-<nome>` e `codex`; `tokenebb json` lista todos.
 O **Use agora** ignora contas com alguma janela em 99% ou mais e escolhe a que tem
 mais folga na janela mais apertada. Uma janela que renova em até 20 minutos conta
 como livre.
+
+## Skill do Claude Code e do Codex
+
+O instalador coloca a skill `tokenebb` em cada conta do Claude Code, e no Codex
+(`~/.agents/skills`) se você usar. Assim dá para pedir dentro da conversa, sem digitar comandos:
+
+| Você diz | Ele roda |
+|---|---|
+| "Quanto ainda tenho de limite?" | `tokenebb json` |
+| "Qual IA uso agora?" | `tokenebb pick` |
+| "Como foi minha semana?" | `tokenebb report` |
+| "Passa o bastão para o Codex" | `tokenebb handoff` |
+| "Põe na fila uma revisão da API para quando renovar" | `tokenebb queue add` |
+
+É só pedir. Para chamar pelo nome, digite `/tokenebb` no Claude Code ou `$tokenebb` no Codex,
+seguido do pedido. Abra uma sessão nova depois de instalar. Os pedidos de permissão continuam
+como sempre. Tarefas na fila
+só leem, a menos que você peça para deixar editar. O `tokenebb uninstall` remove a skill, e uma
+skill sua com o mesmo nome nunca é sobrescrita.
 
 ## Compartilhe a sua semana
 

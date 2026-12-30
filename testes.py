@@ -288,5 +288,23 @@ class Migracao(unittest.TestCase):
             self.assertFalse((casa / ".tokentide").exists())
 
 
+class Skill(unittest.TestCase):
+    def test_instala_e_remove_sem_tocar_na_alheia(self):
+        import tempfile
+        import instalar
+        with tempfile.TemporaryDirectory() as d:
+            info = {"pasta": d}
+            arquivo = instalar.arquivo_da_skill(info)
+            instalar.instalar_skill(info)
+            self.assertNotIn("{{CMD}}", arquivo.read_text(encoding="utf-8"))
+            instalar.remover_skill(info)
+            self.assertFalse(arquivo.parent.exists())
+            arquivo.parent.mkdir()
+            arquivo.write_text("outra", encoding="utf-8")
+            instalar.instalar_skill(info)
+            instalar.remover_skill(info)
+            self.assertEqual(arquivo.read_text(encoding="utf-8"), "outra")
+
+
 if __name__ == "__main__":
     unittest.main()
